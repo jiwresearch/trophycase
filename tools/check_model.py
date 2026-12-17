@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Check data/model/. Run from the repo root after tools/build_entities.py: python3 tools/check_model.py [git ref]
+
+Fails if a row has the wrong shape, an id points nowhere, a fact has no source or checked date, or an id that exists
+in the git ref (default: main) was dropped, or a key moved from one id to another.
+"""
+import json, os, re, subprocess, sys
+errs = []; M = {}
+for f in ("ids", "place", "team", "college", "external_id", "names", "person_link", "review"):
+    M[f] = json.load(open(f"data/model/{f}.json", encoding="utf-8"))
+def bad(*a): errs.append(" ".join(map(str, a)))
+P, T, C = M["place"], M["team"], M["college"]
+people = set()
+for w in ("nfl", "mlb", "hoops", "olympics", "nhl"):
+    D = json.load(open(f"data/{w}.json", encoding="utf-8")); people |= {r[0] for r in D["rows"]}
+    for n in D["teams"]:
+        if n not in M["names"]["team"][w]: bad(w, "team name not in names.json:", n)
+    for r in D["rows"]:
+        b = D["born"][r[4]]
+        if b and b + "|" + D["regions"][r[5]] not in M["names"]["place"]: bad(w, "birthplace not in names.json:", b)
+for l in open("index.html", encoding="utf-8"):
+    if l.startswith("const A = "): people |= {a["id"] for a in json.loads(l[10:].rstrip().rstrip(";"))}
+for i in list(P) + list(T) + list(C):
+    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", i): bad("id is not a plain slug:", i)
+for k, t in (("place", P), ("team", T), ("college", C)):
+    for i in t:
+        if i not in M["ids"][k]: bad(k, i, "is not in the id register")
+for i, p in P.items():
+    if p["parent"] and p["parent"] not in P: bad("place", i, "has unknown parent", p["parent"])
+    seen, x = set(), i
+    while x:
+        if x in seen: bad("place", i, "is inside itself"); break
+        seen.add(x); x = P.get(x, {}).get("parent")
+    if p.get("lat") is not None and not (-90 <= p["lat"] <= 90 and -180 <= p["lon"] <= 180): bad("place", i, "is off the map")
+for k, t in (("place", P), ("team", T), ("college", C)):
+    for i, x in t.items():
+        if not x.get("name"): bad(k, i, "has no name")
+        if not re.match(r"https?://", x.get("source") or "") or not re.fullmatch(r"\d{4}-\d\d-\d\d", x.get("checked") or ""): bad(k, i, "lacks a source link or checked date")
+        pl = {"team": x.get("city"), "college": x.get("place")}.get(k)
+        if pl and pl not in P: bad(k, i, "has unknown place", pl)
+for i, x in T.items():
+    for n, a, b in x["names"]:
+        if b is not None and b < a: bad("team", i, "name", n, "ends before it starts")
+def known(kind, v, where):
+    for x in v if isinstance(v, list) else [v]:
+        if x is not None and x not in (T if kind == "team" else C): bad(where, "points at unknown", kind, x)
+for w, d in M["names"]["team"].items():
+    for n, v in d.items(): known("team", v, f"names {w} {n!r}")
+for n, v in M["names"]["college"].items(): known("college", v, f"names college {n!r}")
+for p, d in M["person_link"].items():
+    if p not in people: bad("person_link: no room", p)
+    for k, v in d.items():
+        for x in v.values(): known(k, x, f"person_link {p}")
+for k, t in (("person", people), ("team", T), ("college", C)):
+    seen = {}
+    for i, d in M["external_id"][k].items():
+        if i not in t: bad("external_id:", k, i, "does not exist")
+        for s, v in d.items():
+            if s != "wikipedia" and seen.setdefault((s, v), i) != i: bad("external_id:", s, v, "is claimed by", seen[(s, v)], "and", i)
+ref = sys.argv[1] if len(sys.argv) > 1 else "main"
+old = subprocess.run(["git", "show", f"{ref}:data/model/ids.json"], capture_output=True, text=True)
+if old.returncode == 0:
+    for k, d in json.loads(old.stdout).items():
+        now = {key: i for i, ks in M["ids"][k].items() for key in ks}
+        for i, ks in d.items():
+            if i not in M["ids"][k]: bad(k, i, f"was an id in {ref} and is gone")
+            for key in ks:
+                if now.get(key) != i: bad(k, key, f"belonged to {i} in {ref} and now belongs to {now.get(key)}")
+print(f"{len(P)} places, {len(T)} teams, {len(C)} colleges, {len(people)} people;", {k: len(v) for k, v in M["review"].items()}, "to review")
+for e in errs[:60]: print("  ERROR:", e)
+if errs: print(len(errs), "errors")
+sys.exit(1 if errs else 0)
