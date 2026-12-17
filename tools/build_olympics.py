@@ -268,4 +268,5 @@ print("Sports:", Counter(r["sport"] for r in out).most_common(60))
 
 # Site policy: no Russia-born athletes, no Russian awards (see tools/exclude_russia.py).
 import subprocess as _sp, sys as _sys
+_sp.run([_sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "fix_pins.py")], check=True)   # known wrong map pins
 _sp.run([_sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "exclude_russia.py")], check=True)

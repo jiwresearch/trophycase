@@ -383,4 +383,5 @@ print("Top awards:", Counter(w["n"] for r in out for w in r["awards"]).most_comm
 
 # Site policy: no Russia-born athletes, no Russian awards (see tools/exclude_russia.py).
 import subprocess as _sp
+_sp.run([sys.executable, os.path.join(HERE, "fix_pins.py")], check=True)   # known wrong map pins
 _sp.run([sys.executable, os.path.join(HERE, "exclude_russia.py")], check=True)
