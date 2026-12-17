@@ -437,7 +437,9 @@ function puzzleNo(){const d=new Date();return Math.floor((Date.UTC(d.getFullYear
 let PUZZLES={};
 function scheduled(){const p=PUZZLES[todayKey()];return p&&p.id&&byId[p.id]?p:null}
 function gamePool(){const held=new Set(Object.values(PUZZLES).map(p=>p&&p.id).filter(Boolean));return ALL.filter(a=>a.born&&total(a)>=2&&((a.stories||[]).length||isHOF(a))&&!held.has(a.id))}
-function dailyAthlete(){const sp=scheduled();if(sp)return byId[sp.id];const pool=gamePool().sort((p,q)=>p.id.localeCompare(q.id));return pool[(hashStr("tc"+todayKey())%pool.length)]}
+// Automatic pick: the pool in a fixed shuffled order, one step a day, so names don't run alphabetically and don't repeat until the pool is used up.
+function mixHash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return(h^h>>>16)>>>0}
+function dailyAthlete(){const sp=scheduled();if(sp)return byId[sp.id];const pool=gamePool().map(a=>[mixHash(a.id),a]).sort((p,q)=>p[0]-q[0]||(p[1].id<q[1].id?-1:1));return pool.length?pool[puzzleNo()%pool.length][1]:null}
 function clueList(a){const sp=scheduled();if(sp&&sp.id===a.id&&Array.isArray(sp.clues)&&sp.clues.length===5)return sp.clues.map(String);const top=[...a.awards].sort((p,q)=>({Championships:0,Individual:1,International:2,"Honors & Service":3,Selections:4}[p.c])-({Championships:0,Individual:1,International:2,"Honors & Service":3,Selections:4}[q.c]))[0];const st=(a.stories||[])[0];
  return[`Sport: ${a.sport} · Era: ${a.era}`,`Born in ${a.born}`,a.college&&a.college!=="—"?`College: ${a.college}`:`Went straight to the pros`,top?`On the shelf: ${top.n}${top.x?" ×"+top.x:""}`:`Played for ${a.teams[0]||"—"}`,st?`Big moment, ${st[0]}: “${st[1]}”`:`Teams: ${a.teams.join(", ")}`]}
 

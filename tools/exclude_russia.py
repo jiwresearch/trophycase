@@ -24,7 +24,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # ---- 1. birthplaces --------------------------------------------------------
 NOT_RUSSIA = {"Odesa"}                       # labelled "Russia" in old records, now Ukraine
-RUSSIA_CITIES_OLD_LABEL = {"Leningrad"}       # labelled "Soviet Union" / "Russian Empire"
+RUSSIA_CITIES_OLD_LABEL = {                   # labelled "Soviet Union" / "Russian Empire"
+    "Leningrad", "Tambov Governorate", "Transbaikal Oblast",
+    "Udmurt Autonomous Soviet Socialist Republic",
+}
 BIRTHPLACE_FIX = {                            # wrong birthplace in the source data
     "Ace Gutowsky": ("Komolty, OK", "Oklahoma"),  # Wikipedia: born in Komolty, Oklahoma
 }
