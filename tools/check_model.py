@@ -138,6 +138,21 @@ if os.path.isdir("data/model/cbb"):
         if not 1 <= r["rank"] <= 25: bad("cbb ranking out of range:", k, r["rank"])
     print(f"college basketball: {len(BT)} teams, {len(BTS)} team-seasons, {len(games)} games, {len(R['rows'])} poll places;", {k: len(v) for k, v in load("cbb", "review.json").items()}, "to review")
 ref = sys.argv[1] if len(sys.argv) > 1 else "main"
+# a room's id is for good: it is still a room, or data/aliases.json sends it to one, or the Russia rule took it out
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from exclude_russia import born_in_russia
+AL = json.load(open("data/aliases.json", encoding="utf-8"))
+for a, b in AL.items():
+    if a in people: bad("alias", a, "is also a room")
+    if b not in people: bad("alias", a, "points at no room:", b)
+for w in ("nfl", "mlb", "hoops", "olympics", "nhl"):
+    was = subprocess.run(["git", "show", f"{ref}:data/{w}.json"], capture_output=True, text=True)
+    W = json.loads(was.stdout) if was.returncode == 0 else {"rows": []}
+    for r in W["rows"]:
+        if r[0] not in people and r[0] not in AL and not born_in_russia(W["born"][r[4]], W["regions"][r[5]]): bad("room", r[0], f"was in {ref} and is gone with no alias")
+old = subprocess.run(["git", "show", f"{ref}:data/aliases.json"], capture_output=True, text=True)
+for a in json.loads(old.stdout) if old.returncode == 0 else {}:
+    if a not in AL: bad("alias", a, f"was in {ref} and is gone")
 old = subprocess.run(["git", "show", f"{ref}:data/model/ids.json"], capture_output=True, text=True)
 if old.returncode == 0:
     for k, d in json.loads(old.stdout).items():

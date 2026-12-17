@@ -2,9 +2,8 @@
 """Build stint: a person on a team-season, with a role. Players only for now. Run after tools/build_entities.py.
 
 Baseball   Lahman's Appearances table: every player, team and season, exact.
-Football   the team years in each player's own article, kept only where nflverse's rosters (already in data/nfl.json) put
-           him on that team and inside that career. For everybody else, the seasons data/nfl.json fixes on its own:
-           a one-season career, or the first and last season of a one-team career.
+Football   nflverse's season rosters, 1920 on: every player, team and season. Rows that only say a player was cut, on the
+           practice squad or retired that year are left out.
 Basketball the team years in each player's own article, for the NBA, ABA, BAA, WNBA and G League.
 Hockey     the few Wikidata team records that carry dates.
 
@@ -28,7 +27,11 @@ ART, ROOMLAH = rj(RAW, "entities", "article_team.json"), rj(RAW, "entities", "la
 BAD = {x["id"] for x in REVIEW.get("article", [])} | {i for x in REVIEW["person"] if x["verdict"] == "wrong link" for i in x["ids"] if x["belongs_to"] and i != x["belongs_to"]}
 NOW = 2026                                            # the season year when the articles were downloaded, October 2026
 DOWNLOADED = "2026-10-26"
-LAHMAN = "https://sabr.org/lahman-database/"; NFLVERSE = "https://github.com/nflverse/nflverse-data"
+LAHMAN = "https://sabr.org/lahman-database/"; NFLVERSE = "https://github.com/nflverse/nflverse-data/releases/tag/rosters"
+
+# the featured rooms, written in index.html. They carry no outside ids, so each is tied to a source by name and first season, when only one person fits
+FEATURED = [a for a in json.loads(next(l for l in open(os.path.join(ROOT, "index.html"), encoding="utf-8") if l.startswith("const A = "))[10:].rstrip().rstrip(";")) if re.match(r"\d{4}", a.get("era") or "")]
+plain_name = lambda n: re.sub(r"[^a-z]", "", re.sub(r"\b(jr|sr|ii|iii|iv)\b", "", n.lower()))
 
 season, team_season, left_out = {}, {}, collections.Counter()
 CALLED = collections.defaultdict(collections.Counter)   # team-season -> how the sources name it
@@ -46,7 +49,8 @@ def add(wing, pid, team, league, year, src, name=None, role="player"):
     if r["season"] != s: left_out[f"{wing}: team-season already filed under another league"] += 1; return
     if name: CALLED[t][name] += 1
     STINT[wing].setdefault((pid, t, role), src)
-def wiki(pid): return "https://en.wikipedia.org/wiki/" + EXT["person"][pid]["wikipedia"].replace(" ", "_")
+ARTICLE = {}                                          # featured room -> the article it was matched to
+def wiki(pid): return "https://en.wikipedia.org/wiki/" + (ARTICLE.get(pid) or EXT["person"][pid]["wikipedia"]).replace(" ", "_")
 KNOWN = {w: set(rj(ROOT, "data", w + ".json")["teams"]) for w in ("nfl", "hoops", "nhl")}
 def said(w, m):
     """The team's name as the article wrote it, if it is one the site knows."""
@@ -64,7 +68,15 @@ MLBT = {(r["teamID"], r["yearID"]): r for r in csv.DictReader(open(os.path.join(
 LG = {"AL": "mlb", "NL": "mlb", "NA": "national-association", "AA": "american-association", "UA": "union-association", "PL": "players-league", "FL": "federal-league", "NNL": "negro-national-league-1920-1931",
       "NN2": "negro-national-league-1933-1948", "NAL": "negro-american-league", "ECL": "eastern-colored-league", "ANL": "american-negro-league", "EWL": "east-west-league", "NSL": "negro-southern-league", "IND": "independent-negro-league-clubs"}
 room_of = {v: k for k, v in ROOMLAH.items()}
-for r in csv.DictReader(open(os.path.join(RAW, "lahman", "Appearances.csv"), encoding="utf-8-sig")):
+first = {}
+APPEAR = list(csv.DictReader(open(os.path.join(RAW, "lahman", "Appearances.csv"), encoding="utf-8-sig")))
+for r in APPEAR: first[r["playerID"]] = min(int(r["yearID"]), first.get(r["playerID"], 9999))
+by_name = collections.defaultdict(list)
+for r in csv.DictReader(open(os.path.join(RAW, "lahman", "People.csv"), encoding="utf-8-sig")): by_name[plain_name(r["nameFirst"] + r["nameLast"])].append(r["playerID"])
+for a in FEATURED:
+    fit = [p for p in by_name[plain_name(a["name"])] if first.get(p) == int(a["era"][:4]) and p not in room_of] if a["sport"] == "Baseball" else []
+    if len(fit) == 1: room_of[fit[0]] = a["id"]
+for r in APPEAR:
     if r["lgID"] in ("EAS", "WES"): continue          # all-star squads, not clubs
     pid = room_of.get(r["playerID"]); t = MLBT.get((r["teamID"], r["yearID"]))
     if not pid: left_out["mlb: player has no room (removed under the Russia rule, or featured)"] += 1; continue
@@ -109,47 +121,38 @@ assert AFL60 | AAFC <= set(TEAM)
 def nfl_league(t, y): return "american-football-league-1960-1969" if t in AFL60 and 1960 <= y <= 1969 else "all-america-football-conference" if t in AAFC and 1946 <= y <= 1949 else "nfl"
 def era(s):
     m = re.match(r"(\d{4})(?:–(\d{4}|present))?$", s or ""); return (int(m[1]), NOW if m[2] == "present" else int(m[2] or m[1])) if m else None
-row = collections.defaultdict(list)
-for r in D["rows"]:
-    p = EXT["person"].get(r[0], {}).get("wikipedia")
-    if p and r[0] not in BAD: row[p].append(r)
-for line in gzip.open(os.path.join(RAW, "wiki_infobox.jsonl.gz"), "rt", encoding="utf-8"):
-    x = json.loads(line); rs = row.get(title(x["title"])) or row.get(title(x.get("page") or "")) or []
-    f = fields(x.get("infobox") or "")
-    pairs = [ln for k in ("pastteams", "teams", "playing_teams", "current_team", "currentteam") for ln in re.split(r"\n|<br ?/?>", f.get(k, ""))]
-    pairs += [f.get("player_team" + n, "") + " (" + f.get("player_years" + n, "") + ")" for n in [""] + [str(i) for i in range(1, 25)] if f.get("player_team" + n)]
-    tt, yy = (re.split(r"<br ?/?>|\n\*?", f.get(k, "")) for k in ("playing_team", "playing_years"))
-    for r in rs:
-        e = era(r[10]); ours = room_teams("nfl", r[0], [D["teams"][i] for i in r[9]])
-        for ln in pairs:
-            m = LINK.search(ln); t = ART["nfl"].get(title(m.group(1))) if m else None
-            if not t: continue
-            if re.search(r"\)\s*\*", ln): left_out["nfl: offseason or practice squad only (starred in the article)"] += 1; continue
-            if t not in ours:
-                if TEAM[t]["league"] == "nfl": left_out["nfl: article names an NFL team the rosters do not have him on"] += 1
-                continue
-            for a, b, how in spans(ln[m.end():], False):
-                if not a: left_out["nfl: " + how] += 1; continue
-                for y in range(a, b + 1):
-                    if e and e[0] <= y <= e[1]: add("nfl", r[0], t, nfl_league(t, y), y, wiki(r[0]), said("nfl", m))
-                    else: left_out["nfl: season outside the career in the rosters"] += 1
-have = {p for p, t, _ in STINT["nfl"]}
-for r in D["rows"]:
-    if r[0] in have: continue
-    e = era(r[10]); ts = [room_teams("nfl", r[0], [D["teams"][i]]) for i in r[9]]
-    if not e or not ts: continue
-    if e[0] == e[1] or len(ts) == 1:
-        for t in ts:
-            if len(t) != 1: left_out["nfl: team name not settled"] += 1; continue
-            for y in {e[0], e[1]}: add("nfl", r[0], min(t), nfl_league(min(t), y), y, NFLVERSE, D["teams"][r[9][ts.index(t)]])
-        if e[1] - e[0] > 1: left_out["nfl: players with only a first and last season known"] += 1
-    else: left_out["nfl: players with several teams and no dated article"] += 1
+import nfl_rosters as NR
+# Names two clubs have used, told apart by the year. A season before the first year listed, or a club with no id, is left out.
+BY_YEAR = {"Baltimore Colts": [(1947, "football-baltimore-colts-1947-1950"), (1953, "nfl-indianapolis-colts")], "Boston Braves": [(1932, "nfl-washington-commanders")], "Boston Bulldogs": [(1929, "football-pottsville-maroons")],
+           "Brooklyn Dodgers": [(1930, "football-brooklyn-dodgers-nfl"), (1946, "football-brooklyn-dodgers-aafc")], "Buffalo Bills": [(1946, "football-buffalo-bills-aafc"), (1960, "nfl-buffalo-bills")],
+           "Buffalo Bisons": [(1924, "nfl-buffalo-team-nfl")], "Chicago Staleys": [(1921, "nfl-chicago-bears")], "Cleveland Indians": [(1921, "football-cleveland-tigers-nfl"), (1923, "football-cleveland-bulldogs"), (1931, None)],
+           "Dallas Texans": [(1952, "football-dallas-texans-nfl"), (1960, "nfl-kansas-city-chiefs")], "Dayton Triangles": [(1920, "football-dayton-triangles")], "New York Titans": [(1960, "nfl-new-york-jets")],
+           "New York Yankees": [(1927, "football-new-york-yankees-nfl"), (1946, "football-new-york-yankees-aafc")], "Phil-Pitt Steagles": [(1943, "football-steagles")]}
+for v in BY_YEAR.values(): assert all(t is None or t in TEAM for _, t in v), v
+def nfl_team(name, y):
+    if name in BY_YEAR: return next((t for a, t in reversed(BY_YEAR[name]) if y >= a), None)
+    return NAMES["team"]["nfl"].get(name)
+NOT_PLAYING = {"CUT", "DEV", "RET", "UFA", "RFA"}        # let go, practice squad, retired, unsigned: on a list that year, not on the team
+ON = collections.defaultdict(lambda: collections.defaultdict(set))
+for x in NR.rows: ON[NR.key_of(x)][(NR.team_name(x["team"], x["season"]), x["season"])].add(x["status"])
+FOOTBALL = [(r[0], r[1], r[10], {D["teams"][i] for i in r[9]}) for r in D["rows"]]
+FOOTBALL += [(a["id"], a["name"], a["era"], set(a["teams"])) for a in FEATURED if a["sport"] == "Football"]
+for pid, (k, how) in NR.match_rooms(FOOTBALL).items():
+    if not k: left_out["nfl: room with " + how] += 1; continue
+    for (name, y), st in sorted(ON[k].items()):
+        if st <= NOT_PLAYING: left_out["nfl: cut, practice squad or retired that season"] += 1; continue
+        t = nfl_team(name, y)
+        if not t: left_out[f"nfl: no id yet for the {name}"] += 1; continue
+        add("nfl", pid, t, nfl_league(t, y), y, NFLVERSE, name)
 
 # ---------------------------------------------------------------- basketball
 D = rj(ROOT, "data", "hoops.json"); row = collections.defaultdict(list)
 for r in D["rows"]:
     p = EXT["person"].get(r[0], {}).get("wikipedia")
     if p and r[0] not in BAD: row[p].append(r)
+by_name = collections.defaultdict(list)
+for a in FEATURED:
+    if a["sport"] == "Basketball": by_name[plain_name(a["name"])].append(a)
 # clubs that came over from the National Basketball League: their first BAA or NBA season
 FIRST = {"nba-los-angeles-lakers": 1949, "nba-sacramento-kings": 1949, "nba-detroit-pistons": 1949, "nba-indianapolis-jets": 1949, "basketball-indianapolis-jets": 1949, "nba-philadelphia-76ers": 1950, "nba-atlanta-hawks": 1950,
          "nba-anderson-packers": 1950, "nba-sheboygan-red-skins": 1950, "nba-waterloo-hawks": 1950, "nba-denver-nuggets-original": 1950}
@@ -158,8 +161,11 @@ ABA_ONLY = {i for i, t in TEAM.items() if t["league"] == "aba"}
 HOOPS = {"nba": "nba", "aba": "aba", "basketball-association-of-america": "basketball-association-of-america", "wnba": "wnba", "nba-g-league": "nba-g-league"}
 for line in gzip.open(os.path.join(RAW, "hoops", "infobox.jsonl.gz"), "rt", encoding="utf-8"):
     x = json.loads(line); rs = row.get(title(x["title"])) or row.get(title(x.get("page") or "")) or []
-    if not rs: continue
     f = fields(x.get("infobox") or ""); got = []
+    for a in by_name.get(plain_name(re.sub(r" \(.*", "", title(x["title"]))), []) if not rs else []:
+        ys = re.findall(r"\d{4}", " ".join(f.get(k, "") for k in ("career_start", "years1", "player_years1", "playing_years")))
+        if ys and int(ys[0]) == int(a["era"][:4]) and a["id"] not in ARTICLE: ARTICLE[a["id"]] = title(x["title"]); rs = [[a["id"]]]
+    if not rs: continue
     for k in sorted((k for k in f if re.fullmatch(r"(?:player_)?team\d+", k)), key=lambda k: int(re.sub(r"\D", "", k))):
         m = LINK.search(f[k]); yrs = f.get(k.replace("team", "years"), ""); t = ART["hoops"].get(title(m.group(1))) if m else None
         lg = HOOPS.get(TEAM[t]["league"]) if t else None
@@ -204,7 +210,7 @@ wj(dict(sorted(season.items())), "season.json"); wj(team_season, "team_season.js
 for w, st in STINT.items():
     ks = sorted(st); people = sorted({k[0] for k in ks}); ts = sorted({k[1] for k in ks}); src = sorted(set(st.values())); roles = sorted({k[2] for k in ks})
     P, T, S, R = ({v: i for i, v in enumerate(x)} for x in (people, ts, src, roles))
-    wj({"cols": ["person", "team_season", "role", "source"], "people": people, "team_seasons": ts, "roles": roles, "sources": src, "checked": "2026-12-17" if w == "mlb" else DOWNLOADED, "rows": [[P[k[0]], T[k[1]], R[k[2]], S[st[k]]] for k in ks]}, "stint", w + ".json")
+    wj({"cols": ["person", "team_season", "role", "source"], "people": people, "team_seasons": ts, "roles": roles, "sources": src, "checked": "2026-12-17" if w in ("mlb", "nfl") else DOWNLOADED, "rows": [[P[k[0]], T[k[1]], R[k[2]], S[st[k]]] for k in ks]}, "stint", w + ".json")
     tot = len(rj(ROOT, "data", w + ".json")["rows"]); print(f"  {w}: {len(ks)} stints, {len(people)} of {tot} people, {len(ts)} team-seasons")
 REVIEW["stint"] = [{"why": k, "count": n} for k, n in left_out.most_common()]
 wj(REVIEW, "review.json")

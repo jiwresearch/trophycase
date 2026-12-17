@@ -197,7 +197,8 @@
    "belongs_to": "charlie-smith-1924",
    "reason": "No real overlap: our own tables read a Baseball-Reference id as a Lahman id. Chad Smith (Rockies 2022) is smithch12 there; Charlie Smith (1924-1930) is smithch11. Fixed in the tables on Dec 17, 2026.",
    "source": "https://www.baseball-reference.com/players/s/smithch11.shtml",
-   "checked": "2026-12-17"
+   "checked": "2026-12-17",
+   "settled": true
   },
   {
    "ids": [
@@ -230,7 +231,8 @@
    "belongs_to": null,
    "reason": "Two people: one born 1908 in Alexandria, LA (Negro leagues, 1938-1942), one born 1899 in Totowa, NJ (1930 White Sox). Lahman gives both the Retrosheet id smite103, so it is held back from both.",
    "source": "https://sabr.org/lahman-database/",
-   "checked": "2026-12-17"
+   "checked": "2026-12-17",
+   "settled": true
   },
   {
    "ids": [
@@ -241,7 +243,8 @@
    "belongs_to": null,
    "reason": "Two people: Charlie, born 1906 in Pittsburgh, and Sammy, born 1910 in Louisville. Lahman gives both the Retrosheet id hughs101, so it is held back from both.",
    "source": "https://sabr.org/lahman-database/",
-   "checked": "2026-12-17"
+   "checked": "2026-12-17",
+   "settled": true
   },
   {
    "ids": [
@@ -670,7 +673,8 @@
    "belongs_to": null,
    "reason": "Two people in Lahman: one born 1906, died 1960 (pitcher, 1930-1935), one born 1928, died 1973 (1948 catcher). Both are listed as Henry Lewis Wright from Columbia, so the shared id wrigh102 is held back from both.",
    "source": "https://sabr.org/lahman-database/",
-   "checked": "2026-12-17"
+   "checked": "2026-12-17",
+   "settled": true
   },
   {
    "ids": [
@@ -681,7 +685,8 @@
    "belongs_to": null,
    "reason": "Two people: Roy Kenneth, born 1907 in Middletown, and Roy S., born 1907 in Sparks. Lahman gives both willr106, so it is held back from both.",
    "source": "https://sabr.org/lahman-database/",
-   "checked": "2026-12-17"
+   "checked": "2026-12-17",
+   "settled": true
   },
   {
    "ids": [
@@ -771,5 +776,25 @@
   "Wisconsin La Crosse": "university-of-wisconsin-la-crosse",
   "Wisconsin Oshkosh": "university-of-wisconsin-oshkosh",
   "Wisconsin-River Falls": "university-of-wisconsin-river-falls"
+ },
+ "articles": {
+  "note": "Articles that looked like they were about another player, and are not. Settled by birth date against the nflverse rosters.",
+  "rooms": {
+   "al-frazier": {
+    "reason": "Same birth date in the article and the rosters. The article mislabels his Broncos years as the Dallas Cowboys.",
+    "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+    "checked": "2026-12-17"
+   },
+   "al-vandeweghe": {
+    "reason": "Same birth date in the article and the rosters. His 1946 team was the Buffalo Bisons, later the Bills.",
+    "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+    "checked": "2026-12-17"
+   },
+   "ken-talton": {
+    "reason": "Same birth date in the article and the rosters.",
+    "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+    "checked": "2026-12-17"
+   }
+  }
  }
 }

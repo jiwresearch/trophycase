@@ -51,6 +51,8 @@ D = {w: rj(ROOT, "data", w + ".json") for w in WINGS}
 CUR = rj(ROOT, "data", "curated.json", default={})
 DECISIONS = rj(ROOT, "data", "model_decisions.json", default={"person_pairs": []})
 DECIDED = {frozenset(p["ids"]): p for p in DECISIONS["person_pairs"]}
+FIXES = rj(ROOT, "data", "room_fixes.json", default={"merge": [], "source": [], "wrong_link": []})      # already applied to the wings by tools/fix_rooms.py
+MERGED_ROOM = {m["drop"]: m["keep"] for m in FIXES["merge"]}; RELINKED = {x["id"] for x in FIXES["source"] + FIXES["wrong_link"]}
 FEATURED = next(json.loads(l[10:].rstrip().rstrip(";")) for l in open(os.path.join(ROOT, "index.html"), encoding="utf-8") if l.startswith("const A = "))
 E = os.path.join(RAW, "entities")
 LINKS, T, I, PROG, BOX = (rj(E, f + ".json") for f in ("links", "titles", "items", "programs", "boxes"))
@@ -369,15 +371,16 @@ for k, p in PEOPLE.items(): BY_BBREF[p["bbrefID"]].append(k)
 TNAME = {(r["teamID"], r["yearID"]): "Los Angeles Angels" if r["franchID"] == "ANA" and int(r["yearID"]) >= 2016 else r["name"] for r in csv.DictReader(open(os.path.join(RAW, "lahman", "Teams.csv"), encoding="utf-8-sig"))}
 for r in csv.DictReader(open(os.path.join(RAW, "lahman", "Appearances.csv"), encoding="utf-8-sig")):
     if (r["teamID"], r["yearID"]) in TNAME and r["lgID"] not in ("EAS", "WES"): LTEAMS[r["playerID"]].add(TNAME[(r["teamID"], r["yearID"])]); LYEARS[r["playerID"]].add(int(r["yearID"]))
-LAHMAN = {}
+LAHMAN = {x["id"]: x["lahman"] for x in FIXES["source"]}      # rooms whose link goes to Lahman itself
 for r in D["mlb"]["rows"]:
+    if r[0] in LAHMAN: continue
     nm = {D["mlb"]["teams"][i] for i in r[9]}; y0 = int(r[10][:4])
     fit = [k for k in BY_BBREF[r[14]] if LTEAMS[k] == nm and min(LYEARS[k]) == y0]
     if len(fit) > 1: fit = [k for k in fit if slug(PEOPLE[k]["nameFirst"] + " " + PEOPLE[k]["nameLast"]) == slug(r[1])]      # some have no Baseball-Reference id at all
     if len(fit) == 1: LAHMAN[r[0]] = fit[0]
     else: review["lahman"].append({"id": r[0], "baseball_reference": r[14], "candidates": fit, "why": "no single Lahman player has this room's teams and first season"})
-for w in WINGS:
-    for r in D[w]["rows"]:
+for w, rows in [(w, D[w]["rows"]) for w in WINGS] + [(m["drop_wing"], [(m["keep"],) + (None,) * 13 + (m["drop_source"],)]) for m in FIXES["merge"]]:
+    for r in rows:                                   # a merged room also answers to the outside ids of the room it took in
         pid, src = r[0], r[14]
         if w == "mlb":
             src = LAHMAN.get(pid); p = PEOPLE.get(src, {}); claim(pid, "lahman", src)
@@ -385,7 +388,7 @@ for w in WINGS:
             q = PEOPLE.get(r[14]); code = re.sub(r"\d+$", "", r[14])[-2:]
             fits = lambda m: any(slug(x).replace("-", "").startswith(code) for x in (m["nameFirst"] + " " + m["nameGiven"]).split())
             if q and r[14] != src and q["bbrefID"] != r[14] and not fits(p) and fits(q): review["baseball_reference"].append({"id": pid, "held_back": r[14], "looks_like": next((k for k, v in LAHMAN.items() if v == r[14]), r[14]), "why": "the room links to a Baseball-Reference page that looks like another player's"})
-            else: claim(pid, "baseball_reference", r[14])
+            elif not r[14].startswith("http"): claim(pid, "baseball_reference", r[14])
             claim(pid, "retrosheet", p.get("retroID"))
             mine = {n: [MLBID[f] for f in HOLD[n] if f in APP[src]] for n in (D[w]["teams"][i] for i in r[9]) if n in HOLD}
             own = {n: v[0] if len(v) == 1 else v for n, v in mine.items() if v}
@@ -393,7 +396,7 @@ for w in WINGS:
             continue
         pg = page_of(src)
         if pid in WRONG: continue
-        if pg: ext["person"][pid]["wikipedia"] = pg
+        if pg: ext["person"][pid].setdefault("wikipedia", pg)
         k, b = BIO[w].get(pg, (None, None)) if pg else (None, None)
         if not b:
             m = re.search(r"pro-football-reference\.com/players/./(\w[^/]*)\.htm", src or ""); o = re.search(r"olympedia\.org/athletes/(\d+)", src or "")
@@ -428,7 +431,7 @@ for w, p in (("nfl", "wiki_infobox.jsonl.gz"), ("hoops", "hoops/infobox.jsonl.gz
             ours = {D[w]["teams"][i] for i in r[9]}; ids = {names["team"][w][n] for n in ours} - {None}
             listed = {i for v in own["team"].values() for i in v if i}
             said = x.get("infobox") or ""                                                           # the rosters' teams by name or nickname, anywhere in the article's box
-            if w == "nfl" and any(i.startswith("nfl-") for i in listed) and ours and not ids & listed and not any(n in said or n.split()[-1] in said for n in ours):
+            if w == "nfl" and r[0] not in DECISIONS.get("articles", {}).get("rooms", {}) and any(i.startswith("nfl-") for i in listed) and ours and not ids & listed and not any(n in said or n.split()[-1] in said for n in ours):
                 review["article"].append({"id": r[0], "article": x["title"], "room_teams": sorted(ours), "article_teams": sorted(listed), "why": "the linked article names none of this room's teams; it may be about another player of the same name"}); ext["person"][r[0]].pop("wikipedia", None); continue
             ART.setdefault(r[0], own)
 for w in ("nfl", "hoops", "nhl"):
@@ -522,6 +525,7 @@ for (src, val), pids in sorted(CLAIMS.items()):
 for p in DECIDED.values(): pairs.setdefault(tuple(p["ids"]), {})
 for ids, shared in sorted(pairs.items()):
     v = DECIDED.get(frozenset(ids))
+    if v and (v.get("settled") or v["verdict"] == "same person" and MERGED_ROOM.keys() & set(ids) or v["verdict"] == "wrong link" and RELINKED & set(ids)): continue      # dealt with
     review["person"].append({"ids": list(ids), "shared": shared, **({k: v[k] for k in ("verdict", "belongs_to", "reason", "source", "checked")} if v else {"verdict": "undecided", "belongs_to": None, "reason": "two rooms share an outside id and nobody has looked yet; add a verdict to data/model_decisions.json", "source": None, "checked": None})})
 review["person"].sort(key=lambda x: (["undecided", "unclear", "wrong link", "same person"].index(x["verdict"]), x["ids"]))
 
