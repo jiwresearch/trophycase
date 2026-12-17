@@ -20,6 +20,7 @@ A name is accepted only when a source settles it. Run after every wing build, th
 import collections, csv, glob, gzip, json, os, re, sys, unicodedata, urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from model_ids import Register, slug
 from fetch_entities import clean_college, LINK, TEAM_FIELD, COLLEGE_FIELD, MAJOR, fields, title
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -36,9 +37,6 @@ def rj(*p, default=None):
     return json.load(open(f, encoding="utf-8"))
 def wj(name, d):
     with open(os.path.join(OUT, name), "w", encoding="utf-8") as f: json.dump(d, f, ensure_ascii=False, separators=(",", ":"), sort_keys=True); f.write("\n")
-def slug(s):
-    s = unicodedata.normalize("NFKD", s.translate(str.maketrans({"–": "-", "—": "-", "ø": "o", "Ø": "O", "æ": "ae", "ß": "ss", "đ": "d", "Đ": "D", "ł": "l", "Ł": "L", "ı": "i", "&": " and "}))).encode("ascii", "ignore").decode().lower()
-    return re.sub(r"-+", "-", re.sub(r"[^a-z0-9]+", "-", re.sub(r"['’.]", "", s))).strip("-") or "x"
 def wiki(t): return "https://en.wikipedia.org/wiki/" + urllib.parse.quote(t.replace(" ", "_"), safe="()',:!")
 def wikidata(q): return "https://www.wikidata.org/wiki/" + q
 def page_of(url): return title(urllib.parse.unquote(url.split("/wiki/", 1)[1])) if url and "/wiki/" in url else None
@@ -46,25 +44,7 @@ def page_of(url): return title(urllib.parse.unquote(url.split("/wiki/", 1)[1])) 
 review = collections.defaultdict(list)
 
 # ---------------------------------------------------------------- the id register
-class Register:
-    """Hands out ids. An id, once written to ids.json, keeps its meaning for good."""
-    def __init__(self):
-        self.ids = rj(OUT, "ids.json", default={}) if os.path.exists(os.path.join(OUT, "ids.json")) else {}
-        for t in ("team", "college", "place", "league"): self.ids.setdefault(t, {})
-        self.by = {t: {k: i for i, ks in d.items() for k in ks} for t, d in self.ids.items()}
-    def get(self, table, keys, want):
-        hits = sorted({self.by[table][k] for k in keys if k in self.by[table]})
-        if len(hits) > 1:
-            review["id_conflict"].append({"table": table, "ids": hits, "keys": sorted(keys), "why": "one record now answers to two ids; decide which to keep"})
-        if hits: i = hits[0]
-        else:
-            i, n = want, 2
-            while i in self.ids[table]: i = f"{want}-{n}"; n += 1
-            self.ids[table][i] = []
-        for k in keys:
-            if k not in self.by[table]: self.by[table][k] = i; self.ids[table][i] = sorted(self.ids[table][i] + [k])
-        return i
-REG = Register()
+REG = Register(os.path.join(OUT, "ids.json"), review["id_conflict"])
 
 # ---------------------------------------------------------------- inputs
 D = {w: rj(ROOT, "data", w + ".json") for w in WINGS}
@@ -328,17 +308,19 @@ for w in ("nfl", "hoops", "nhl"):
         if len({bare(t) for t in g}) < len(g): review["team"].append({"wing": w, "name": bare(c), "articles": sorted(g), "people": 0, "candidates": [], "why": "two clubs of one name, joined because each article lists the other as its own history; confirm they are one franchise"})
         HIST[(w, c)] = sorted((list(x) for x in {tuple(n) for x in g for n in HIST.get((w, x), [])}), key=lambda x: (x[1], x[2] or 9999))
 def franchise(w, t): t = current(t); return CANON.get((w, t), t)
-TV = {}
+CBB = "ncaa-division-i-mens-basketball"
 def add_wiki_team(w, t):
     t = franchise(w, t); q = T[t]["qid"] if t in T else None
     if not q: return None
     lg, lq = league_of(q)
     if not lg: lg, lq = next(((a, b) for a, b in (league_of((T.get(x) or {}).get("qid")) for x in GROUP.get((w, t), [])) if a), (None, None))     # a former name's article may carry the league
     lid = add_league(lg, SPORT[w], lq); lg = SHORT.get(lg, lg)
+    if lid == CBB: return None                       # men's Division I programs come from tools/load_cbb.py, with their own ids
     h = HIST.get((w, t)) or []
     return add_team("wd:" + q, slug(f"{lg if lg in SHORT.values() else SPORT[w]} {t}"), {"league": lid, "sport": SPORT[w], "name": t, "city": town(q), "names": h, "source": wiki(t), "checked": CHECKED}, wikidata=q, wikipedia=t)
 for w, t, u in SAME_NAME:
     review["team"].append({"wing": w, "name": bare(t), "articles": [t, u], "people": 0, "candidates": [], "why": "two articles share this name and an overlapping history; kept as two clubs"})
+add_league("NCAA Division I men's basketball", "Basketball", "Q94861615")
 AMBIG_T = {}
 for w in ("nfl", "hoops", "nhl"):
     cnt = collections.Counter(D[w]["teams"][i] for r in D[w]["rows"] for i in r[9])
@@ -548,6 +530,13 @@ json.dump({w: {t: team_id(w, x["title"]) for t, x in T.items() if x.get("qid") a
           open(os.path.join(E, "article_team.json"), "w", encoding="utf-8"), ensure_ascii=False, sort_keys=True)
 json.dump(LAHMAN, open(os.path.join(E, "lahman_room.json"), "w", encoding="utf-8"), sort_keys=True)
 os.makedirs(OUT, exist_ok=True)
+# a school's conference by season, from the college basketball layer once it has been loaded
+cbb_team, cbb_ts = (rj(OUT, "cbb", f, default={}) for f in ("team.json", "team_season.json"))
+for x in cbb_ts.values():
+    c = cbb_team[x["team"]]["college"]
+    if c in college and x["conference"]: college[c]["conference"].append([x["season"], x["conference"]])
+for c in college.values(): c["conference"].sort()
+if not review["id_conflict"]: del review["id_conflict"]
 for f, d in (("ids.json", REG.ids), ("place.json", place), ("league.json", league), ("team.json", team), ("college.json", college), ("external_id.json", ext), ("names.json", names), ("person_link.json", person_link), ("review.json", review)): wj(f, d)
 print(f"places {len(place)}, teams {len(team)}, colleges {len(college)}, people with an outside id {sum(1 for v in ext['person'].values() if v)}")
 for w in WINGS:

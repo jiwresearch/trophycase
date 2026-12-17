@@ -96,6 +96,47 @@ for f in sorted(os.listdir("data/model/stint")) if os.path.isdir("data/model/sti
         if tuple(r[:3]) in seen: bad("stint", f, "lists twice:", d["people"][r[0]], d["team_seasons"][r[1]])
         seen.add(tuple(r[:3]))
         if not all(0 <= x < len(d[k]) for x, k in zip(r, ("people", "team_seasons", "roles", "sources"))): bad("stint", f, "row points outside its lists", r)
+# college basketball (tools/load_cbb.py); the folder appears after the first load
+if os.path.isdir("data/model/cbb"):
+    BT, BS, BTS, BX = (load("cbb", f + ".json") for f in ("team", "season", "team_season", "external_id")); NON = "cbb-non-d-i"; check_seasons("cbb", BS, BTS, BT)
+    for i, x in BT.items():
+        if i not in M["ids"]["team"]: bad("cbb team", i, "is not in the id register")
+        if i in T: bad("cbb team", i, "is also in team.json")
+        if i != NON and x["league"] not in G: bad("cbb team", i, "has unknown league", x["league"])
+        if x["college"] and x["college"] not in C: bad("cbb team", i, "has unknown college", x["college"])
+        if not re.match(r"https?://", x.get("source") or "") or not x.get("checked"): bad("cbb team", i, "lacks a source link or checked date")
+    seen = {}
+    for i, d in BX["team"].items():
+        if i not in BT: bad("cbb external_id", i, "does not exist")
+        for s, v in d.items():
+            if v is not None and seen.setdefault((s, v), i) != i: bad("cbb external_id", s, v, "is claimed by", seen[(s, v)], "and", i)
+    tally, games = {}, set()
+    for i, x in BS.items():
+        g = load("cbb", f"game-{x['year']}.json")
+        if not g: bad("cbb season", i, "has no games file"); continue
+        if not re.match(r"https?://", g["source"]) or not g["checked"]: bad("cbb games", i, "lack a source link or checked date")
+        for r in g["rows"]:
+            r = dict(zip(g["cols"], r)); h, a = f"{r['home']}-{x['year']}", f"{r['away']}-{x['year']}"
+            if r["id"] in games: bad("cbb game", r["id"], "is listed twice")
+            games.add(r["id"])
+            if r["season"] != i or not f"{x['year'] - 1}-10-01" <= r["date"] <= f"{x['year']}-05-01": bad("cbb game", r["id"], "is in the wrong season")
+            if r["home"] == r["away"]: bad("cbb game", r["id"], "has one team on both sides")
+            for t, k in ((r["home"], h), (r["away"], a)):
+                if t != NON and k not in BTS: bad("cbb game", r["id"], "has a team with no team-season:", t)
+            if (r["home_score"] is None) != (r["away_score"] is None): bad("cbb game", r["id"], "has only one score")
+            if r["home_score"] is not None:
+                won = r["home_score"] > r["away_score"]
+                tally.setdefault(h, [0, 0])[0 if won else 1] += 1; tally.setdefault(a, [0, 0])[1 if won else 0] += 1
+    for i, x in BTS.items():
+        if x["record"] != tally.get(i, [0, 0]): bad("cbb team_season", i, "record", x["record"], "does not add up from its games", tally.get(i))
+    R = load("cbb", "ranking.json"); seen = set()
+    for r in R["rows"]:
+        r = dict(zip(R["cols"], r)); k = (r["season"], r["type"], r["week"], r["poll"], r["team"])
+        if k in seen: bad("cbb ranking lists twice:", k)
+        seen.add(k)
+        if f"{r['team']}-{r['season'][-4:]}" not in BTS: bad("cbb ranking has a team with no team-season:", k)
+        if not 1 <= r["rank"] <= 25: bad("cbb ranking out of range:", k, r["rank"])
+    print(f"college basketball: {len(BT)} teams, {len(BTS)} team-seasons, {len(games)} games, {len(R['rows'])} poll places;", {k: len(v) for k, v in load("cbb", "review.json").items()}, "to review")
 ref = sys.argv[1] if len(sys.argv) > 1 else "main"
 old = subprocess.run(["git", "show", f"{ref}:data/model/ids.json"], capture_output=True, text=True)
 if old.returncode == 0:
