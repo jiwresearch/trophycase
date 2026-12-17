@@ -6,13 +6,15 @@ data-raw/entities/ (tools/fetch_entities.py), data-raw/lahman/ and the Wikidata 
 
   ids.json          the id register. Ids are only ever added. Each id lists the keys (outside ids) it answers to.
   place.json        name, parent, lat/long
-  team.json         league, names over time, city
+  league.json       name, sport, level, country
+  team.json         league, names over time, city (and college, for a college program)
   college.json      name, place, conference by season (filled by the competition layer)
   external_id.json  {person|team|college: {our id: {source: outside id}}}
   names.json        wing text -> our id, so a reader of the wing files can join to these tables
   person_link.json  people whose own source settles a name that is ambiguous for everybody else
-  review.json       every name that did not match cleanly. Nothing in here was guessed.
+  review.json       every name that did not match cleanly, and every pair of rooms sharing an outside id with its verdict
 
+data/model_decisions.json holds verdicts reached by hand. This script reads it and never writes it.
 A name is accepted only when a source settles it. Run after every wing build, then tools/check_model.py.
 """
 import collections, csv, glob, gzip, json, os, re, sys, unicodedata, urllib.parse
@@ -35,7 +37,7 @@ def rj(*p, default=None):
 def wj(name, d):
     with open(os.path.join(OUT, name), "w", encoding="utf-8") as f: json.dump(d, f, ensure_ascii=False, separators=(",", ":"), sort_keys=True); f.write("\n")
 def slug(s):
-    s = unicodedata.normalize("NFKD", s.translate(str.maketrans({"ø": "o", "Ø": "O", "æ": "ae", "ß": "ss", "đ": "d", "Đ": "D", "ł": "l", "Ł": "L", "ı": "i", "&": " and "}))).encode("ascii", "ignore").decode().lower()
+    s = unicodedata.normalize("NFKD", s.translate(str.maketrans({"–": "-", "—": "-", "ø": "o", "Ø": "O", "æ": "ae", "ß": "ss", "đ": "d", "Đ": "D", "ł": "l", "Ł": "L", "ı": "i", "&": " and "}))).encode("ascii", "ignore").decode().lower()
     return re.sub(r"-+", "-", re.sub(r"[^a-z0-9]+", "-", re.sub(r"['’.]", "", s))).strip("-") or "x"
 def wiki(t): return "https://en.wikipedia.org/wiki/" + urllib.parse.quote(t.replace(" ", "_"), safe="()',:!")
 def wikidata(q): return "https://www.wikidata.org/wiki/" + q
@@ -47,7 +49,8 @@ review = collections.defaultdict(list)
 class Register:
     """Hands out ids. An id, once written to ids.json, keeps its meaning for good."""
     def __init__(self):
-        self.ids = rj(OUT, "ids.json", default={"team": {}, "college": {}, "place": {}}) if os.path.exists(os.path.join(OUT, "ids.json")) else {"team": {}, "college": {}, "place": {}}
+        self.ids = rj(OUT, "ids.json", default={}) if os.path.exists(os.path.join(OUT, "ids.json")) else {}
+        for t in ("team", "college", "place", "league"): self.ids.setdefault(t, {})
         self.by = {t: {k: i for i, ks in d.items() for k in ks} for t, d in self.ids.items()}
     def get(self, table, keys, want):
         hits = sorted({self.by[table][k] for k in keys if k in self.by[table]})
@@ -66,6 +69,8 @@ REG = Register()
 # ---------------------------------------------------------------- inputs
 D = {w: rj(ROOT, "data", w + ".json") for w in WINGS}
 CUR = rj(ROOT, "data", "curated.json", default={})
+DECISIONS = rj(ROOT, "data", "model_decisions.json", default={"person_pairs": []})
+DECIDED = {frozenset(p["ids"]): p for p in DECISIONS["person_pairs"]}
 FEATURED = next(json.loads(l[10:].rstrip().rstrip(";")) for l in open(os.path.join(ROOT, "index.html"), encoding="utf-8") if l.startswith("const A = "))
 E = os.path.join(RAW, "entities")
 LINKS, T, I, PROG, BOX = (rj(E, f + ".json") for f in ("links", "titles", "items", "programs", "boxes"))
@@ -104,6 +109,9 @@ for (b, region), pts in sorted(PTS.items()):
     names["place"][b + "|" + region] = i
     if spread > .25: review["place"].append({"id": i, "name": b, "points": [[*p, n] for p, n in pts.most_common() if p], "why": "the wings put this place in spots more than about 15 miles apart; two towns may share the name"})
     if not best: review["place"].append({"id": i, "name": b, "why": "no coordinates"})
+
+if "new-york-ny" in place and "new-york-city-ny" in place:
+    review["place"].append({"id": "new-york-ny", "same_as": "new-york-city-ny", "name": "New York, NY", "why": "one city under two labels; Lahman says New York, Wikidata says New York City. Not merged: the site's hometown pages use the label"})
 
 # ---------------------------------------------------------------- shared lookups
 def types(q): return [x[1] or "" for x in I.get(q, {}).get("types", [])]
@@ -172,13 +180,18 @@ for w in ("nfl", "mlb", "hoops"):
 for a in FEATURED:
     for c in a.get("colleges") or []: used[c] += 1
 AMBIG_C = {}
+NAMED = DECISIONS.get("college_names", {})              # spellings settled by hand; the ids are checked once every school is in the table
 for c, n in sorted(used.items()):
-    k = clean_college(c); v = VOTES.get(k) or VOTES.get(c) or collections.Counter(); q = settled(v, n)
+    k = clean_college(c)
+    by_hand = NAMED.get(c)
+    if by_hand: names["college"][c] = by_hand; continue
+    v = VOTES.get(k) or VOTES.get(c) or collections.Counter(); q = settled(v, n)
     if not q and len(v) < 2:
         x = T.get(title(k)) if k else None
         # an unlinked name counts only if it is itself the title of (or a redirect to) a school's article
         if x and x.get("qid") and not x.get("disambig"): 
             q = x["qid"] if is_school(x["qid"]) and (not v or x["qid"] in v) else None
+    if not q and "[[" in c: q = school_of(title(k))          # leftover wiki code names the article outright
     names["college"][c] = add_college(q) if q else None
     if not q:
         AMBIG_C[c] = k
@@ -186,7 +199,23 @@ for c, n in sorted(used.items()):
                                   "why": "used for more than one school" if len(v) > 1 else "too few linked pages to be sure" if v else "no source ties this name to a school"})
 
 # ---------------------------------------------------------------- teams
-team = {}
+SHORT = {"National Football League": "NFL", "National Basketball Association": "NBA", "Women's National Basketball Association": "WNBA", "American Basketball Association": "ABA",
+         "National Hockey League": "NHL", "World Hockey Association": "WHA", "Professional Women's Hockey League": "PWHL", "American Football League": "AFL"}
+team, league = {}, {}
+# Lahman's league codes, from its documentation. NN2 and NNL are two different leagues that both called themselves the Negro National League.
+LAHMAN_LG = {"MLB": "Major League Baseball", "NA": "National Association", "AA": "American Association", "UA": "Union Association", "PL": "Players' League", "FL": "Federal League",
+             "NNL": "Negro National League (1920-1931)", "NN2": "Negro National League (1933-1948)", "NAL": "Negro American League", "ECL": "Eastern Colored League", "ANL": "American Negro League",
+             "EWL": "East-West League", "NSL": "Negro Southern League"}
+LAHMAN_OTHER = {"IND": "Independent Negro league clubs", "EAS": "Negro leagues all-star squads, East", "WES": "Negro leagues all-star squads, West"}
+COUNTRY = {"nfl": "united-states", "wnba": "united-states", "mlb": None, "nba": None, "nhl": None}                    # MLB, NBA and NHL play in two countries
+def add_league(name, sport, q=None, source=None):
+    """A league's id. Two leagues may share a name (the CFL's and the PBA's 'National League'), so Wikidata's id is the key when there is one."""
+    if not name: return None
+    i = REG.get("league", ["wd:" + q if q else "league:" + name], {"Major League Baseball": "mlb"}.get(name) or slug(SHORT.get(name, name)))
+    level = "international" if name == "Olympics" else "pro" if name == "All-America Football Conference" else "college" if re.search(r"NCAA|NAIA|college|U Sports|Southeastern Conference|Big Ten|Big 12|Conference$", name, re.I) else "pro" if name in SHORT or name in SHORT.values() or source == LAHMAN_SRC else None
+    league.setdefault(i, {"name": next((k for k, v in SHORT.items() if v == name), name), "sport": sport, "level": level, "country": COUNTRY.get(i),
+                          "source": source or (wikidata(q) if q else None), "checked": CHECKED})
+    return i
 def add_team(key, want, rec, **outside):
     i = REG.get("team", [key], want); team.setdefault(i, rec)
     for s, o in outside.items(): ext["team"][i][s] = o
@@ -206,7 +235,7 @@ for r in csv.DictReader(open(os.path.join(RAW, "lahman", "Teams.csv"), encoding=
 LASTMLB = max(y for _, y in ERA); MLBID = {}
 for f, nm in FR.items():
     last = max(nm, key=lambda n: max(nm[n])); lg = {"AL": "MLB", "NL": "MLB"}.get(LG[f][1], LG[f][1])
-    MLBID[f] = add_team("lahman:" + f, slug(f"{lg} {last}"), {"league": lg, "sport": "Baseball", "name": last, "city": None, "source": LAHMAN_SRC, "checked": CHECKED,
+    MLBID[f] = add_team("lahman:" + f, slug(f"{lg} {last}"), {"league": add_league(LAHMAN_LG.get(lg) or LAHMAN_OTHER.get(lg) or lg, "Baseball", source=LAHMAN_SRC), "sport": "Baseball", "name": last, "city": None, "source": LAHMAN_SRC, "checked": CHECKED,
         "names": sorted(([n, a, b if b < LASTMLB else None] for n, ys in nm.items() for a, b in spans(ys)), key=lambda x: x[1])}, lahman=f)
 HOLD = {}                                            # Lahman names used by several franchises
 for n in D["mlb"]["teams"]:
@@ -220,12 +249,12 @@ NOT_TEAM = re.compile(r"national .*team|league$|disambiguation|human|sport$|city
 IS_TEAM = re.compile(r"(team|club|franchise)$", re.I)
 SPORT = {"nfl": "Football", "hoops": "Basketball", "nhl": "Hockey"}
 def league_of(q):
-    ls = [x[1] for x in I.get(q, {}).get("league", []) if x[1]]
-    if any("G League" in l for l in ls): return "NBA G League"
+    qs = {x[1]: x[0] for x in I.get(q, {}).get("league", []) if x[1]}; ls = list(qs)
+    g = next((l for l in ls if "G League" in l), None)
+    if g: return "NBA G League", qs[g]
     top = ["National Football League", "National Basketball Association", "Women's National Basketball Association", "National Hockey League"]
-    return next((l for l in top if l in ls), None) or next((l for l in ls if MAJOR.match(l)), ls[0] if ls else None)
-SHORT = {"National Football League": "NFL", "National Basketball Association": "NBA", "Women's National Basketball Association": "WNBA", "American Basketball Association": "ABA",
-         "National Hockey League": "NHL", "World Hockey Association": "WHA", "Professional Women's Hockey League": "PWHL", "American Football League": "AFL"}
+    l = next((l for l in top if l in ls), None) or next((l for l in ls if MAJOR.match(l)), ls[0] if ls else None)
+    return l, qs.get(l)
 SPORT_WORD = {"nfl": r"football", "hoops": r"basketball", "nhl": r"hockey"}
 def other_sport(w, q):
     """A link that lands on a team in another sport (a football page linking to baseball's Detroit Tigers) is a mistake in the source."""
@@ -294,9 +323,9 @@ TV = {}
 def add_wiki_team(w, t):
     t = franchise(w, t); q = T[t]["qid"] if t in T else None
     if not q: return None
-    lg = league_of(q); lg = SHORT.get(lg, lg)
+    lg, lq = league_of(q); lid = add_league(lg, SPORT[w], lq); lg = SHORT.get(lg, lg)
     h = HIST.get((w, t)) or []
-    return add_team("wd:" + q, slug(f"{lg if lg in SHORT.values() else SPORT[w]} {t}"), {"league": lg, "sport": SPORT[w], "name": t, "city": town(q), "names": h, "source": wiki(t), "checked": CHECKED}, wikidata=q, wikipedia=t)
+    return add_team("wd:" + q, slug(f"{lg if lg in SHORT.values() else SPORT[w]} {t}"), {"league": lid, "sport": SPORT[w], "name": t, "city": town(q), "names": h, "source": wiki(t), "checked": CHECKED}, wikidata=q, wikipedia=t)
 AMBIG_T = {}
 for w in ("nfl", "hoops", "nhl"):
     cnt = collections.Counter(D[w]["teams"][i] for r in D[w]["rows"] for i in r[9])
@@ -316,7 +345,7 @@ for w in ("nfl", "hoops", "nhl"):
                                    "why": "used for more than one team" if len(v) > 1 else "too few linked pages to be sure" if v else "no source ties this name to a team"})
 # Olympics: the team is a country
 for n in D["olympics"]["teams"]:
-    names["team"]["olympics"][n] = add_team("olympic:" + n, "olympic-" + slug(n), {"league": "Olympics", "sport": None, "name": n, "city": None, "country": REG.by["place"].get("region:" + n), "names": [], "source": "https://www.olympedia.org/countries", "checked": CHECKED})
+    names["team"]["olympics"][n] = add_team("olympic:" + n, "olympic-" + slug(n), {"league": add_league("Olympics", None, source="https://www.olympedia.org/"), "sport": None, "name": n, "city": None, "country": REG.by["place"].get("region:" + n), "names": [], "source": "https://www.olympedia.org/countries", "checked": CHECKED})
 
 # ---------------------------------------------------------------- people: outside ids, and their own links for ambiguous names
 def ids_from(path, label):
@@ -334,21 +363,41 @@ for r in csv.DictReader(open(os.path.join(RAW, "lahman", "Appearances.csv"), enc
     if f: APP[r["playerID"]].add(f)
 PEOPLE = {r["playerID"]: r for r in csv.DictReader(open(os.path.join(RAW, "lahman", "People.csv"), encoding="utf-8-sig"))}
 person_link = {}
+CLAIMS = collections.defaultdict(list)
 def claim(pid, src, val):
-    if not val: return
-    o = OWNER.setdefault((src, val), pid)
-    if o != pid: review["person"].append({"ids": [o, pid], "source": src, "value": val, "why": "two rooms share one outside id; may be one person"}); return
-    ext["person"][pid][src] = val
+    if val: CLAIMS[(src, val)].append(pid)
+WRONG = {i for p in DECIDED.values() if p["verdict"] == "wrong link" and p["belongs_to"] for i in p["ids"] if i != p["belongs_to"]}   # rooms whose article is about somebody else
+# Baseball rooms link to Baseball-Reference. Lahman's own player id usually matches that id, but not always, and Lahman sometimes gives
+# two players one Baseball-Reference id. The room's own name, team names and years say which Lahman player it is.
+BY_BBREF, LTEAMS, LYEARS = collections.defaultdict(list), collections.defaultdict(set), collections.defaultdict(set)
+for k, p in PEOPLE.items(): BY_BBREF[p["bbrefID"]].append(k)
+TNAME = {(r["teamID"], r["yearID"]): "Los Angeles Angels" if r["franchID"] == "ANA" and int(r["yearID"]) >= 2016 else r["name"] for r in csv.DictReader(open(os.path.join(RAW, "lahman", "Teams.csv"), encoding="utf-8-sig"))}
+for r in csv.DictReader(open(os.path.join(RAW, "lahman", "Appearances.csv"), encoding="utf-8-sig")):
+    if (r["teamID"], r["yearID"]) in TNAME and r["lgID"] not in ("EAS", "WES"): LTEAMS[r["playerID"]].add(TNAME[(r["teamID"], r["yearID"])]); LYEARS[r["playerID"]].add(int(r["yearID"]))
+LAHMAN = {}
+for r in D["mlb"]["rows"]:
+    nm = {D["mlb"]["teams"][i] for i in r[9]}; y0 = int(r[10][:4])
+    fit = [k for k in BY_BBREF[r[14]] if LTEAMS[k] == nm and min(LYEARS[k]) == y0]
+    if len(fit) > 1: fit = [k for k in fit if slug(PEOPLE[k]["nameFirst"] + " " + PEOPLE[k]["nameLast"]) == slug(r[1])]      # some have no Baseball-Reference id at all
+    if len(fit) == 1: LAHMAN[r[0]] = fit[0]
+    else: review["lahman"].append({"id": r[0], "baseball_reference": r[14], "candidates": fit, "why": "no single Lahman player has this room's teams and first season"})
 for w in WINGS:
     for r in D[w]["rows"]:
         pid, src = r[0], r[14]
         if w == "mlb":
-            claim(pid, "lahman", src); p = PEOPLE.get(src, {}); claim(pid, "baseball_reference", p.get("bbrefID")); claim(pid, "retrosheet", p.get("retroID"))
+            src = LAHMAN.get(pid); p = PEOPLE.get(src, {}); claim(pid, "lahman", src)
+            # Lahman sometimes gives a player another man's Baseball-Reference id. The id spells the player's first name (lockhHU01 is Hubert, not A.J.).
+            q = PEOPLE.get(r[14]); code = re.sub(r"\d+$", "", r[14])[-2:]
+            fits = lambda m: any(slug(x).replace("-", "").startswith(code) for x in (m["nameFirst"] + " " + m["nameGiven"]).split())
+            if q and r[14] != src and q["bbrefID"] != r[14] and not fits(p) and fits(q): review["baseball_reference"].append({"id": pid, "held_back": r[14], "looks_like": next((k for k, v in LAHMAN.items() if v == r[14]), r[14]), "why": "the room links to a Baseball-Reference page that looks like another player's"})
+            else: claim(pid, "baseball_reference", r[14])
+            claim(pid, "retrosheet", p.get("retroID"))
             mine = {n: [MLBID[f] for f in HOLD[n] if f in APP[src]] for n in (D[w]["teams"][i] for i in r[9]) if n in HOLD}
             own = {n: v[0] if len(v) == 1 else v for n, v in mine.items() if v}
             if own: person_link[pid] = {"team": own}
             continue
         pg = page_of(src)
+        if pid in WRONG: continue
         if pg: ext["person"][pid]["wikipedia"] = pg
         k, b = BIO[w].get(pg, (None, None)) if pg else (None, None)
         if not b:
@@ -360,13 +409,16 @@ for w in WINGS:
         if b.get("pfr"): claim(pid, "pro_football_reference", b["pfr"].split("/")[-1])
         if b.get("league") in SITE and b.get("id"): claim(pid, SITE[b["league"]], b["id"].split("/")[-1])
         if b.get("olympedia"): claim(pid, "olympedia", b["olympedia"])
+# each person's own article, when it really is about them
+ART = {}
+NO_COLLEGE = {"No College", "None", "none"}
 for w, p in (("nfl", "wiki_infobox.jsonl.gz"), ("hoops", "hoops/infobox.jsonl.gz"), ("nhl", "nhl/infobox.jsonl.gz")):
-    row = {page_of(r[14]): r for r in D[w]["rows"] if page_of(r[14])}
+    row = collections.defaultdict(list)
+    for r in D[w]["rows"]:
+        if page_of(r[14]) and r[0] not in WRONG: row[page_of(r[14])].append(r)
     for line in gzip.open(os.path.join(RAW, p), "rt", encoding="utf-8"):
-        x = json.loads(line); r = row.get(title(x["title"])) or row.get(title(x.get("page") or ""))
-        if not r: continue
-        teams = {D[w]["teams"][i] for i in r[9] if (w, D[w]["teams"][i]) in AMBIG_T}; cols = {c for c in D[w].get("colleges", ["—"])[r[8]].split("; ") if c in AMBIG_C}
-        if not teams and not cols: continue
+        x = json.loads(line); rs = row.get(title(x["title"])) or row.get(title(x.get("page") or "")) or []
+        if not rs: continue
         own = {"team": collections.defaultdict(set), "college": collections.defaultdict(set)}
         for k, v in fields(x.get("infobox") or "").items():
             kind = "college" if COLLEGE_FIELD.match(k) else "team" if TEAM_FIELD.match(k) else None
@@ -374,20 +426,115 @@ for w, p in (("nfl", "wiki_infobox.jsonl.gz"), ("hoops", "hoops/infobox.jsonl.gz
                 d = re.sub(r"'{2,}|<[^>]*>|\{\{nowrap\|", "", m.group(2) or m.group(1)).strip(); t = title(m.group(1))
                 if kind == "team" and T.get(t, {}).get("qid") and is_team(T[t]["qid"]) and not other_sport(w, T[t]["qid"]): own[kind][d].add(add_wiki_team(w, T[t]["title"]))
                 if kind == "college" and school_of(t): own[kind][d].add(add_college(school_of(t)))
-        for kind, ns, amb in (("team", teams, lambda n: AMBIG_T[(w, n)]), ("college", cols, lambda n: AMBIG_C[n])):
-            for n in ns:
-                got = sorted((own[kind].get(n) or own[kind].get(amb(n)) or set()) - {None})
-                if got: person_link.setdefault(r[0], {}).setdefault(kind, {})[n] = got[0] if len(got) == 1 else got
+        for r in rs:
+            ours = {D[w]["teams"][i] for i in r[9]}; ids = {names["team"][w][n] for n in ours} - {None}
+            listed = {i for v in own["team"].values() for i in v if i}
+            said = x.get("infobox") or ""                                                           # the rosters' teams by name or nickname, anywhere in the article's box
+            if w == "nfl" and any(i.startswith("nfl-") for i in listed) and ours and not ids & listed and not any(n in said or n.split()[-1] in said for n in ours):
+                review["article"].append({"id": r[0], "article": x["title"], "room_teams": sorted(ours), "article_teams": sorted(listed), "why": "the linked article names none of this room's teams; it may be about another player of the same name"}); ext["person"][r[0]].pop("wikipedia", None); continue
+            ART.setdefault(r[0], own)
+for w in ("nfl", "hoops", "nhl"):
+    for r in D[w]["rows"]:
+        own = ART.get(r[0])
+        if not own: continue
+        for n in {D[w]["teams"][i] for i in r[9]}:
+            if (w, n) not in AMBIG_T: continue
+            got = sorted((own["team"].get(n) or own["team"].get(AMBIG_T[(w, n)]) or set()) - {None})
+            if got: person_link.setdefault(r[0], {}).setdefault("team", {})[n] = got[0] if len(got) == 1 else got
+
+# ---------------------------------------------------------------- colleges whose name alone does not settle it
+PLAIN = {"university", "college", "univ", "coll", "state", "st", "of", "the", "at", "and", "cc", "jc", "comm", "community", "junior", "county", "institute", "a", "in", "u", "men", "s", "mens", "football", "basketball"}
+def words(x): return {t for t in re.split(r"[^a-z0-9]+", unicodedata.normalize("NFKD", x.lower().replace("&amp;", "&")).encode("ascii", "ignore").decode()) if t}
+def key_words(x): return words(x) - PLAIN
+CWORDS = {i: words(c["name"]) | words(ext["college"][i].get("wikipedia", "")) for i, c in college.items()}
+HOW = collections.Counter()
+def link_college(pid, n, i, how): person_link.setdefault(pid, {}).setdefault("college", {})[n] = i; HOW[how] += 1
+ROOMS = []                                                      # (wing, person, career start, college names)
+for w in ("nfl", "mlb", "hoops"):
+    for r in D[w]["rows"]:
+        cs = [c for c in D[w]["colleges"][r[8]].split("; ") if c not in ("", "—") and c not in NO_COLLEGE]
+        if cs: ROOMS.append((w, r[0], int(r[10][:4]), cs, [(D[w]["awards"][x[0]][0]) for x in r[12]]))
+def mine(pid, n): return names["college"][n] or person_link.get(pid, {}).get("college", {}).get(n)
+CAND = {n: {add_college(q) for q in (VOTES.get(k) or VOTES.get(n) or {})} for n, k in AMBIG_C.items()}
+# 1. the person's own article: the same wording, or the one school left over once the other names are matched
+SEEN_C = collections.defaultdict(collections.Counter)
+for again in (1, 2):
+    for w, pid, y, cs, aw in ROOMS:
+        own = ART.get(pid, {}).get("college")
+        if not own: continue
+        for n in cs:
+            if mine(pid, n): continue
+            got = sorted((own.get(n) or own.get(AMBIG_C[n]) or set()) - {None})
+            if len(got) == 1: link_college(pid, n, got[0], "own article"); SEEN_C[n][got[0]] += 1
+        left = [n for n in cs if not mine(pid, n)]; rest = {i for v in own.values() for i in v} - {mine(pid, n) for n in cs}
+        if len(left) == 1 and len(rest) == 1:
+            n, i = left[0], next(iter(rest)); said = words(" ".join(d for d, v in own.items() if i in v))
+            if i in CAND[n] or (key_words(n) and key_words(n) <= CWORDS.get(i, words(college[i]["name"])) | said): link_college(pid, n, i, "own article"); SEEN_C[n][i] += 1
+# 2. a spelling that every checked person used for one school, with no other school it could mean
+for n in sorted(AMBIG_C):
+    v = SEEN_C[n]; kw = key_words(n)
+    if len(v) == 1 and sum(v.values()) >= 3 and CAND[n] <= set(v) and kw:
+        i = next(iter(v))
+        if not any(j != i and kw <= ws for j, ws in CWORDS.items()): names["college"][n] = i; HOW["every checked person agrees (names)"] += 1
+# 3. sport and years: at least 20 checked people with this name, in this sport, whose careers began the same decade, all at one school
+TEN = collections.defaultdict(collections.Counter)
+for w, pid, y, cs, aw in ROOMS:
+    for n in cs:
+        i = person_link.get(pid, {}).get("college", {}).get(n)
+        if i: TEN[(w, n, y // 10)][i] += 1
+# 4. conference: an all-conference or conference award that players of only one of the candidate schools have won
+CONF = re.compile(r"\b(?:All-)?(ACC|SEC|MAC|Big East|Big Ten|Big 12|Big Eight|Big Sky|Big South|Big West|Pac-\d+|SWC|WAC|MEAC|SWAC|Sun Belt|Conference USA|C-USA|AAC|MVC|Missouri Valley|Southland|SoCon|Southern Conference|Patriot League|Ivy League|Atlantic 10|A-10|CAA|Horizon League|Mountain West|MWC|MAAC|NEC|OVC|WCC|Summit League|America East|ASUN)\b")
+AFF = collections.defaultdict(collections.Counter)
+for w, pid, y, cs, aw in ROOMS:
+    if len(cs) == 1 and mine(pid, cs[0]) and not isinstance(mine(pid, cs[0]), list):
+        for c in {m[1] for a in aw for m in [CONF.search(a)] if m}: AFF[(w, c)][mine(pid, cs[0])] += 1
+for w, pid, y, cs, aw in ROOMS:
+    for n in cs:
+        if mine(pid, n): continue
+        cand = CAND[n] | set(SEEN_C[n])
+        for c in sorted({m[1] for a in aw for m in [CONF.search(a)] if m}):
+            hit = {i for i in cand if AFF[(w, c)][i]}
+            if len(cand) > 1 and len(hit) == 1 and AFF[(w, c)][min(hit)] >= 3: link_college(pid, n, min(hit), "conference award"); break
+        else:
+            v = TEN[(w, n, y // 10)]
+            if len(v) == 1 and sum(v.values()) >= 20: link_college(pid, n, next(iter(v)), "sport and years")
+for n, i in NAMED.items():
+    if i not in college: review["college_decision"].append({"name": n, "id": i, "why": "data/model_decisions.json points at a school that is not in the table"}); names["college"][n] = None
+review["college"] = [x for x in review["college"] if not names["college"][x["name"]] and x["name"] not in NO_COLLEGE]
+for x in review["college"]: x["candidates"] = [[i, VOTE] for i, VOTE in (collections.Counter(dict(x["candidates"])) | SEEN_C[x["name"]]).most_common(5)]
 
 # how many people behind each ambiguous name were settled one by one
 done = collections.Counter((k, n) for p in person_link.values() for k, v in p.items() for n in v)
 for kind in ("team", "college"):
-    for x in review[kind]: x["settled_by_own_page"] = done[(kind, x["name"])]
-    review[kind].sort(key=lambda x: (-(x["people"] - x["settled_by_own_page"]), x["name"]))
-for n, fs in HOLD.items(): review["team"].append({"wing": "mlb", "name": n, "candidates": [[MLBID[f], len(FR[f][n])] for f in fs], "settled_by_own_page": done[("team", n)], "why": "several franchises used this name; settled per player from Lahman appearances" if fs else "not a Lahman team name"})
+    for x in review[kind]: x["settled_one_by_one"] = done[(kind, x["name"])]
+    if kind == "college":
+        for x in review[kind]: x["unsettled"] = sorted(pid for w, pid, y, cs, aw in ROOMS if x["name"] in cs and not mine(pid, x["name"]))[:40]
+        review[kind] = [x for x in review[kind] if x["people"] > x["settled_one_by_one"]]
+    review[kind].sort(key=lambda x: (-(x["people"] - x["settled_one_by_one"]), x["name"]))
+for n, fs in HOLD.items(): review["team"].append({"wing": "mlb", "name": n, "candidates": [[MLBID[f], len(FR[f][n])] for f in fs], "settled_one_by_one": done[("team", n)], "why": "several franchises used this name; settled per player from Lahman appearances" if fs else "not a Lahman team name"})
 
+# one outside id, one room. Where two rooms claim the same id, the decision file says whose it is; nothing is merged.
+pairs = collections.defaultdict(dict)
+for (src, val), pids in sorted(CLAIMS.items()):
+    pids = sorted(set(pids))
+    if len(pids) == 1: ext["person"][pids[0]][src] = val; continue
+    v = DECIDED.get(frozenset(pids)); pairs[tuple(v["ids"] if v else pids)][src] = val
+    if v and v["verdict"] == "wrong link" and v["belongs_to"]: ext["person"][v["belongs_to"]][src] = val
+    elif v and v["verdict"] == "same person": ext["person"][v["ids"][0]][src] = val
+for p in DECIDED.values(): pairs.setdefault(tuple(p["ids"]), {})
+for ids, shared in sorted(pairs.items()):
+    v = DECIDED.get(frozenset(ids))
+    review["person"].append({"ids": list(ids), "shared": shared, **({k: v[k] for k in ("verdict", "belongs_to", "reason", "source", "checked")} if v else {"verdict": "undecided", "belongs_to": None, "reason": "two rooms share an outside id and nobody has looked yet; add a verdict to data/model_decisions.json", "source": None, "checked": None})})
+review["person"].sort(key=lambda x: (["undecided", "unclear", "wrong link", "same person"].index(x["verdict"]), x["ids"]))
+
+# which team each linked article means, for tools/build_stints.py
+def team_id(w, t):
+    i = REG.by["team"].get("wd:" + (T.get(franchise(w, t)) or {}).get("qid", "-")); return i if i in team else None
+json.dump({w: {t: team_id(w, x["title"]) for t, x in T.items() if x.get("qid") and not x.get("disambig") and team_id(w, x["title"])} for w in ("nfl", "hoops", "nhl")},
+          open(os.path.join(E, "article_team.json"), "w", encoding="utf-8"), ensure_ascii=False, sort_keys=True)
+json.dump(LAHMAN, open(os.path.join(E, "lahman_room.json"), "w", encoding="utf-8"), sort_keys=True)
 os.makedirs(OUT, exist_ok=True)
-for f, d in (("ids.json", REG.ids), ("place.json", place), ("team.json", team), ("college.json", college), ("external_id.json", ext), ("names.json", names), ("person_link.json", person_link), ("review.json", review)): wj(f, d)
+for f, d in (("ids.json", REG.ids), ("place.json", place), ("league.json", league), ("team.json", team), ("college.json", college), ("external_id.json", ext), ("names.json", names), ("person_link.json", person_link), ("review.json", review)): wj(f, d)
 print(f"places {len(place)}, teams {len(team)}, colleges {len(college)}, people with an outside id {sum(1 for v in ext['person'].values() if v)}")
 for w in WINGS:
     tot = ok = 0
@@ -401,3 +548,4 @@ for w in ("nfl", "mlb", "hoops"):
             if c not in ("", "—"): tot += 1; ok += bool(names["college"][c]) or c in person_link.get(r[0], {}).get("college", {})
 print(f"  colleges: {sum(v is not None for v in names['college'].values())}/{len(names['college'])} names, {ok}/{tot} player-college links settled")
 print("review:", {k: len(v) for k, v in review.items()})
+print("colleges settled person by person:", dict(HOW))

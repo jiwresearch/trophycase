@@ -6,10 +6,10 @@ in the git ref (default: main) was dropped, or a key moved from one id to anothe
 """
 import json, os, re, subprocess, sys
 errs = []; M = {}
-for f in ("ids", "place", "team", "college", "external_id", "names", "person_link", "review"):
+for f in ("ids", "place", "league", "team", "college", "external_id", "names", "person_link", "review"):
     M[f] = json.load(open(f"data/model/{f}.json", encoding="utf-8"))
 def bad(*a): errs.append(" ".join(map(str, a)))
-P, T, C = M["place"], M["team"], M["college"]
+P, T, C, G = M["place"], M["team"], M["college"], M["league"]
 people = set()
 for w in ("nfl", "mlb", "hoops", "olympics", "nhl"):
     D = json.load(open(f"data/{w}.json", encoding="utf-8")); people |= {r[0] for r in D["rows"]}
@@ -20,9 +20,9 @@ for w in ("nfl", "mlb", "hoops", "olympics", "nhl"):
         if b and b + "|" + D["regions"][r[5]] not in M["names"]["place"]: bad(w, "birthplace not in names.json:", b)
 for l in open("index.html", encoding="utf-8"):
     if l.startswith("const A = "): people |= {a["id"] for a in json.loads(l[10:].rstrip().rstrip(";"))}
-for i in list(P) + list(T) + list(C):
+for i in list(P) + list(T) + list(C) + list(G):
     if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", i): bad("id is not a plain slug:", i)
-for k, t in (("place", P), ("team", T), ("college", C)):
+for k, t in (("place", P), ("team", T), ("college", C), ("league", G)):
     for i in t:
         if i not in M["ids"][k]: bad(k, i, "is not in the id register")
 for i, p in P.items():
@@ -32,13 +32,18 @@ for i, p in P.items():
         if x in seen: bad("place", i, "is inside itself"); break
         seen.add(x); x = P.get(x, {}).get("parent")
     if p.get("lat") is not None and not (-90 <= p["lat"] <= 90 and -180 <= p["lon"] <= 180): bad("place", i, "is off the map")
-for k, t in (("place", P), ("team", T), ("college", C)):
+for k, t in (("place", P), ("team", T), ("college", C), ("league", G)):
     for i, x in t.items():
         if not x.get("name"): bad(k, i, "has no name")
         if not re.match(r"https?://", x.get("source") or "") or not re.fullmatch(r"\d{4}-\d\d-\d\d", x.get("checked") or ""): bad(k, i, "lacks a source link or checked date")
         pl = {"team": x.get("city"), "college": x.get("place")}.get(k)
         if pl and pl not in P: bad(k, i, "has unknown place", pl)
+for i, x in G.items():
+    if x["level"] not in ("pro", "college", "international", None): bad("league", i, "has unknown level", x["level"])
+    if x["country"] and x["country"] not in P: bad("league", i, "has unknown country", x["country"])
 for i, x in T.items():
+    if x["league"] and x["league"] not in G: bad("team", i, "has unknown league", x["league"])
+    if x.get("college") and x["college"] not in C: bad("team", i, "has unknown college", x["college"])
     for n, a, b in x["names"]:
         if b is not None and b < a: bad("team", i, "name", n, "ends before it starts")
 def known(kind, v, where):
@@ -57,6 +62,11 @@ for k, t in (("person", people), ("team", T), ("college", C)):
         if i not in t: bad("external_id:", k, i, "does not exist")
         for s, v in d.items():
             if s != "wikipedia" and seen.setdefault((s, v), i) != i: bad("external_id:", s, v, "is claimed by", seen[(s, v)], "and", i)
+for x in M["review"].get("person", []):
+    if x["verdict"] not in ("same person", "wrong link", "unclear", "undecided"): bad("review: unknown verdict", x["ids"])
+    if x["verdict"] != "undecided" and not (x["reason"] and x["source"] and x["checked"]): bad("review: verdict without a reason, source or date", x["ids"])
+    for i in x["ids"]:
+        if i not in people: bad("review: no room", i)
 ref = sys.argv[1] if len(sys.argv) > 1 else "main"
 old = subprocess.run(["git", "show", f"{ref}:data/model/ids.json"], capture_output=True, text=True)
 if old.returncode == 0:
@@ -66,7 +76,7 @@ if old.returncode == 0:
             if i not in M["ids"][k]: bad(k, i, f"was an id in {ref} and is gone")
             for key in ks:
                 if now.get(key) != i: bad(k, key, f"belonged to {i} in {ref} and now belongs to {now.get(key)}")
-print(f"{len(P)} places, {len(T)} teams, {len(C)} colleges, {len(people)} people;", {k: len(v) for k, v in M["review"].items()}, "to review")
+print(f"{len(P)} places, {len(T)} teams, {len(G)} leagues, {len(C)} colleges, {len(people)} people;", {k: len(v) for k, v in M["review"].items()}, "to review")
 for e in errs[:60]: print("  ERROR:", e)
 if errs: print(len(errs), "errors")
 sys.exit(1 if errs else 0)

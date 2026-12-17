@@ -1,0 +1,775 @@
+{
+ "note": "Decisions made by hand about the shared tables. Builds read this file and never write it. verdict: same person | wrong link | unclear. belongs_to: the room the shared outside id and article really describe.",
+ "person_pairs": [
+  {
+   "ids": [
+    "derrick-thomas",
+    "derrick-thomas-1989"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "derrick-thomas-1989",
+   "reason": "Article is the Chiefs linebacker, 1989-1999. The other room is a Tampa Bay running back, 1987; it wrongly shows the linebacker's birthplace and all his awards.",
+   "source": "https://en.wikipedia.org/wiki/Derrick_Thomas",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "charles-anthony",
+    "charles-anthony-1996"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "charles-anthony",
+   "reason": "Article is the linebacker born in 1952 (USC, 1974 Chargers). The other room is a UNLV defensive back with the 49ers in 1996.",
+   "source": "https://en.wikipedia.org/wiki/Charles_Anthony_(American_football)",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "chris-smith-2023",
+    "chris-smith-2002"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "chris-smith-2023",
+   "reason": "Article is the Lions tackle born in 1999 (Harvard, Notre Dame). The other room is a UC Davis tackle with the Jets in 2002.",
+   "source": "https://en.wikipedia.org/wiki/Chris_Smith_(defensive_tackle)",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "damaris-johnson",
+    "dennis-johnson-2002"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "dennis-johnson-2002",
+   "reason": "Article is Dennis Johnson, the Kentucky defensive end (Cardinals, 49ers, 2002-2004). Damaris Johnson is a Tulsa receiver, 2012-2017; his room wrongly shows Dennis Johnson's birthplace and 2001 All-SEC award.",
+   "source": "https://en.wikipedia.org/wiki/Dennis_Johnson_(defensive_end)",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "fred-ford",
+    "fred-ford-1997"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "fred-ford",
+   "reason": "Article is the halfback born in 1938 (Cal Poly, 1960 Bills and Chargers). The other room is a Mississippi Valley State defensive back with the 1997 Eagles.",
+   "source": "https://en.wikipedia.org/wiki/Fred_Ford_(American_football)",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "gary-smith-iii",
+    "garrison-smith"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "garrison-smith",
+   "reason": "Article is Garrison Smith, born in 1991 (Georgia, Seahawks 2016-2017). Gary Smith III is a 2026 rookie from UCLA and Duke.",
+   "source": "https://en.wikipedia.org/wiki/Garrison_Smith",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "glenn-young",
+    "glenn-young-1999"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "glenn-young",
+   "reason": "Article is the Purdue back born in 1929 (1956 Packers). The other room is a Vanderbilt lineman with the 1999 Rams.",
+   "source": "https://en.wikipedia.org/wiki/Glenn_Young",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "joe-phillips",
+    "joe-phillips-1986"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "joe-phillips-1986",
+   "reason": "Article is the defensive tackle (Vikings, Chargers, Chiefs, Rams, 1986-1999). The other room is a Washington receiver, 1985-1987.",
+   "source": "https://en.wikipedia.org/wiki/Joe_Phillips_(American_football)",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "kwamie-lassiter",
+    "kwamie-lassiter-ii"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "kwamie-lassiter",
+   "reason": "Article is the defensive back born in 1969 (Cardinals, Chargers, Rams, 1995-2004). Kwamie Lassiter II is a receiver with the Bengals, 2022-2024.",
+   "source": "https://en.wikipedia.org/wiki/Kwamie_Lassiter",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "richmond-flowers",
+    "richmond-flowers-2002"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "richmond-flowers",
+   "reason": "Article is the Tennessee safety born in 1947 (Cowboys, Giants, 1969-1973). The other room is a Tennessee-Chattanooga receiver with Washington in 2002; it wrongly shows the safety's birthplace, Super Bowl title and All-America years.",
+   "source": "https://en.wikipedia.org/wiki/Richmond_Flowers_Jr.",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "robert-williams",
+    "robert-williams-1987"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "robert-williams-1987",
+   "reason": "Article is the Baylor cornerback whose teams start in 1986 (Cowboys 1987-1993). It lists no Pittsburgh stint; the other room is a 1984 Steelers defensive back.",
+   "source": "https://en.wikipedia.org/wiki/Robert_Williams_(defensive_back,_born_1962)",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "richie-brown",
+    "ryan-brown"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "richie-brown",
+   "reason": "Article is Richie Brown, linebacker (Panthers, Falcons). Ryan Brown is a defensive lineman with the Bengals; both played at Mississippi State.",
+   "source": "https://en.wikipedia.org/wiki/Richie_Brown",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "t-j-johnson",
+    "todd-johnson"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "todd-johnson",
+   "reason": "Article is Todd Johnson, the Florida safety (Bears, Rams, Bills, 2003-2009). T.J. Johnson is a South Carolina lineman with the Bengals, 2014-2018; his room wrongly shows Todd Johnson's birthplace and All-SEC years.",
+   "source": "https://en.wikipedia.org/wiki/Todd_Johnson",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "al-parker",
+    "billy-parker-1971"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "billy-parker-1971",
+   "reason": "The Baseball-Reference id is Billy Parker's (born 1942, Angels 1971-1973). Al Parker pitched for the 1937 Indianapolis Athletics; Lahman lists them as two people.",
+   "source": "https://www.baseball-reference.com/players/p/parkebi01.shtml",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "bob-johnson-1969",
+    "bob-johnson-1944"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "bob-johnson-1969",
+   "reason": "The id is the pitcher's, born in 1943 (Mets, Royals, Pirates, 1969-1977). The other Bob Johnson played first base for the 1944 Kansas City Monarchs.",
+   "source": "https://www.baseball-reference.com/players/j/johnsbo03.shtml",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "bob-mcclure-1975",
+    "bob-mcclure-1920"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "bob-mcclure-1975",
+   "reason": "The id is the pitcher's, born in 1952 (Royals, Brewers, 1975-1993). The other Bob McClure, born in 1891, pitched in the Negro leagues, 1920-1929.",
+   "source": "https://www.baseball-reference.com/players/m/mcclubo01.shtml",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "charley-hall",
+    "charley-hall-1948"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "charley-hall",
+   "reason": "The id is the pitcher's, born in 1884 (Red Sox, 1906-1918). The other Charley Hall, born in 1923, played for the 1948 Kansas City Monarchs.",
+   "source": "https://www.baseball-reference.com/players/h/hallch02.shtml",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "chad-smith-2022",
+    "charlie-smith-1924"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "charlie-smith-1924",
+   "reason": "No real overlap: our own tables read a Baseball-Reference id as a Lahman id. Chad Smith (Rockies 2022) is smithch12 there; Charlie Smith (1924-1930) is smithch11. Fixed in the tables on Dec 17, 2026.",
+   "source": "https://www.baseball-reference.com/players/s/smithch11.shtml",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "buck-miller",
+    "eddie-miller-1977"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "eddie-miller-1977",
+   "reason": "The id is the outfielder's, born in 1957 (Rangers, Braves, 1977-1984). Buck Miller, born in 1901, pitched in the Negro leagues, 1924-1930.",
+   "source": "https://www.baseball-reference.com/players/m/milleed04.shtml",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "charlie-wooldridge",
+    "eddie-woolridge"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "charlie-wooldridge",
+   "reason": "Two people in Lahman with different birth years and towns: Charlie, born 1897 in Allensville, KY (1928 Cleveland Tigers), and Eddie, born 1903 in Anderson, SC (1926 Cleveland Elites). The id's 'ch' matches Charlie.",
+   "source": "https://www.baseball-reference.com/players/w/wouldch01.shtml",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "ernie-smith-1938",
+    "ernie-smith-1930"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": null,
+   "reason": "Two people: one born 1908 in Alexandria, LA (Negro leagues, 1938-1942), one born 1899 in Totowa, NJ (1930 White Sox). Lahman gives both the Retrosheet id smite103, so it is held back from both.",
+   "source": "https://sabr.org/lahman-database/",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "charlie-hughes",
+    "sammy-hughes"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": null,
+   "reason": "Two people: Charlie, born 1906 in Pittsburgh, and Sammy, born 1910 in Louisville. Lahman gives both the Retrosheet id hughs101, so it is held back from both.",
+   "source": "https://sabr.org/lahman-database/",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "tom-turner",
+    "tom-turner-1947"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "tom-turner",
+   "reason": "The id is the catcher's, born 1916 in Custer, OK (White Sox, Browns, 1940-1944). The other Tom Turner, born 1915 in Olive Branch, TN, played for the 1947 Chicago American Giants.",
+   "source": "https://www.baseball-reference.com/players/t/turneto01.shtml",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "clay",
+    "clay-1947"
+   ],
+   "verdict": "unclear",
+   "belongs_to": null,
+   "reason": "Lahman lists two men known only as Clay (1945 Newark Eagles catcher, 1947 Homestead Grays left fielder); Baseball-Reference puts both on one page. No first name or birth date to settle it.",
+   "source": "https://www.baseball-reference.com/players/c/clay04.shtml",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "smith-1924",
+    "smith-1927-2"
+   ],
+   "verdict": "unclear",
+   "belongs_to": null,
+   "reason": "Lahman lists two men known only as Smith with the Memphis Red Sox (1924 right fielder, 1927 left fielder); Baseball-Reference puts both on one page. No first name or birth date to settle it.",
+   "source": "https://www.baseball-reference.com/players/s/smith14.shtml",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "armand-cure",
+    "armand-cure-1946"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "Played pro football and pro basketball (Colts 1947; Providence Steamrollers 1946-47). One Wikidata record carries both his Pro-Football-Reference and Basketball-Reference ids.",
+   "source": "https://www.wikidata.org/wiki/Q6998620",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "don-eliason",
+    "don-eliason-1946"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "Played pro football and pro basketball (Brooklyn Dodgers and Boston Yanks; Celtics 1946-47). One Wikidata record carries both his Pro-Football-Reference and Basketball-Reference ids.",
+   "source": "https://www.wikidata.org/wiki/Q8561655",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "gorham-getchell",
+    "gorham-getchell-1946"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "Played pro football and pro basketball (Colts 1947; Pittsburgh Ironmen 1946-47). One Wikidata record carries both his Pro-Football-Reference and Basketball-Reference ids.",
+   "source": "https://www.wikidata.org/wiki/Q3773541",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "jim-spruill",
+    "jim-spruill-1948"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "Played pro football and pro basketball (Colts 1948-49; Indianapolis Jets 1948). One Wikidata record carries both his Pro-Football-Reference and Basketball-Reference ids.",
+   "source": "https://www.wikidata.org/wiki/Q5931109",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "lonnie-wright",
+    "lonnie-wright-1967"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "Played pro football and pro basketball (Broncos 1966-67; Denver Rockets and Floridians 1967-1972). One Wikidata record carries both his Pro-Football-Reference and Basketball-Reference ids.",
+   "source": "https://www.wikidata.org/wiki/Q2681113",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "bo-roberson",
+    "bo-roberson-1960"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "AFL receiver 1961-1966 and 1960 Olympic silver medalist. The article the Olympic medal list links to also lists every pro team in the other room.",
+   "source": "https://en.wikipedia.org/wiki/Bo_Roberson",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "bob-hayes",
+    "bob-hayes-1964"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "Cowboys receiver and 1964 Olympic champion. The article the Olympic medal list links to also lists every pro team in the other room.",
+   "source": "https://en.wikipedia.org/wiki/Bob_Hayes",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "clyde-scott",
+    "clyde-scott-1948"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "Eagles and Lions back and 1948 Olympic silver medalist. The article the Olympic medal list links to also lists every pro team in the other room.",
+   "source": "https://en.wikipedia.org/wiki/Clyde_Scott",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "gerald-tinker",
+    "gerald-tinker-1972"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "Falcons and Packers receiver and 1972 Olympic champion. The article the Olympic medal list links to also lists every pro team in the other room.",
+   "source": "https://en.wikipedia.org/wiki/Gerald_Tinker",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "henry-carr",
+    "henry-carr-1964"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "Giants defensive back and 1964 Olympic champion. The article the Olympic medal list links to also lists every pro team in the other room.",
+   "source": "https://en.wikipedia.org/wiki/Henry_Carr",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "lam-jones",
+    "lam-jones-1976"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "Jets receiver and 1976 Olympic champion. The article the Olympic medal list links to also lists every pro team in the other room.",
+   "source": "https://en.wikipedia.org/wiki/Lam_Jones",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "milt-campbell",
+    "milt-campbell-1952"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "1957 Browns back and 1956 Olympic champion. The article the Olympic medal list links to also lists every pro team in the other room.",
+   "source": "https://en.wikipedia.org/wiki/Milt_Campbell",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "ollie-matson",
+    "ollie-matson-1952"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "Cardinals and Rams back and 1952 Olympic medalist. The article the Olympic medal list links to also lists every pro team in the other room.",
+   "source": "https://en.wikipedia.org/wiki/Ollie_Matson",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "sam-graddy",
+    "sam-graddy-1984"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "Broncos and Raiders receiver and 1984 Olympic champion. The article the Olympic medal list links to also lists every pro team in the other room.",
+   "source": "https://en.wikipedia.org/wiki/Sam_Graddy",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "tommie-smith",
+    "tommie-smith-1968"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "1968 Olympic 200 m champion who played for the 1969 Bengals. The article the Olympic medal list links to also lists every pro team in the other room.",
+   "source": "https://en.wikipedia.org/wiki/Tommie_Smith",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "walt-davis",
+    "walt-davis-1952"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "Warriors and Hawks forward and 1952 Olympic high jump champion. The article the Olympic medal list links to also lists every pro team in the other room.",
+   "source": "https://en.wikipedia.org/wiki/Walt_Davis",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "ezi-magbegor",
+    "eziyoda-magbegor"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "Storm forward; Australia, 2024 bronze. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Ezi_Magbegor",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "ann-meyers-drysdale",
+    "ann-meyers"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "New Jersey Gems; United States, 1976 silver. Married name in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Ann_Meyers",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "cynthia-cooper",
+    "cynthia-cooper-dyke"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "Houston Comets; United States, 1988 and 1992 medals. Married name in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Cynthia_Cooper-Dyke",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "federico-yacare-kammerichs",
+    "federico-kammerichs"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "Argentine forward, 2008 bronze. Nickname in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Federico_Kammerichs",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "helen-cristina-santos-luz",
+    "helen-luz"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "Washington Mystics; Brazil, 2000 bronze. Full name in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Helen_Luz",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "nancy-lynn-dunkle",
+    "nancy-dunkle"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "WBL forward; United States, 1976 silver. Full name in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Nancy_Dunkle",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "nikki-mccray-penson",
+    "nikki-mccray"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "WNBA guard; United States, 1996 and 2000 golds. Married name in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Nikki_McCray-Penson",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "alexandra-carpenter",
+    "alex-carpenter"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "New York Sirens; United States, same three medals in both rooms. Short name in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Alex_Carpenter",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "britta-curl",
+    "britta-curl-salemme"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "Minnesota Frost; United States, 2026 gold. Married name in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Britta_Curl-Salemme",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "charles-mcavoy",
+    "charlie-mcavoy"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "Bruins defenseman; United States, 2026 gold. Formal name in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Charlie_McAvoy",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "emerance-maschmeyer",
+    "emerance-maschmeyer-lacasse"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "Ottawa Charge; Canada, 2022 gold and 2026 silver. Married name in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Emerance_Maschmeyer",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "jenn-gardiner",
+    "jennifer-gardiner"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "Montreal Victoire; 2026 silver. Short name in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Jenn_Gardiner",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "kendall-coyne",
+    "kendall-coyne-schofield"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "Minnesota Frost; United States, 2022 and 2026 medals. Married name in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Kendall_Coyne_Schofield",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "mitchell-marner",
+    "mitch-marner"
+   ],
+   "verdict": "same person",
+   "belongs_to": null,
+   "reason": "Maple Leafs and Golden Knights; Canada, 2026 silver. Formal name in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Mitch_Marner",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "a-j-lockhart",
+    "hubert-lockhart"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "hubert-lockhart",
+   "reason": "Two people: A.J., born 1898 in Thomasville (1925 Wilmington Potomacs), and Hubert, born 1899 in Flowery Branch (1923-1929). Lahman gives both lockh101; the 'h' is Hubert's.",
+   "source": "https://sabr.org/lahman-database/",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "dolly-king",
+    "wilbert-king"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "dolly-king",
+   "reason": "Two people: Dolly, born 1913 in East Orange, and Wilbert, born 1915 in Birmingham. Lahman gives both kingd101; the 'd' is Dolly's.",
+   "source": "https://sabr.org/lahman-database/",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "harvey-young",
+    "norman-young"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "harvey-young",
+   "reason": "Two people: Harvey, born 1920 in Nashville (1943 Baltimore), and Norman, born 1918 in St. Louis (1944 Kansas City). Lahman gives both younh104; the 'h' is Harvey's.",
+   "source": "https://sabr.org/lahman-database/",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "honey-lott",
+    "raymond-lott"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "honey-lott",
+   "reason": "Two people: Honey (Benjamin), born 1925, with the 1948 New York Black Yankees, and Raymond D. Lott with the 1945 Chicago American Giants. Lahman gives both lotth101; the 'h' is Honey's.",
+   "source": "https://sabr.org/lahman-database/",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "luther-gilyard",
+    "pen-gilliard"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": "pen-gilliard",
+   "reason": "Two people: Luther Gilyard, born 1910 in Fort Smith, and Pen Gilliard, born 1904 in Mansfield. Lahman gives both gillp104; the 'p' is Pen's.",
+   "source": "https://sabr.org/lahman-database/",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "henry-wright",
+    "red-wright"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": null,
+   "reason": "Two people in Lahman: one born 1906, died 1960 (pitcher, 1930-1935), one born 1928, died 1973 (1948 catcher). Both are listed as Henry Lewis Wright from Columbia, so the shared id wrigh102 is held back from both.",
+   "source": "https://sabr.org/lahman-database/",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "roy-k-williams",
+    "roy-s-williams"
+   ],
+   "verdict": "wrong link",
+   "belongs_to": null,
+   "reason": "Two people: Roy Kenneth, born 1907 in Middletown, and Roy S., born 1907 in Sparks. Lahman gives both willr106, so it is held back from both.",
+   "source": "https://sabr.org/lahman-database/",
+   "checked": "2026-12-17"
+  },
+  {
+   "ids": [
+    "dick-ross",
+    "william-ross"
+   ],
+   "verdict": "unclear",
+   "belongs_to": null,
+   "reason": "Both played for the St. Louis Stars in the mid-1920s and share a Retrosheet id. Lahman has no birth date for Dick Ross, so he could be William Ross under another name or a different man.",
+   "source": "https://sabr.org/lahman-database/",
+   "checked": "2026-12-17"
+  }
+ ],
+ "college_names": {
+  "Albany State (Ga.)": "albany-state-university",
+  "Albany, N.Y.": "university-at-albany",
+  "American River": "american-river-college",
+  "Antelope Valley Junior College": "antelope-valley-college",
+  "Augustana, S.D.": "augustana-university",
+  "Benedictine, Kan.": "benedictine-college",
+  "Booneville JC (MS)": "northeast-mississippi-community-college",
+  "Butler County JC": "butler-community-college",
+  "C.W. Post Center": "liu-post",
+  "Cal Poly-S.L.O.": "california-polytechnic-state-university-san-luis-obispo",
+  "California Lutheran": "california-lutheran-university",
+  "California State - Long Beach": "california-state-university-long-beach",
+  "Carroll, Mont.": "carroll-college",
+  "Central Florida": "university-of-central-florida",
+  "Central State University, Oh": "central-state-university",
+  "City College (SF)": "city-college-of-san-francisco",
+  "Coahoma JC": "coahoma-community-college",
+  "Concordia University, Quebec": "concordia-university",
+  "Contra Costa": "contra-costa-college",
+  "Cortland State Of New York": "state-university-of-new-york-at-cortland",
+  "Dixie College (UT)": "utah-tech-university",
+  "Duluth/University of Minnesota": "university-of-minnesota-duluth",
+  "East Central JC": "east-central-community-college",
+  "Fort Hays": "fort-hays-state-university",
+  "Georgetown, D.C.": "georgetown-university",
+  "Hudson Valley Community Coll": "hudson-valley-community-college",
+  "Incarnate Word (Tex.)": "university-of-the-incarnate-word",
+  "Indiana PA,  University of": "indiana-university-of-pennsylvania",
+  "Kennesaw St. (GA)": "kennesaw-state-university",
+  "Lenoir Rhyne": "lenoir-rhyne-university",
+  "Mercer University, Atlanta": "mercer-university",
+  "Miami (Fla.)": "university-of-miami",
+  "Miami, O.": "miami-university",
+  "Minn. State-Mankato": "minnesota-state-university-mankato",
+  "Monmouth (N.J.)": "monmouth-university",
+  "Monmouth, N.J.": "monmouth-university",
+  "Morningside College": "morningside-university",
+  "NW Missouri State University": "northwest-missouri-state-university",
+  "Nevada-Las Vegas": "university-of-nevada-las-vegas",
+  "New Mexico Highlands Univ.": "new-mexico-highlands-university",
+  "Northeastern State (Ok)": "northeastern-state-university",
+  "Northeastern University, Mass": "northeastern-university",
+  "Northwestern State-Louisiana": "northwestern-state-university",
+  "Oregon Institute Of Technology": "oregon-institute-of-technology",
+  "Pearl River": "pearl-river-community-college",
+  "Pierce College": "los-angeles-pierce-college",
+  "Pittsburg State (KS)": "pittsburg-state-university",
+  "Rowan College": "rowan-university",
+  "San Bernardino Valley": "san-bernardino-valley-college",
+  "Sierra JC": "sierra-college",
+  "Southwestern College (CA)": "southwestern-college-california",
+  "St. Francis (PA)": "saint-francis-university",
+  "St. Francis PA": "saint-francis-university",
+  "St. Mary's College (CA)": "saint-marys-college-of-california",
+  "St. Marys University (Canada)": "saint-marys-university-halifax",
+  "Texas A&amp": "texas-a-and-m-university",
+  "Trinity College, Deerfield": "trinity-international-university",
+  "Trinity University Texas": "trinity-university",
+  "Tyler JC": "tyler-junior-college",
+  "Univ of Arkansas at Monticello": "university-of-arkansas-at-monticello",
+  "Univ of California-San Diego": "university-of-california-san-diego",
+  "University of Cheyney": "cheyney-university",
+  "University of Edinboro": "pennwest-edinboro",
+  "University of Lock Haven": "commonwealth-university-lock-haven",
+  "University of Millersville": "millersville-university",
+  "University of Ottawa (Kans.)": "ottawa-university",
+  "University of U. of Pacific": "university-of-the-pacific-united-states",
+  "Wayne State, Mich.": "wayne-state-university",
+  "Westminster College (PA)": "westminster-college-pennsylvania",
+  "Wheaton College Illinois": "wheaton-college-illinois",
+  "William &amp": "college-of-william-and-mary",
+  "Wisconsin Eau Claire": "university-of-wisconsin-eau-claire",
+  "Wisconsin La Crosse": "university-of-wisconsin-la-crosse",
+  "Wisconsin Oshkosh": "university-of-wisconsin-oshkosh",
+  "Wisconsin-River Falls": "university-of-wisconsin-river-falls"
+ }
+}
