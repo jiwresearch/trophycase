@@ -5,6 +5,7 @@
   wrong_link  rooms that were tied to another person's article: every fact that came from it is replaced by what the rosters say
   source      rooms whose facts are right but whose source link went to another person's page
   awards      names cut off inside a wiki link: "drop" the broken ones, put the infobox's own in their place
+  award_year  a year that doesn't belong to a season award: {"award", "year", "rooms"}; the award goes too when no other year is left
   merge       two rooms for one person: "drop" is folded into "keep", and the old id redirects (data/aliases.json)
 
 Leftover wiki markup in award names, team names and Big Moments is cleaned as well.
@@ -57,7 +58,7 @@ class Wing:
 
 def run():
     F = json.load(open(os.path.join(ROOT, "data", "room_fixes.json"), encoding="utf-8"))
-    W = {w: Wing(w) for w in WINGS if os.path.exists(os.path.join(ROOT, "data", w + ".json"))}; n = dict.fromkeys(("awards", "text", "college", "wrong_link", "source", "merge"), 0)
+    W = {w: Wing(w) for w in WINGS if os.path.exists(os.path.join(ROOT, "data", w + ".json"))}; n = dict.fromkeys(("awards", "text", "college", "award_year", "wrong_link", "source", "merge"), 0)
     for f in F["awards"]:                              # first, while the broken names can still be told apart
         x = W.get(f["wing"]); r = x and x.row.get(f["id"])
         if not r or not any(x.D["awards"][a[0]][0] in f["drop"] for a in r[12]): continue
@@ -90,6 +91,13 @@ def run():
         r[8] = x.ix("colleges", f["college"]); r[12] = [x.award(a) for a in f["awards"]]; r[13] = [t for t in r[13] if t != "born"]; r[14] = f["source"]
         if r[3] == 1: r[3] = 2                         # the Hall of Fame plaque was the other man's
         x.set_room(f["id"], f["stories"], []); n["wrong_link"] += 1
+    for f in F["award_year"]:
+        x = W.get(f["wing"])
+        for r in (x.row[i] for i in f["rooms"] if x and i in x.row):
+            for a in [a for a in r[12] if x.D["awards"][a[0]][0] == f["award"] and f["year"] in (a[1] or "").split(", ")]:
+                left = [y for y in a[1].split(", ") if y != f["year"]]; n["award_year"] += 1
+                if left: a[1] = ", ".join(left); a[2] = a[2] - 1 if a[2] > 2 else 0      # 0 means once
+                else: r[12].remove(a)
     for f in F["source"]:
         x = W.get(f["wing"]); r = x and x.row.get(f["id"])
         if r: r[14] = f["source"]; n["source"] += 1

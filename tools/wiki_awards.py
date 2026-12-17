@@ -133,6 +133,7 @@ def parse_highlights(raw):
         body = t[mcount.end():] if mcount else t
         name_part = re.split(r"\s*\(", body, 1)[0].strip()
         low = body.lower()
+        if re.search(r"all-time all-america", low): continue      # a team picked decades later (the AP's, in 2025) is not a season award
         rule = None
         for pat, disp, kind, shelf in RULES:
             if re.search(pat, low):

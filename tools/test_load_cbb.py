@@ -51,6 +51,8 @@ class Base(unittest.TestCase):
         warnings.simplefilter("ignore", ResourceWarning)
         self.dir = tempfile.mkdtemp(); self.model = os.path.join(self.dir, "data", "model"); os.makedirs(self.model); self.addCleanup(shutil.rmtree, self.dir)
         for f in ("college", "place", "names", "ids"): shutil.copy(os.path.join(L.MODEL, f + ".json"), self.model)
+        p = os.path.join(self.model, "ids.json"); ids = json.load(open(p, encoding="utf-8")); ids["team"] = {k: v for k, v in ids["team"].items() if not k.startswith("cbb-")}      # the made-up teams reuse CBBD's numbers
+        with open(p, "w", encoding="utf-8") as f: json.dump(ids, f)
     def run_load(self, fake, years=(2024, 2025, 2026, 2027), **kw):
         api = L.Api(KEY, pause=0); api.open = fake; files = L.load(api, list(years), TODAY, model=self.model, say=lambda *_: None, **kw); self.calls = api.calls
         return {os.path.relpath(k, self.model): v for k, v in files.items()}

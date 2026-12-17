@@ -8,7 +8,7 @@ swaps the ones that don't, and fills the calendar a year out. It never touches a
 
 A room passes when: it is not in data/model/review.json, under its own name or through its hometown, college or team; its pin is on the map;
 every team it lists is in its stints; its stints fall inside its career years; its trophies and first Big Moment fall in or around its career;
-and no clue gives the name away.
+and no clue gives the name away. Hockey rooms never pass: we have no openly licensed source that dates a player's teams.
 
 Run: python3 tools/daily_picks.py [days ahead, default 365]
 """
@@ -62,6 +62,7 @@ class Checks:
         a = self.rooms.get(i)
         if not a: return ["no such room"]
         bad = []
+        if a["sport"] == "Hockey": bad.append("hockey waits for an openly licensed source of dated rosters")
         if not self.in_game(a): bad.append("not decorated enough for the game, or no hometown")
         if i in self.listed: bad.append("in review.json")
         if a["lat"] is None or self.names["place"].get(f"{a['born']}|{a['region']}") in self.places | {None}: bad.append(f"hometown {a['born']} is in review.json or off the map")
