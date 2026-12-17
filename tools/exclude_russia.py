@@ -6,7 +6,8 @@ room folders), so it can be re-run after any rebuild. It is safe to run twice.
 1. Athletes born in present-day Russia are removed (rooms included).
    Birthplace labels from older sources are checked by city: "Odesa, Russia"
    (Lahman's pre-1917 label) is Ukraine, so it stays and is relabelled
-   "Odesa, Ukraine"; "Leningrad, Soviet Union" is Russia and goes.
+   "Odesa, Ukraine"; "Leningrad, Soviet Union" is Russia and goes, and so is
+   Königsberg under any of its old labels (Kaliningrad today).
 2. Awards run by Russian or Soviet leagues, cups or the state are removed
    (Russian league/cup titles, VTB United League, USSR league, Gomelsky Cup,
    Honored Master of Sports of Russia, ...).
@@ -28,6 +29,10 @@ RUSSIA_CITIES_OLD_LABEL = {                   # labelled "Soviet Union" / "Russi
     "Leningrad", "Tambov Governorate", "Transbaikal Oblast",
     "Udmurt Autonomous Soviet Socialist Republic",
 }
+RUSSIA_CITIES_PAST_STATES = {                 # present-day Russia, labelled with the state that held it at the time
+    "Königsberg", "Kaliningrad", "Idritsa",   # Kaliningrad (twice); Pskov Oblast
+}
+PAST_STATES = {"German Empire", "Kingdom of Prussia", "Prussia", "East Prussia", "Weimar Republic", "Nazi Germany", "Soviet Union", "Belarusian People's Republic"}
 BIRTHPLACE_FIX = {                            # wrong birthplace in the source data
     "Ace Gutowsky": ("Komolty, OK", "Oklahoma"),  # Wikipedia: born in Komolty, Oklahoma
 }
@@ -40,6 +45,8 @@ def born_in_russia(born, region):
     city = born.split(",")[0].strip()
     if region == "Russia":
         return city not in NOT_RUSSIA
+    if region in PAST_STATES and city in RUSSIA_CITIES_PAST_STATES:
+        return True
     if region in ("Soviet Union", "Russian Empire"):
         return city in RUSSIA_CITIES_OLD_LABEL
     return False

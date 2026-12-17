@@ -26,6 +26,7 @@ def plain(s):
     s = re.sub(r"<!--.*?-->", "", s, flags=re.S)
     s = re.sub(r"<ref[^>]*/>", "", s)
     s = re.sub(r"<ref[^>]*>.*?</ref>", "", s, flags=re.S)
+    s = re.sub(r"\[\[(?:[^\[\]|{}]*\|)?([^\[\]{}|]*)\]\]", r"\1", s)      # links first: a bar inside one would cut a {{nowrap|...}} short
     s = YEAR_TPL.sub(years_tpl, s)
     for _ in range(3):
         s = re.sub(r"\{\{\s*(?:small|nowrap|sup|abbr|awrap|nobr)\s*\|([^{}|]*)(?:\|[^{}]*)?\}\}", r"\1", s, flags=re.I)

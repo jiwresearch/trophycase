@@ -302,9 +302,13 @@ const byId=Object.fromEntries(A.map(a=>[a.id,a]));
 const hay=a=>a._h||(a._h=[a.name,a.pos||"",a.college,a.born,a.region,...a.teams].join(" ").toLowerCase());
 const isWV=a=>a.cur||(a.wv&&a.wv.length>0);
 let NFL_N=0,nflState="idle",pendingHash=null;
+// Rooms merged into another room for the same person: old id -> the room that kept it (data/aliases.json), so old links still land.
+let ALIAS={};const realId=h=>byId[h]?h:(byId[ALIAS[h]]?ALIAS[h]:h);
+const SRC0={Football:"https://github.com/nflverse/nflverse-data/releases/tag/rosters",Baseball:"https://sabr.org/lahman-database/"};      // rooms built from the rosters alone
+const srcName=u=>/wikipedia/.test(u)?"Wikipedia":/baseball-reference/.test(u)?"Baseball Reference":/sabr\.org/.test(u)?"Lahman database":/nflverse/.test(u)?"nflverse rosters":"Pro Football Reference";
 const GEN_FILES=["data/nfl.json","data/mlb.json","data/hoops.json","data/olympics.json","data/nhl.json"];
 function addGen(d){const G=["active","hof","past"],sport=d.sport||"Football",rd=d.rooms||"rooms";
-  d.rows.forEach(r=>{if(byId[r[0]])return;const col=d.colleges[r[8]];const src=d.srcfmt&&r[14]?d.srcfmt.replace("{0}",r[14][0]).replace("{id}",r[14]):r[14];
+  d.rows.forEach(r=>{if(byId[r[0]])return;const col=d.colleges[r[8]];const src=d.srcfmt&&r[14]&&!/^http/.test(r[14])?d.srcfmt.replace("{0}",r[14][0]).replace("{id}",r[14]):r[14]||SRC0[sport];
    const a={id:r[0],name:r[1],pos:r[2],grp:G[r[3]],sport:d.sports&&r[16]!=null?d.sports[r[16]]:sport,born:d.born[r[4]],region:d.regions[r[5]],lat:r[6],lon:r[7],college:col,colleges:col==="—"?[]:col.split("; "),teams:r[9].map(i=>d.teams[i]),era:r[10],jersey:r[11],
    awards:r[12].map(w=>{const t=d.awards[w[0]];const o={n:t[0],k:t[1],c:t[2],y:w[1]};if(w[2])o.x=w[2];return o}),wv:r[13],src,gen:true,rd,stories:[]};
    a.line=r[15]||makeLine(a);
@@ -320,12 +324,14 @@ function applyCurated(cur){if(!cur||typeof cur!=="object")return;Object.entries(
   delete a._s;delete a._h})}
 function loadNFL(){if(nflState!=="idle")return;nflState="loading";
  const pz=fetch("data/puzzles.json").then(r=>r.ok?r.json():{}).catch(()=>({}));
+ const al=fetch("data/aliases.json").then(r=>r.ok?r.json():{}).catch(()=>({}));
+ const az=fetch("data/auto_picks.json").then(r=>r.ok?r.json():{}).catch(()=>({}));
  const cz=fetch("data/curated.json").then(r=>r.ok?r.json():{}).catch(()=>({}));
- Promise.all([Promise.allSettled(GEN_FILES.map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}))),pz,cz]).then(([res,sched,fin])=>{
-  PUZZLES=sched&&typeof sched==="object"&&!Array.isArray(sched)?sched:{};
+ Promise.all([Promise.allSettled(GEN_FILES.map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}))),pz,cz,al,az]).then(([res,sched,fin,als,picks])=>{
+  PUZZLES=sched&&typeof sched==="object"&&!Array.isArray(sched)?sched:{};ALIAS=als&&typeof als==="object"?als:{};PICKS=picks&&typeof picks==="object"?picks:{};
   let ok=0;res.forEach(x=>{if(x.status==="fulfilled"){addGen(x.value);ok++}});applyCurated(fin);_gn=null;
   nflState=ok?"ready":"failed";
-  if(pendingHash&&byId[pendingHash]){TC.src="link";stack=[{v:"explore"},{v:"ath",id:pendingHash}];pendingHash=null;render();return}
+  if(pendingHash)pendingHash=realId(pendingHash);if(pendingHash&&byId[pendingHash]){TC.src="link";stack=[{v:"explore"},{v:"ath",id:pendingHash}];pendingHash=null;render();return}
   pendingHash=null;const cur=stack.at(-1);if(cur.v!=="ath")render()})}
 
 
@@ -408,7 +414,7 @@ function poolView(host,cardEl,people){
  function showCard(){if(!focus){cardEl.innerHTML=`<div class="eyebrow">How it works</div><p class="who-n">Walk the field</p><p class="note">Hover or drag across the crowd to see who's who. Click anyone to step into their trophy room. The most decorated stand up front.</p>`;return}
   const a=focus.a;const tags=[...(isHOF(a)?["Hall of Fame"]:[]),...(isActive(a)?["Active"]:[]),...(a.region?[a.region]:[])];
   cardEl.innerHTML=`<div class="eyebrow">${esc(a.sport)} · ${esc(a.era||"")}</div><p class="who-n">${esc(a.name)}</p><div class="who-tags">${tags.map(t=>`<span>${t}</span>`).join("")}</div><p class="who-l">${esc(a.line||"")}</p>
-   <dl class="who-d"><dt>Born</dt><dd>${a.born?hubLink("born",a.born):"Not on record yet"}</dd><dt>College</dt><dd>${a.college==="—"?"None":(a.colleges||[a.college]).map(c=>hubLink("college",c)).join(" / ")}</dd><dt>Trophies</dt><dd>${total(a)}</dd>${a.src?`<dt>Source</dt><dd><a class="link" href="${esc(a.src)}" target="_blank" rel="noopener">${/wikipedia/.test(a.src)?"Wikipedia":/baseball-reference/.test(a.src)?"Baseball Reference":"Pro Football Reference"} ↗</a></dd>`:""}</dl>
+   <dl class="who-d"><dt>Born</dt><dd>${a.born?hubLink("born",a.born):"Not on record yet"}</dd><dt>College</dt><dd>${a.college==="—"?"None":(a.colleges||[a.college]).map(c=>hubLink("college",c)).join(" / ")}</dd><dt>Trophies</dt><dd>${total(a)}</dd>${a.src?`<dt>Source</dt><dd><a class="link" href="${esc(a.src)}" target="_blank" rel="noopener">${srcName(a.src)} ↗</a></dd>`:""}</dl>
    <button class="enter" data-ath="${a.id}">Enter the room →</button>`}
  // hit test against where people actually stand (front-most first), so a raised neighbour never blocks anyone
  function hitAt(px,py){for(let i=figs.length-1;i>=0;i--){const f=figs[i],w=Math.max(f.w,8),h=w*2.1;if(px>f.x-w*.42&&px<f.x+w*.42&&py>f.y-h&&py<f.y+2)return f}
@@ -435,13 +441,15 @@ function todayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMo
 function puzzleNo(){const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-LAUNCH)/864e5)+1}
 // Hand-picked puzzles: data/puzzles.json maps "YYYY-MM-DD" to {id, clues:[5], team?, college?}. Days not listed use the automatic pick.
 let PUZZLES={};
-function scheduled(){const p=PUZZLES[todayKey()];return p&&p.id&&byId[p.id]?p:null}
+// Automatic picks, settled ahead of time by tools/daily_picks.py from rooms that pass every check: "YYYY-MM-DD" -> {id, clues?}. Editing rooms can't shift them.
+let PICKS={};
+function scheduled(){const k=todayKey(),p=PUZZLES[k]||PICKS[k];return p&&p.id&&byId[realId(p.id)]?{...p,id:realId(p.id)}:null}
 function gamePool(){const held=new Set(Object.values(PUZZLES).map(p=>p&&p.id).filter(Boolean));return ALL.filter(a=>a.born&&total(a)>=2&&((a.stories||[]).length||isHOF(a))&&!held.has(a.id))}
 // Automatic pick: the pool in a fixed shuffled order, one step a day, so names don't run alphabetically and don't repeat until the pool is used up.
 function mixHash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return(h^h>>>16)>>>0}
 function dailyAthlete(){const sp=scheduled();if(sp)return byId[sp.id];const pool=gamePool().map(a=>[mixHash(a.id),a]).sort((p,q)=>p[0]-q[0]||(p[1].id<q[1].id?-1:1));return pool.length?pool[puzzleNo()%pool.length][1]:null}
 function clueList(a){const sp=scheduled();if(sp&&sp.id===a.id&&Array.isArray(sp.clues)&&sp.clues.length===5)return sp.clues.map(String);const top=[...a.awards].sort((p,q)=>({Championships:0,Individual:1,International:2,"Honors & Service":3,Selections:4}[p.c])-({Championships:0,Individual:1,International:2,"Honors & Service":3,Selections:4}[q.c]))[0];const st=(a.stories||[])[0];
- return[`Sport: ${a.sport} · Era: ${a.era}`,`Born in ${a.born}`,a.college&&a.college!=="—"?`College: ${a.college}`:`Went straight to the pros`,top?`On the shelf: ${top.n}${top.x?" ×"+top.x:""}`:`Played for ${a.teams[0]||"—"}`,st?`Big moment, ${st[0]}: “${st[1]}”`:`Teams: ${a.teams.join(", ")}`]}
+ return[`Sport: ${a.sport} · Era: ${a.era}`,`Born in ${a.born}`,a.college&&a.college!=="—"?`College: ${a.college}`:`No college on record`,top?`On the shelf: ${top.n}${top.x?" ×"+top.x:""}`:`Played for ${a.teams[0]||"—"}`,st?`Big moment, ${st[0]}: “${st[1]}”`:`Teams: ${a.teams.join(", ")}`]}
 
 function doorWays(a){const sp=scheduled(),o=sp&&sp.id===a.id?sp:{};const out=[];
  const col=o.college||(a.colleges||(a.college&&a.college!=="—"?[a.college]:[]))[0];if(col)out.push(["college","college","College",col]);
@@ -458,7 +466,7 @@ let _gn=null;function gameNames(){return _gn||(_gn=[...new Set(ALL.filter(a=>tot
 function gameView(el){
  const a=dailyAthlete();if(!a){el.hidden=true;return}
  const key=todayKey(),no=puzzleNo();let s=store.get("g2:"+key,{guesses:[],done:false,won:false});
- const clues=clueList(a);const MAX=5;const hand=!!scheduled();
+ const clues=clueList(a);const MAX=5;const hand=!!PUZZLES[todayKey()];
  function streak(){return store.get("streak",{n:0,last:null})}
  function finish(won){s.done=true;s.won=won;store.set("g2:"+key,s);setTimeout(()=>TC.t("game_finished",{puzzle_no:no,won,guesses:s.guesses.length,streak:streak().n,scheduled:hand}),0);const st=streak();if(st.last!==key){const y=new Date(Date.now()-864e5);const yk=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");st.n=won?(st.last===yk?st.n+1:1):0;st.last=key;store.set("streak",st)}}
  function shareText(){const marks=s.guesses.map(g=>g===a.id?"🏆":"⬛").join("");return`Trophy Case · Whose Case #${no}\n${marks} ${s.won?s.guesses.length+"/"+MAX:"X/"+MAX}\nhttps://trophycase.fyi/?ref=game`}

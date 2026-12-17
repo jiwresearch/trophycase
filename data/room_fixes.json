@@ -1,0 +1,2451 @@
+{
+ "note": "Corrections to built rooms, applied by tools/fix_rooms.py after every build. Each entry says why.",
+ "college": {
+  "hoops": {
+   "reason": "The old build cut the school's name out of the middle of a wiki link. Read again from the same infobox.",
+   "rooms": {
+    "aari-mcdonald": "Washington; Arizona",
+    "aaliyah-wilson": "Arkansas; Texas A&M",
+    "adrian-smith": "Northeast Mississippi CC; Kentucky",
+    "al-brightman": "Charleston",
+    "alex-hannum": "University of Southern California",
+    "alex-gilbert": "Coffeyville; Indiana State",
+    "alphonso-ford": "Mississippi Valley State",
+    "andre-wakefield": "College of Southern Idaho; Loyola Chicago",
+    "andy-kostecka": "Georgetown",
+    "anthony-lawrence": "University of Miami",
+    "angelo-allegri": "UNC Greensboro; Eastern Washington",
+    "arvid-kramer": "Augustana (South Dakota)",
+    "arvesta-kelly": "Lincoln (Missouri)",
+    "beatrice-mompremier": "Baylor; University of Miami",
+    "bennett-stirtz": "Northwest Missouri State; Drake; Iowa",
+    "bill-dinwiddie": "New Mexico Highlands",
+    "bill-mcclintock": "Monterey Peninsula; California",
+    "bill-gaines": "Henderson County CC; East Texas A&M",
+    "blaine-denning": "Wilberforce; Lawrence Tech",
+    "bob-brannum": "Kentucky; Michigan State",
+    "bob-brown-1949": "Miami (OH)",
+    "bob-carpenter-1940": "East Texas A&M",
+    "bo-erias": "Niagara",
+    "bob-matheny": "CC of San Francisco; California",
+    "bobby-jackson-1997": "Western Nebraska CC; Minnesota",
+    "bob-wilson-1952": "West Virginia State",
+    "bobby-lewis-1968": "South Carolina State",
+    "bob-riley-1970": "Mount St. Mary's",
+    "brett-szabo": "Augustana (South Dakota)",
+    "bubba-wilson": "Western Carolina",
+    "bruno-boin": "Washington",
+    "bruce-brown": "University of Miami",
+    "buddy-jeannette": "Washington & Jefferson",
+    "bulbs-ehlers": "Purdue",
+    "carl-nicks-1980": "Indiana State; Gulf Coast State",
+    "carey-scurry": "Northeastern Oklahoma A&M; LIU Brooklyn",
+    "carl-shaeffer": "Alabama",
+    "camryn-taylor": "Marquette; Virginia",
+    "cecil-hankins": "Southeastern Oklahoma State; Oklahoma State",
+    "chris-daniels-2008": "Texas A&M–Corpus Christi",
+    "chris-duarte": "Northwest Florida State; Oregon",
+    "constantin-popa": "University of Miami",
+    "connie-kunzmann": "Wayne State (Nebraska)",
+    "corsley-edwards": "Central Connecticut",
+    "cotton-nash-1964": "Kentucky",
+    "crystal-robinson": "Southeastern Oklahoma State",
+    "dan-kraus": "Georgetown",
+    "darrel-brown": "Humboldt State; Pacific",
+    "darrell-walker": "Arkansas–Fort Smith; Arkansas",
+    "daulton-hommes": "Western Washington; Point Loma Nazarene",
+    "dave-zeller": "Miami (OH)",
+    "david-young-2004": "Xavier; North Carolina Central",
+    "dequan-jones": "University of Miami",
+    "davion-berry": "Cal State Monterey Bay; Weber State",
+    "devaughn-akoon-purcell": "Eastern Oklahoma State; Illinois State",
+    "davon-reed": "University of Miami",
+    "dennis-johnson-1976": "LA Harbor College; Pepperdine",
+    "delmer-beshore": "California (Pennsylvania)",
+    "dee-gibson": "Western Kentucky",
+    "dejan-vasiljevic": "University of Miami",
+    "denzel-mahoney": "Southeast Missouri State; Creighton",
+    "dewan-hernandez": "University of Miami",
+    "devonte-patterson": "Ranger; Prairie View A&M",
+    "dick-holub": "LIU Brooklyn",
+    "dick-duckett": "St. John's",
+    "dick-mehen": "Tennessee",
+    "dick-furey": "St. Thomas (Minnesota)",
+    "don-carlson": "Minnesota",
+    "dominique-daniels-jr": "San Bernardino Valley; California Baptist",
+    "don-rehfeldt": "Wisconsin",
+    "don-ray": "Western Kentucky",
+    "dontae-jones": "Northeast Mississippi CC; Mississippi State",
+    "doug-holcomb": "Wisconsin",
+    "durand-scott": "University of Miami",
+    "dwayne-collins": "University of Miami",
+    "earl-monroe": "Winston-Salem State",
+    "easy-parham": "Texas Wesleyan",
+    "eddie-robinson-1999": "Trinity Valley CC; Brown Mackie; Central Oklahoma",
+    "emese-eva-hof": "University of Miami",
+    "ernest-udeh-jr": "Kansas; TCU; University of Miami",
+    "frank-saul": "Seton Hall",
+    "frank-burgess": "Arkansas–Pine Bluff; Gonzaga",
+    "frank-schade": "Wisconsin–Eau Claire",
+    "fran-curran": "Notre Dame",
+    "fred-foster-1968": "Miami (OH)",
+    "fred-jacobs": "Denver",
+    "fred-diute": "St. Bonaventure",
+    "fred-paine": "Westminster (Pennsylvania)",
+    "gabe-levin": "Loyola Marymount; Long Beach State",
+    "gabe-mcglothan": "Southeast Missouri State; Grand Canyon",
+    "gale-bishop": "Washington State",
+    "gene-james": "Marshall University",
+    "gene-ollrich": "Drake",
+    "gerald-govan": "St. Mary of the Plains",
+    "gerald-paddio": "Kilgore College; Seminole State; UNLV",
+    "guillermo-diaz": "University of Miami",
+    "hal-tidrick": "Washington & Jefferson",
+    "haywoode-workman": "Winston-Salem State; Oral Roberts",
+    "henry-james": "South Plains; St. Mary's (Texas)",
+    "howard-nathan": "DePaul; Louisiana–Monroe; Northwest Arkansas CC",
+    "hoot-gibson": "Creighton",
+    "howie-montgomery": "UT Rio Grande Valley",
+    "ira-newble": "Mississippi Gulf Coast CC; Miami (OH)",
+    "isaiah-wong": "University of Miami",
+    "jabari-smith": "Atlanta Metropolitan State; LSU",
+    "jack-mcclinton": "Siena; University of Miami",
+    "jack-turner": "Western Kentucky",
+    "jake-ford": "Maryland Eastern Shore",
+    "jalen-adaway": "Miami (OH); St. Bonaventure",
+    "jamarr-sanders": "Alabama State; Northwest Florida State; UAB",
+    "james-jones-2003": "University of Miami",
+    "james-palmer-jr": "University of Miami; Nebraska",
+    "jerome-beasley": "Midland; North Dakota",
+    "jim-brogan": "West Virginia Wesleyan",
+    "jim-slaughter": "South Carolina",
+    "joe-pace": "Maryland Eastern Shore; Coppin State",
+    "joe-wylie": "University of Miami",
+    "john-egbunu": "South Florida; Florida",
+    "john-oldham-1949": "Western Kentucky",
+    "john-mcconathy": "Northwestern State",
+    "john-salmons": "University of Miami",
+    "jordan-caroline": "Southern Illinois; Nevada",
+    "jordan-miller-2023": "George Mason; University of Miami",
+    "kaitlyn-davis": "Columbia; University of Southern California",
+    "kamari-murphy": "Oklahoma State; University of Miami",
+    "kedrick-brown": "Okaloosa-Walton CC",
+    "keith-jennings-1991": "East Tennessee State",
+    "kelvin-upshaw": "Northeastern Oklahoma A&M; Utah",
+    "ken-sailors": "Wyoming",
+    "ken-mcbride-1954": "Maryland Eastern Shore",
+    "ken-menke": "Illinois",
+    "kenny-kadji": "Florida; University of Miami",
+    "keshad-johnson": "San Diego State; Arizona",
+    "kurk-lee": "Western Kentucky; Towson State",
+    "kyshawn-george": "University of Miami",
+    "ladazhia-williams": "South Carolina; Missouri; LSU",
+    "kyra-lambert": "Duke; Texas",
+    "lamine-diane": "Cal State Northridge",
+    "larry-robinson-1990": "Eastern Oklahoma State; Centenary",
+    "lee-knorek": "DeSales (OH); Detroit Mercy",
+    "lee-johnson-1979": "McCook CC; Montana; East Texas A&M",
+    "lee-davis-1968": "North Carolina Central",
+    "leo-katkaveck": "NC State",
+    "leilani-correa": "St. John's; Florida",
+    "lester-hudson": "Southwest Tennessee CC; Tennessee–Martin",
+    "levi-fontaine": "Maryland Eastern Shore",
+    "liatu-king": "University of Pittsburgh; Notre Dame",
+    "lucious-jackson": "Texas Southern; Texas–Rio Grande Valley",
+    "lonnie-walker-iv": "University of Miami",
+    "mario-elie": "American International",
+    "mark-buford": "Mississippi Valley State",
+    "marshall-rogers": "Kansas; Texas–Rio Grande Valley",
+    "matt-cross": "University of Miami; Louisville; UMass",
+    "matthew-cleveland": "Florida State; University of Miami",
+    "mike-james-2012": "Eastern Arizona; Lamar",
+    "mike-ratliff": "Wisconsin–Eau Claire",
+    "miles-norris": "Oregon; CC of San Francisco; UC Santa Barbara",
+    "milt-williams": "Lincoln (Missouri)",
+    "murray-mitchell": "Sam Houston State",
+    "nate-delong": "Wisconsin–River Falls",
+    "noble-jorgensen": "Westminster; Iowa",
+    "norchad-omier": "Arkansas State; University of Miami; Baylor",
+    "octavia-blue": "University of Miami",
+    "odie-spears": "Western Kentucky",
+    "otto-moore": "UT Rio Grande Valley",
+    "othyus-jeffers": "Los Angeles Southwest; UIC; Robert Morris",
+    "paul-courty": "Oklahoma",
+    "paul-yesawich": "Niagara",
+    "phil-lumpkin": "Miami (OH)",
+    "peter-suder": "Bellarmine; Miami (OH)",
+    "qyntel-woods": "Moberly Area CC; Northeast Mississippi CC",
+    "randy-ayers": "Miami (OH)",
+    "randell-jackson": "Florida State",
+    "red-dehnert": "St. John's; Columbia",
+    "rick-barry": "University of Miami",
+    "rick-adelman": "Loyola Marymount",
+    "rich-eichhorst": "Southeast Missouri State",
+    "riquna-williams": "University of Miami",
+    "robert-reid": "St. Mary's (Texas)",
+    "ron-harper": "Miami (OH)",
+    "ron-knight": "Cal State Los Angeles",
+    "ron-moore-1987": "Salem; West Virginia State",
+    "rubin-collins": "Maryland Eastern Shore",
+    "ryan-hawkins": "Northwest Missouri State; Creighton",
+    "sedric-toney": "Western Nebraska CC; Dayton",
+    "shanele-stires": "Cloud County CC; Kansas State",
+    "shane-larkin": "University of Miami",
+    "shae-kelley": "Northwest Florida State; Old Dominion; Minnesota",
+    "shenise-johnson": "University of Miami",
+    "sheldon-mac": "Texas; University of Miami",
+    "smush-parker": "College of Southern Idaho; Fordham",
+    "steve-rogers-1992": "Middle Tennessee; Alabama State",
+    "tamara-james": "University of Miami",
+    "talvin-skinner": "Maryland Eastern Shore",
+    "terry-porter": "Wisconsin–Stevens Point",
+    "tim-james": "University of Miami",
+    "tito-horford": "University of Miami",
+    "tom-barker": "Minnesota; College of Southern Idaho; Hawaii",
+    "tom-black": "Wisconsin; South Dakota State",
+    "tom-patterson-1972": "Ouachita Baptist",
+    "trayvon-palmer": "North Dakota State College of Science; Chicago State",
+    "tre-donaldson": "Auburn; Michigan; University of Miami",
+    "trey-mckinney-jones": "Kansas City; University of Miami",
+    "wally-szczerbiak": "Miami (OH)",
+    "warren-davis": "North Carolina A&T",
+    "walt-budko": "Columbia",
+    "ward-williams": "Indiana",
+    "wayne-embry": "Miami (OH)",
+    "wayne-glasgow": "Northwestern Oklahoma State; Oklahoma",
+    "wayne-chapman": "Western Kentucky",
+    "wayne-see": "Northern Arizona",
+    "willie-wise": "CC of San Francisco; Drake",
+    "willis-thomas": "LA Harbor College; Tennessee State",
+    "willie-murrell": "Eastern Oklahoma State; Kansas State",
+    "xavier-moon": "Northwest Florida State; Morehead State",
+    "wooga-poplar": "University of Miami; Villanova",
+    "yakhouba-diawara": "College of Southern Idaho; Pepperdine",
+    "angel-rodriguez": "Kansas State; University of Miami"
+   }
+  },
+  "nfl": {
+   "reason": "Leftover wiki code or cut-off text in the source.",
+   "labels": {
+    "Texas A&amp; M": "Texas A&M",
+    "Texas A&amp; M-Commerce": "Texas A&M-Commerce",
+    "William &amp; Mary": "William & Mary",
+    "William": "William & Mary",
+    "College of William": "William & Mary",
+    "* Green Bay Packers": "—",
+    "* Ferris State": "Ferris State",
+    "* Pasadena City College": "Pasadena City College",
+    "*Idaho": "Idaho",
+    "[Cal State Long Beach 49ers Football": "Long Beach State",
+    "[[American International Yellow Jackets football": "American International",
+    "SMU / UCLA": "SMU; UCLA"
+   }
+  }
+ },
+ "wrong_link": [
+  {
+   "id": "charles-anthony-1996",
+   "wing": "nfl",
+   "reason": "Article is the linebacker born in 1952 (USC, 1974 Chargers). The other room is a UNLV defensive back with the 49ers in 1996.",
+   "born_on": "1969-10-12",
+   "college": "UNLV",
+   "awards": [],
+   "stories": [
+    [
+     "1996",
+     "Breaks in with the San Francisco 49ers",
+     "Charles Anthony played his first pro season with the San Francisco 49ers in 1996."
+    ]
+   ],
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "chris-smith-2002",
+   "wing": "nfl",
+   "reason": "Article is the Lions tackle born in 1999 (Harvard, Notre Dame). The other room is a UC Davis tackle with the Jets in 2002.",
+   "born_on": "1979-10-09",
+   "college": "UC Davis",
+   "awards": [],
+   "stories": [
+    [
+     "2002",
+     "Breaks in with the New York Jets",
+     "Chris Smith played his first pro season with the New York Jets in 2002."
+    ]
+   ],
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "damaris-johnson",
+   "wing": "nfl",
+   "reason": "Article is Dennis Johnson, the Kentucky defensive end (Cardinals, 49ers, 2002-2004). Damaris Johnson is a Tulsa receiver, 2012-2017; his room wrongly shows Dennis Johnson's birthplace and 2001 All-SEC award.",
+   "born_on": "1989-11-22",
+   "college": "Tulsa",
+   "awards": [],
+   "stories": [
+    [
+     "2012",
+     "Breaks in with the Philadelphia Eagles",
+     "Damaris Johnson played his first pro season with the Philadelphia Eagles in 2012."
+    ],
+    [
+     "2014",
+     "Joins the Houston Texans",
+     "After 2 seasons with the Philadelphia Eagles, Damaris Johnson moved on to the Houston Texans in 2014."
+    ]
+   ],
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "fred-ford-1997",
+   "wing": "nfl",
+   "reason": "Article is the halfback born in 1938 (Cal Poly, 1960 Bills and Chargers). The other room is a Mississippi Valley State defensive back with the 1997 Eagles.",
+   "born_on": "1973-01-02",
+   "college": "Mississippi Valley State",
+   "awards": [],
+   "stories": [
+    [
+     "1997",
+     "Breaks in with the Philadelphia Eagles",
+     "Fred Ford played his first pro season with the Philadelphia Eagles in 1997."
+    ]
+   ],
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "gary-smith-iii",
+   "wing": "nfl",
+   "reason": "Article is Garrison Smith, born in 1991 (Georgia, Seahawks 2016-2017). Gary Smith III is a 2026 rookie from UCLA and Duke.",
+   "born_on": "2001-11-01",
+   "college": "UCLA; Duke",
+   "awards": [],
+   "stories": [
+    [
+     "2026",
+     "Breaks in with the Seattle Seahawks",
+     "Gary Smith III played his first pro season with the Seattle Seahawks in 2026."
+    ]
+   ],
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "glenn-young-1999",
+   "wing": "nfl",
+   "reason": "Article is the Purdue back born in 1929 (1956 Packers). The other room is a Vanderbilt lineman with the 1999 Rams.",
+   "born_on": "1975-09-10",
+   "college": "Vanderbilt",
+   "awards": [
+    [
+     "Super Bowl Champion",
+     "ring",
+     "Championships",
+     "1999",
+     0
+    ]
+   ],
+   "stories": [
+    [
+     "1999",
+     "Breaks in with the St. Louis Rams",
+     "Glenn Young played his first pro season with the St. Louis Rams in 1999."
+    ],
+    [
+     "1999",
+     "Wins Super Bowl XXXIV",
+     "Glenn Young and the St. Louis Rams won the championship for the 1999 season."
+    ]
+   ],
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "joe-phillips",
+   "wing": "nfl",
+   "reason": "Article is the defensive tackle (Vikings, Chargers, Chiefs, Rams, 1986-1999). The other room is a Washington receiver, 1985-1987.",
+   "born_on": "1963-05-12",
+   "college": "—",
+   "awards": [
+    [
+     "Super Bowl Champion",
+     "ring",
+     "Championships",
+     "1987",
+     0
+    ]
+   ],
+   "stories": [
+    [
+     "1985",
+     "Breaks in with the Washington Redskins",
+     "Joe Phillips played his first pro season with the Washington Redskins in 1985."
+    ],
+    [
+     "1987",
+     "Wins Super Bowl XXII",
+     "Joe Phillips and the Washington Redskins won the championship for the 1987 season."
+    ]
+   ],
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "kwamie-lassiter-ii",
+   "wing": "nfl",
+   "reason": "Article is the defensive back born in 1969 (Cardinals, Chargers, Rams, 1995-2004). Kwamie Lassiter II is a receiver with the Bengals, 2022-2024.",
+   "born_on": "1998-01-21",
+   "college": "Kansas",
+   "awards": [],
+   "stories": [
+    [
+     "2022",
+     "Breaks in with the Cincinnati Bengals",
+     "Kwamie Lassiter II played his first pro season with the Cincinnati Bengals in 2022."
+    ]
+   ],
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "richmond-flowers-2002",
+   "wing": "nfl",
+   "reason": "Article is the Tennessee safety born in 1947 (Cowboys, Giants, 1969-1973). The other room is a Tennessee-Chattanooga receiver with Washington in 2002; it wrongly shows the safety's birthplace, Super Bowl title and All-America years.",
+   "born_on": "1978-05-04",
+   "college": "Tennessee-Chattanooga",
+   "awards": [],
+   "stories": [
+    [
+     "2002",
+     "Breaks in with the Washington Redskins",
+     "Richmond Flowers played his first pro season with the Washington Redskins in 2002."
+    ]
+   ],
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "robert-williams",
+   "wing": "nfl",
+   "reason": "Article is the Baylor cornerback whose teams start in 1986 (Cowboys 1987-1993). It lists no Pittsburgh stint; the other room is a 1984 Steelers defensive back.",
+   "born_on": "1962-09-26",
+   "college": "—",
+   "awards": [],
+   "stories": [
+    [
+     "1984",
+     "Breaks in with the Pittsburgh Steelers",
+     "Robert Williams played his first pro season with the Pittsburgh Steelers in 1984."
+    ]
+   ],
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "ryan-brown",
+   "wing": "nfl",
+   "reason": "Article is Richie Brown, linebacker (Panthers, Falcons). Ryan Brown is a defensive lineman with the Bengals; both played at Mississippi State.",
+   "born_on": "1994-06-10",
+   "college": "Mississippi State",
+   "awards": [],
+   "stories": [
+    [
+     "2016",
+     "Breaks in with the Cincinnati Bengals",
+     "Ryan Brown played his first pro season with the Cincinnati Bengals in 2016."
+    ]
+   ],
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "t-j-johnson",
+   "wing": "nfl",
+   "reason": "Article is Todd Johnson, the Florida safety (Bears, Rams, Bills, 2003-2009). T.J. Johnson is a South Carolina lineman with the Bengals, 2014-2018; his room wrongly shows Todd Johnson's birthplace and All-SEC years.",
+   "born_on": "1990-07-17",
+   "college": "South Carolina",
+   "awards": [],
+   "stories": [
+    [
+     "2014",
+     "Breaks in with the Cincinnati Bengals",
+     "T.J. Johnson played his first pro season with the Cincinnati Bengals in 2014."
+    ]
+   ],
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "emil-ekiyor",
+   "wing": "nfl",
+   "reason": "The article is about Emil Ekiyor Jr., born in 2000. This room is a UCF lineman born in 1974, with the Falcons in 2000.",
+   "born_on": "1974-12-25",
+   "college": "UCF",
+   "awards": [],
+   "stories": [
+    [
+     "2000",
+     "Breaks in with the Atlanta Falcons",
+     "Emil Ekiyor played his first pro season with the Atlanta Falcons in 2000."
+    ]
+   ],
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "kendrick-rogers",
+   "wing": "nfl",
+   "reason": "The article is about a receiver born in 1997 (Texas A&M, 2020 Cowboys). This room is a tackle born in 1976 (Alabama A&M, Cardinals 2002-2003).",
+   "born_on": "1976-10-10",
+   "college": "Alabama A&M",
+   "awards": [],
+   "stories": [
+    [
+     "2002",
+     "Breaks in with the Arizona Cardinals",
+     "Kendrick Rogers played his first pro season with the Arizona Cardinals in 2002."
+    ]
+   ],
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "mike-reilly-2009",
+   "wing": "nfl",
+   "reason": "The article is about the linebacker born in 1942 (Bears, Vikings). This room is the quarterback born in 1985, with the Rams in 2009.",
+   "born_on": "1985-01-01",
+   "college": "Central Washington University; Washington State",
+   "awards": [],
+   "stories": [
+    [
+     "2009",
+     "Breaks in with the St. Louis Rams",
+     "Mike Reilly played his first pro season with the St. Louis Rams in 2009."
+    ]
+   ],
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "rudy-barber-1994",
+   "wing": "nfl",
+   "reason": "The article is about the linebacker born in 1943 (1968 Dolphins). This room is an offensive lineman born in 1971, with the 49ers in 1994.",
+   "born_on": "1971-09-21",
+   "college": "Miami",
+   "awards": [
+    [
+     "Super Bowl Champion",
+     "ring",
+     "Championships",
+     "1994",
+     0
+    ]
+   ],
+   "stories": [
+    [
+     "1994",
+     "Breaks in with the San Francisco 49ers",
+     "Rudy Barber played his first pro season with the San Francisco 49ers in 1994."
+    ],
+    [
+     "1994",
+     "Wins Super Bowl XXIX",
+     "Rudy Barber and the San Francisco 49ers won the championship for the 1994 season."
+    ]
+   ],
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "sam-brown",
+   "wing": "nfl",
+   "reason": "The article is about a receiver born in 2002 (2025 Packers). This room is a defensive back born in 1992 (Ravens 2016, Vikings 2017).",
+   "born_on": "1992-07-30",
+   "college": "Missouri Western",
+   "awards": [],
+   "stories": [
+    [
+     "2016",
+     "Breaks in with the Baltimore Ravens",
+     "Sam Brown played his first pro season with the Baltimore Ravens in 2016."
+    ],
+    [
+     "2017",
+     "Joins the Minnesota Vikings",
+     "After 1 season with the Baltimore Ravens, Sam Brown moved on to the Minnesota Vikings in 2017."
+    ]
+   ],
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "checked": "2026-12-17"
+  }
+ ],
+ "source": [
+  {
+   "id": "a-j-lockhart",
+   "wing": "mlb",
+   "lahman": "lockhaj01",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of hubert-lockhart. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "al-parker",
+   "wing": "mlb",
+   "lahman": "parkeal01",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of billy-parker-1971. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "bob-johnson-1944",
+   "wing": "mlb",
+   "lahman": "johnsbo05",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of bob-johnson-1969. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "bob-mcclure-1920",
+   "wing": "mlb",
+   "lahman": "mcclubo02",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of bob-mcclure-1975. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "buck-ewing-1920",
+   "wing": "mlb",
+   "lahman": "ewingbu02",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of columbus-ewing. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "buck-miller",
+   "wing": "mlb",
+   "lahman": "millebu02",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of eddie-miller-1977. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "charley-hall-1948",
+   "wing": "mlb",
+   "lahman": "hallch03",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of charley-hall. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "columbus-ewing",
+   "wing": "mlb",
+   "lahman": "ewingco01",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of julian-fabelo. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "dick-ross",
+   "wing": "mlb",
+   "lahman": "rossdi01",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of william-ross. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "douglass-monroe",
+   "wing": "mlb",
+   "lahman": "monrodo01",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of bill-monroe. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "eddie-woolridge",
+   "wing": "mlb",
+   "lahman": "woolred01",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of charlie-wooldridge. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "henry-williams-1939",
+   "wing": "mlb",
+   "lahman": "willihe02",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of leroy-williams. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "hill-1937",
+   "wing": "mlb",
+   "lahman": "hill03",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of johnny-hill. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "james-smith",
+   "wing": "mlb",
+   "lahman": "smithja07",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of jimmy-smith-1904. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "jesse-williams-1939",
+   "wing": "mlb",
+   "lahman": "willije03",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of bill-williams. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "john-callahan",
+   "wing": "mlb",
+   "lahman": "callajo02",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of jim-callahan-1902. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "johnson-1943",
+   "wing": "mlb",
+   "lahman": "johns06",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of buster-johnson. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "johnson-1947",
+   "wing": "mlb",
+   "lahman": "johns09",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of eddie-johnson-1948. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "julian-fabelo",
+   "wing": "mlb",
+   "lahman": "fabelju01",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of isidro-fabre. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "lucius-hampton",
+   "wing": "mlb",
+   "lahman": "hamptlu01",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of lee-hampton. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "luther-gilyard",
+   "wing": "mlb",
+   "lahman": "gilyalu01",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of pen-gilliard. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "norman-young",
+   "wing": "mlb",
+   "lahman": "youngno01",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of harvey-young. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "raymond-lott",
+   "wing": "mlb",
+   "lahman": "lottra01",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of honey-lott. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "slim-berry",
+   "wing": "mlb",
+   "lahman": "berrysl01",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of eddie-berry. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "smith-1943",
+   "wing": "mlb",
+   "lahman": "smith09",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of jim-smith-1943. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "tom-turner-1947",
+   "wing": "mlb",
+   "lahman": "turneto02",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of tom-turner. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "warren-fitzgerald",
+   "wing": "mlb",
+   "lahman": "fitzgwa01",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of john-fitzgerald-1890. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "wilbert-king",
+   "wing": "mlb",
+   "lahman": "kingwi01",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of dolly-king. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "win-clark",
+   "wing": "mlb",
+   "lahman": "clarkwi03",
+   "source": "https://sabr.org/lahman-database/",
+   "reason": "Lahman gives this player the Baseball-Reference page of bill-clarkson. The room's facts come from Lahman by his own player id, so they stand; the link now goes to Lahman.",
+   "checked": "2026-12-17"
+  }
+ ],
+ "merge": [
+  {
+   "keep": "armand-cure",
+   "drop": "armand-cure-1946",
+   "wing": "nfl",
+   "reason": "Played pro football and pro basketball (Colts 1947; Providence Steamrollers 1946-47). One Wikidata record carries both his Pro-Football-Reference and Basketball-Reference ids.",
+   "source": "https://en.wikipedia.org/wiki/Armand_Cure",
+   "drop_wing": "hoops",
+   "drop_source": "https://en.wikipedia.org/wiki/Armand_Cure",
+   "checked": "2026-12-17",
+   "awards": [],
+   "teams": [
+    "Providence Steamrollers"
+   ],
+   "era": "1946–1947",
+   "jersey": 14,
+   "stories": [
+    [
+     "1946",
+     "Breaks in with the Providence Steamrollers",
+     "Armand Cure played pro basketball with the Providence Steamrollers in 1946."
+    ],
+    [
+     "1947",
+     "Breaks in with the Baltimore Colts",
+     "Armand Cure played his first pro football season with the Baltimore Colts in 1947."
+    ]
+   ],
+   "line": "Two-sport pro: running back for the Baltimore Colts, and forward for the Providence Steamrollers in pro basketball."
+  },
+  {
+   "keep": "don-eliason",
+   "drop": "don-eliason-1946",
+   "wing": "nfl",
+   "reason": "Played pro football and pro basketball (Brooklyn Dodgers and Boston Yanks; Celtics 1946-47). One Wikidata record carries both his Pro-Football-Reference and Basketball-Reference ids.",
+   "source": "https://en.wikipedia.org/wiki/Don_Eliason",
+   "drop_wing": "hoops",
+   "drop_source": "https://en.wikipedia.org/wiki/Don_Eliason",
+   "checked": "2026-12-17",
+   "awards": [],
+   "teams": [
+    "Boston Celtics"
+   ],
+   "era": "1942–1947",
+   "jersey": 14,
+   "stories": [
+    [
+     "1942",
+     "Breaks in with the Brooklyn Dodgers",
+     "Don Eliason played his first pro football season with the Brooklyn Dodgers in 1942."
+    ],
+    [
+     "1946",
+     "Joins the Boston Yanks",
+     "After 1 season with the Brooklyn Dodgers, Don Eliason moved on to the Boston Yanks in 1946."
+    ],
+    [
+     "1946",
+     "Breaks in with the Boston Celtics",
+     "Don Eliason played pro basketball with the Boston Celtics in 1946."
+    ]
+   ],
+   "line": "Two-sport pro: wide receiver for the Brooklyn Dodgers and Boston Yanks, and forward for the Boston Celtics in pro basketball."
+  },
+  {
+   "keep": "gorham-getchell",
+   "drop": "gorham-getchell-1946",
+   "wing": "nfl",
+   "reason": "Played pro football and pro basketball (Colts 1947; Pittsburgh Ironmen 1946-47). One Wikidata record carries both his Pro-Football-Reference and Basketball-Reference ids.",
+   "source": "https://en.wikipedia.org/wiki/Gorham_Getchell",
+   "drop_wing": "hoops",
+   "drop_source": "https://en.wikipedia.org/wiki/Gorham_Getchell",
+   "checked": "2026-12-17",
+   "awards": [],
+   "teams": [
+    "Pittsburgh Ironmen"
+   ],
+   "era": "1946–1947",
+   "jersey": 9,
+   "stories": [
+    [
+     "1946",
+     "Breaks in with the Pittsburgh Ironmen",
+     "Gorham Getchell played pro basketball with the Pittsburgh Ironmen in 1946."
+    ],
+    [
+     "1947",
+     "Breaks in with the Baltimore Colts",
+     "Gorham Getchell played his first pro football season with the Baltimore Colts in 1947."
+    ]
+   ],
+   "line": "Two-sport pro: defensive lineman for the Baltimore Colts, and center for the Pittsburgh Ironmen in pro basketball."
+  },
+  {
+   "keep": "jim-spruill",
+   "drop": "jim-spruill-1948",
+   "wing": "nfl",
+   "reason": "Played pro football and pro basketball (Colts 1948-49; Indianapolis Jets 1948). One Wikidata record carries both his Pro-Football-Reference and Basketball-Reference ids.",
+   "source": "https://en.wikipedia.org/wiki/Jim_Spruill",
+   "drop_wing": "hoops",
+   "drop_source": "https://en.wikipedia.org/wiki/Jim_Spruill",
+   "checked": "2026-12-17",
+   "awards": [],
+   "teams": [
+    "Indianapolis Jets"
+   ],
+   "era": "1948–1949",
+   "jersey": null,
+   "stories": [
+    [
+     "1948",
+     "Breaks in with the Baltimore Colts",
+     "Jim Spruill played his first pro football season with the Baltimore Colts in 1948."
+    ],
+    [
+     "1948",
+     "Breaks in with the Indianapolis Jets",
+     "Jim Spruill played pro basketball with the Indianapolis Jets in 1948."
+    ]
+   ],
+   "line": "Two-sport pro: football player for the Baltimore Colts, and guard for the Indianapolis Jets in pro basketball."
+  },
+  {
+   "keep": "lonnie-wright",
+   "drop": "lonnie-wright-1967",
+   "wing": "nfl",
+   "reason": "Played pro football and pro basketball (Broncos 1966-67; Denver Rockets and Floridians 1967-1972). One Wikidata record carries both his Pro-Football-Reference and Basketball-Reference ids.",
+   "source": "https://en.wikipedia.org/wiki/Lonnie_Wright",
+   "drop_wing": "hoops",
+   "drop_source": "https://en.wikipedia.org/wiki/Lonnie_Wright",
+   "checked": "2026-12-17",
+   "awards": [],
+   "teams": [
+    "Denver Rockets",
+    "The Floridians"
+   ],
+   "era": "1966–1972",
+   "jersey": 42,
+   "stories": [
+    [
+     "1966",
+     "Breaks in with the Denver Broncos",
+     "Lonnie Wright played his first pro football season with the Denver Broncos in 1966."
+    ],
+    [
+     "1971",
+     "Joins The Floridians",
+     "Lonnie Wright moved from the Denver Rockets to The Floridians in 1971."
+    ]
+   ],
+   "line": "Two-sport pro: defensive back for the Denver Broncos, and shooting guard for the Denver Rockets and Floridians in pro basketball."
+  },
+  {
+   "keep": "bo-roberson",
+   "drop": "bo-roberson-1960",
+   "wing": "nfl",
+   "reason": "AFL receiver 1961-1966 and 1960 Olympic silver medalist. The article the Olympic medal list links to also lists every pro team in the other room.",
+   "source": "https://en.wikipedia.org/wiki/Bo_Roberson",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Bo_Roberson",
+   "checked": "2026-12-17",
+   "awards": [
+    [
+     "Olympic silver medal",
+     "medal",
+     "International",
+     "1960",
+     0
+    ]
+   ],
+   "stories": [
+    [
+     "1960",
+     "First Olympic medal: silver",
+     "Bo Roberson won silver in Men's long jump at the 1960 Summer Olympics."
+    ],
+    [
+     "1961",
+     "Breaks in with the San Diego Chargers",
+     "Bo Roberson played his first pro season with the San Diego Chargers in 1961."
+    ],
+    [
+     "1962",
+     "Joins the Oakland Raiders",
+     "After 1 season with the San Diego Chargers, Bo Roberson moved on to the Oakland Raiders in 1962."
+    ],
+    [
+     "1965",
+     "Wins the AFL title",
+     "Bo Roberson and the Oakland Raiders won the championship for the 1965 season."
+    ]
+   ],
+   "stats": [
+    [
+     "Olympic medals",
+     "1"
+    ]
+   ],
+   "line": "Wide receiver for the San Diego Chargers, Oakland Raiders and 2 other teams, 1961–1966, and a track and field Olympian in 1960: 1 silver."
+  },
+  {
+   "keep": "bob-hayes",
+   "drop": "bob-hayes-1964",
+   "wing": "nfl",
+   "reason": "Cowboys receiver and 1964 Olympic champion. The article the Olympic medal list links to also lists every pro team in the other room.",
+   "source": "https://en.wikipedia.org/wiki/Bob_Hayes",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Bob_Hayes",
+   "checked": "2026-12-17",
+   "awards": [
+    [
+     "Olympic gold medal",
+     "medal",
+     "International",
+     "1964",
+     2
+    ]
+   ],
+   "stories": [
+    [
+     "1964",
+     "First Olympic medal: gold",
+     "Bob Hayes won gold in Men's 100 metres at the 1964 Summer Olympics."
+    ],
+    [
+     "1966",
+     "First-team All-Pro",
+     "Bob Hayes was named first-team All-Pro for the 1966 season. He would earn it 2 times in all."
+    ],
+    [
+     "1971",
+     "Wins Super Bowl VI",
+     "Bob Hayes and the Dallas Cowboys won the championship for the 1971 season."
+    ],
+    [
+     "2009",
+     "Enshrined in Canton",
+     "Bob Hayes was inducted into the Pro Football Hall of Fame in 2009."
+    ]
+   ],
+   "stats": [
+    [
+     "Olympic medals",
+     "2"
+    ]
+   ],
+   "line": "Wide receiver for the Dallas Cowboys and San Francisco 49ers, 1965–1975, and a track and field Olympian in 1964: 2 gold."
+  },
+  {
+   "keep": "clyde-scott",
+   "drop": "clyde-scott-1948",
+   "wing": "nfl",
+   "reason": "Eagles and Lions back and 1948 Olympic silver medalist. The article the Olympic medal list links to also lists every pro team in the other room.",
+   "source": "https://en.wikipedia.org/wiki/Clyde_Scott",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Clyde_Scott",
+   "checked": "2026-12-17",
+   "awards": [
+    [
+     "Olympic silver medal",
+     "medal",
+     "International",
+     "1948",
+     0
+    ]
+   ],
+   "stories": [
+    [
+     "1948",
+     "First Olympic medal: silver",
+     "Clyde Scott won silver in Men's 110 metres hurdles at the 1948 Summer Olympics."
+    ],
+    [
+     "1948",
+     "Drafted by the Philadelphia Eagles",
+     "The Philadelphia Eagles took Clyde Scott with the 8th overall pick in the 1948 draft."
+    ],
+    [
+     "1949",
+     "Wins the NFL title",
+     "Clyde Scott and the Philadelphia Eagles won the championship for the 1949 season. It was the first of 2."
+    ],
+    [
+     "1952",
+     "Joins the Detroit Lions",
+     "After 3 seasons with the Philadelphia Eagles, Clyde Scott moved on to the Detroit Lions in 1952."
+    ]
+   ],
+   "stats": [
+    [
+     "Olympic medals",
+     "1"
+    ]
+   ],
+   "line": "Running back for the Philadelphia Eagles and Detroit Lions, 1949–1952, and a track and field Olympian in 1948: 1 silver."
+  },
+  {
+   "keep": "gerald-tinker",
+   "drop": "gerald-tinker-1972",
+   "wing": "nfl",
+   "reason": "Falcons and Packers receiver and 1972 Olympic champion. The article the Olympic medal list links to also lists every pro team in the other room.",
+   "source": "https://en.wikipedia.org/wiki/Gerald_Tinker",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Gerald_Tinker",
+   "checked": "2026-12-17",
+   "awards": [
+    [
+     "Olympic gold medal",
+     "medal",
+     "International",
+     "1972",
+     0
+    ]
+   ],
+   "stories": [
+    [
+     "1972",
+     "First Olympic medal: gold",
+     "Gerald Tinker won gold in Men's 4 × 100 metres relay at the 1972 Summer Olympics."
+    ],
+    [
+     "1974",
+     "Drafted by the Atlanta Falcons",
+     "The Atlanta Falcons took Gerald Tinker with the 44th overall pick in the 1974 draft out of Kent State/Memphis."
+    ],
+    [
+     "1975",
+     "Joins the Green Bay Packers",
+     "After 1 season with the Atlanta Falcons, Gerald Tinker moved on to the Green Bay Packers in 1975."
+    ]
+   ],
+   "stats": [
+    [
+     "Olympic medals",
+     "1"
+    ]
+   ],
+   "line": "Wide receiver for the Atlanta Falcons and Green Bay Packers, 1974–1975, and a track and field Olympian in 1972: 1 gold."
+  },
+  {
+   "keep": "henry-carr",
+   "drop": "henry-carr-1964",
+   "wing": "nfl",
+   "reason": "Giants defensive back and 1964 Olympic champion. The article the Olympic medal list links to also lists every pro team in the other room.",
+   "source": "https://en.wikipedia.org/wiki/Henry_Carr",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Henry_Carr",
+   "checked": "2026-12-17",
+   "awards": [
+    [
+     "Olympic gold medal",
+     "medal",
+     "International",
+     "1964",
+     2
+    ]
+   ],
+   "stories": [
+    [
+     "1964",
+     "First Olympic medal: gold",
+     "Henry Carr won gold in Men's 200 metres at the 1964 Summer Olympics."
+    ],
+    [
+     "1965",
+     "Drafted by the New York Giants",
+     "The New York Giants took Henry Carr with the 43rd overall pick in the 1965 draft out of Arizona State."
+    ]
+   ],
+   "stats": [
+    [
+     "Olympic medals",
+     "2"
+    ]
+   ],
+   "line": "Defensive back for the New York Giants, 1965–1967, and a track and field Olympian in 1964: 2 gold."
+  },
+  {
+   "keep": "lam-jones",
+   "drop": "lam-jones-1976",
+   "wing": "nfl",
+   "reason": "Jets receiver and 1976 Olympic champion. The article the Olympic medal list links to also lists every pro team in the other room.",
+   "source": "https://en.wikipedia.org/wiki/Lam_Jones",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Lam_Jones",
+   "checked": "2026-12-17",
+   "awards": [
+    [
+     "Olympic gold medal",
+     "medal",
+     "International",
+     "1976",
+     0
+    ]
+   ],
+   "stories": [
+    [
+     "1976",
+     "First Olympic medal: gold",
+     "Lam Jones won gold in Men's 4 × 100 metres relay at the 1976 Summer Olympics."
+    ],
+    [
+     "1980",
+     "Drafted by the New York Jets",
+     "The New York Jets took Lam Jones with the 2nd overall pick in the 1980 draft out of Texas."
+    ]
+   ],
+   "stats": [
+    [
+     "Olympic medals",
+     "1"
+    ]
+   ],
+   "line": "Wide receiver for the New York Jets, 1980–1984, and a track and field Olympian in 1976: 1 gold."
+  },
+  {
+   "keep": "milt-campbell",
+   "drop": "milt-campbell-1952",
+   "wing": "nfl",
+   "reason": "1957 Browns back and 1956 Olympic champion. The article the Olympic medal list links to also lists every pro team in the other room.",
+   "source": "https://en.wikipedia.org/wiki/Milt_Campbell",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Milt_Campbell",
+   "checked": "2026-12-17",
+   "awards": [
+    [
+     "Olympic gold medal",
+     "medal",
+     "International",
+     "1956",
+     0
+    ],
+    [
+     "Olympic silver medal",
+     "medal",
+     "International",
+     "1952",
+     0
+    ]
+   ],
+   "stories": [
+    [
+     "1952",
+     "First Olympic medal: silver",
+     "Milt Campbell won silver in Men's decathlon at the 1952 Summer Olympics."
+    ],
+    [
+     "1957",
+     "Drafted by the Cleveland Browns",
+     "The Cleveland Browns took Milt Campbell with the 53rd overall pick in the 1957 draft out of Indiana."
+    ]
+   ],
+   "stats": [
+    [
+     "Olympic medals",
+     "2"
+    ]
+   ],
+   "line": "Running back for the Cleveland Browns, 1957, and a track and field Olympian in 1952 and 1956: 1 gold and 1 silver."
+  },
+  {
+   "keep": "ollie-matson",
+   "drop": "ollie-matson-1952",
+   "wing": "nfl",
+   "reason": "Cardinals and Rams back and 1952 Olympic medalist. The article the Olympic medal list links to also lists every pro team in the other room.",
+   "source": "https://en.wikipedia.org/wiki/Ollie_Matson",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Ollie_Matson",
+   "checked": "2026-12-17",
+   "awards": [
+    [
+     "Olympic silver medal",
+     "medal",
+     "International",
+     "1952",
+     0
+    ],
+    [
+     "Olympic bronze medal",
+     "medal",
+     "International",
+     "1952",
+     0
+    ]
+   ],
+   "stories": [
+    [
+     "1952",
+     "First Olympic medal: silver",
+     "Ollie Matson won silver in Men's 4 × 400 metres relay at the 1952 Summer Olympics."
+    ],
+    [
+     "1952",
+     "First-team All-Pro",
+     "Ollie Matson was named first-team All-Pro for the 1952 season. He would earn it 7 times in all."
+    ],
+    [
+     "1952",
+     "Drafted by the Chicago Cardinals",
+     "The Chicago Cardinals took Ollie Matson with the 3rd overall pick in the 1952 draft out of San Francisco."
+    ],
+    [
+     "1972",
+     "Enshrined in Canton",
+     "Ollie Matson was inducted into the Pro Football Hall of Fame in 1972."
+    ]
+   ],
+   "stats": [
+    [
+     "Olympic medals",
+     "2"
+    ]
+   ],
+   "line": "Running back for the Chicago Cardinals, Los Angeles Rams and 2 other teams, 1952–1966, and a track and field Olympian in 1952: 1 silver and 1 bronze."
+  },
+  {
+   "keep": "sam-graddy",
+   "drop": "sam-graddy-1984",
+   "wing": "nfl",
+   "reason": "Broncos and Raiders receiver and 1984 Olympic champion. The article the Olympic medal list links to also lists every pro team in the other room.",
+   "source": "https://en.wikipedia.org/wiki/Sam_Graddy",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Sam_Graddy",
+   "checked": "2026-12-17",
+   "awards": [
+    [
+     "Olympic gold medal",
+     "medal",
+     "International",
+     "1984",
+     0
+    ],
+    [
+     "Olympic silver medal",
+     "medal",
+     "International",
+     "1984",
+     0
+    ]
+   ],
+   "stories": [
+    [
+     "1984",
+     "First Olympic medal: gold",
+     "Sam Graddy won gold in Men's 4 × 100 metres relay at the 1984 Summer Olympics."
+    ],
+    [
+     "1987",
+     "Breaks in with the Denver Broncos",
+     "Sam Graddy played his first pro season with the Denver Broncos in 1987."
+    ],
+    [
+     "1990",
+     "Joins the Los Angeles Raiders",
+     "After 2 seasons with the Denver Broncos, Sam Graddy moved on to the Los Angeles Raiders in 1990."
+    ]
+   ],
+   "stats": [
+    [
+     "Olympic medals",
+     "2"
+    ]
+   ],
+   "line": "Wide receiver for the Denver Broncos and Los Angeles Raiders, 1987–1992, and a track and field Olympian in 1984: 1 gold and 1 silver."
+  },
+  {
+   "keep": "tommie-smith",
+   "drop": "tommie-smith-1968",
+   "wing": "nfl",
+   "reason": "1968 Olympic 200 m champion who played for the 1969 Bengals. The article the Olympic medal list links to also lists every pro team in the other room.",
+   "source": "https://en.wikipedia.org/wiki/Tommie_Smith",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Tommie_Smith",
+   "checked": "2026-12-17",
+   "awards": [
+    [
+     "Olympic gold medal",
+     "medal",
+     "International",
+     "1968",
+     0
+    ]
+   ],
+   "stories": [
+    [
+     "1967",
+     "Drafted by the Cincinnati Bengals",
+     "The Cincinnati Bengals took Tommie Smith with the 226th overall pick in the 1967 draft out of San Jose State."
+    ],
+    [
+     "1968",
+     "First Olympic medal: gold",
+     "Tommie Smith won gold in Men's 200 metres at the 1968 Summer Olympics."
+    ]
+   ],
+   "stats": [
+    [
+     "Olympic medals",
+     "1"
+    ]
+   ],
+   "line": "Wide receiver for the Cincinnati Bengals, 1969, and a track and field Olympian in 1968: 1 gold."
+  },
+  {
+   "keep": "walt-davis",
+   "drop": "walt-davis-1952",
+   "wing": "hoops",
+   "reason": "Warriors and Hawks forward and 1952 Olympic high jump champion. The article the Olympic medal list links to also lists every pro team in the other room.",
+   "source": "https://en.wikipedia.org/wiki/Walt_Davis",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Walt_Davis",
+   "checked": "2026-12-17",
+   "awards": []
+  },
+  {
+   "keep": "ezi-magbegor",
+   "drop": "eziyoda-magbegor",
+   "wing": "hoops",
+   "reason": "Storm forward; Australia, 2024 bronze. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Ezi_Magbegor",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Ezi_Magbegor",
+   "checked": "2026-12-17",
+   "awards": [
+    [
+     "Olympic bronze medal",
+     "medal",
+     "International",
+     "2024",
+     0
+    ]
+   ],
+   "stories": [
+    [
+     "2019",
+     "Drafted by the Seattle Storm",
+     "The Seattle Storm took Ezi Magbegor with the 12th pick in the 2019 WNBA draft."
+    ],
+    [
+     "2020",
+     "Wins the WNBA title",
+     "Ezi Magbegor and the Melbourne Boomers won the WNBA championship in 2020."
+    ],
+    [
+     "2023",
+     "First All-Star Game",
+     "Ezi Magbegor was picked for her first WNBA All-Star Game in 2023."
+    ],
+    [
+     "2024",
+     "First Olympic medal: bronze",
+     "Eziyoda Magbegor won bronze in Women's tournament at the 2024 Summer Olympics."
+    ]
+   ],
+   "stats": [
+    [
+     "Olympic medals",
+     "1"
+    ]
+   ]
+  },
+  {
+   "keep": "ann-meyers-drysdale",
+   "drop": "ann-meyers",
+   "wing": "hoops",
+   "reason": "New Jersey Gems; United States, 1976 silver. Married name in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Ann_Meyers",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Ann_Meyers",
+   "checked": "2026-12-17",
+   "awards": []
+  },
+  {
+   "keep": "cynthia-cooper",
+   "drop": "cynthia-cooper-dyke",
+   "wing": "hoops",
+   "reason": "Houston Comets; United States, 1988 and 1992 medals. Married name in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Cynthia_Cooper-Dyke",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Cynthia_Cooper-Dyke",
+   "checked": "2026-12-17",
+   "awards": []
+  },
+  {
+   "keep": "federico-yacare-kammerichs",
+   "drop": "federico-kammerichs",
+   "wing": "hoops",
+   "reason": "Argentine forward, 2008 bronze. Nickname in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Federico_Kammerichs",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Federico_Kammerichs",
+   "checked": "2026-12-17",
+   "awards": []
+  },
+  {
+   "keep": "helen-cristina-santos-luz",
+   "drop": "helen-luz",
+   "wing": "hoops",
+   "reason": "Washington Mystics; Brazil, 2000 bronze. Full name in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Helen_Luz",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Helen_Luz",
+   "checked": "2026-12-17",
+   "awards": []
+  },
+  {
+   "keep": "nancy-lynn-dunkle",
+   "drop": "nancy-dunkle",
+   "wing": "hoops",
+   "reason": "WBL forward; United States, 1976 silver. Full name in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Nancy_Dunkle",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Nancy_Dunkle",
+   "checked": "2026-12-17",
+   "awards": []
+  },
+  {
+   "keep": "nikki-mccray-penson",
+   "drop": "nikki-mccray",
+   "wing": "hoops",
+   "reason": "WNBA guard; United States, 1996 and 2000 golds. Married name in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Nikki_McCray-Penson",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Nikki_McCray-Penson",
+   "checked": "2026-12-17",
+   "awards": []
+  },
+  {
+   "keep": "alex-carpenter",
+   "drop": "alexandra-carpenter",
+   "wing": "nhl",
+   "reason": "New York Sirens; United States, same three medals in both rooms. Short name in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Alex_Carpenter",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Alex_Carpenter",
+   "checked": "2026-12-17",
+   "awards": []
+  },
+  {
+   "keep": "britta-curl-salemme",
+   "drop": "britta-curl",
+   "wing": "nhl",
+   "reason": "Minnesota Frost; United States, 2026 gold. Married name in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Britta_Curl-Salemme",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Britta_Curl-Salemme",
+   "checked": "2026-12-17",
+   "awards": []
+  },
+  {
+   "keep": "charlie-mcavoy",
+   "drop": "charles-mcavoy",
+   "wing": "nhl",
+   "reason": "Bruins defenseman; United States, 2026 gold. Formal name in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Charlie_McAvoy",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Charlie_McAvoy",
+   "checked": "2026-12-17",
+   "awards": []
+  },
+  {
+   "keep": "emerance-maschmeyer-lacasse",
+   "drop": "emerance-maschmeyer",
+   "wing": "nhl",
+   "reason": "Ottawa Charge; Canada, 2022 gold and 2026 silver. Married name in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Emerance_Maschmeyer",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Emerance_Maschmeyer",
+   "checked": "2026-12-17",
+   "awards": []
+  },
+  {
+   "keep": "jennifer-gardiner",
+   "drop": "jenn-gardiner",
+   "wing": "nhl",
+   "reason": "Montreal Victoire; 2026 silver. Short name in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Jenn_Gardiner",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Jenn_Gardiner",
+   "checked": "2026-12-17",
+   "awards": []
+  },
+  {
+   "keep": "kendall-coyne-schofield",
+   "drop": "kendall-coyne",
+   "wing": "nhl",
+   "reason": "Minnesota Frost; United States, 2022 and 2026 medals. Married name in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Kendall_Coyne_Schofield",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Kendall_Coyne_Schofield",
+   "checked": "2026-12-17",
+   "awards": []
+  },
+  {
+   "keep": "mitch-marner",
+   "drop": "mitchell-marner",
+   "wing": "nhl",
+   "reason": "Maple Leafs and Golden Knights; Canada, 2026 silver. Formal name in one room. The pro room and the Olympic room link to the same article and Wikidata record.",
+   "source": "https://en.wikipedia.org/wiki/Mitch_Marner",
+   "drop_wing": "olympics",
+   "drop_source": "https://en.wikipedia.org/wiki/Mitch_Marner",
+   "checked": "2026-12-17",
+   "awards": []
+  }
+ ],
+ "awards": [
+  {
+   "id": "a-ja-wilson",
+   "wing": "hoops",
+   "drop": [
+    "[[FIBA Under-18 Women's Americas Championship"
+   ],
+   "awards": [
+    [
+     "FIBA Under-18 Americas Championship MVP",
+     "statue",
+     "Individual",
+     "2014",
+     0
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/A%27ja_Wilson",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "andrew-toney",
+   "wing": "hoops",
+   "drop": [
+    "[[Southland Conference Men's Basketball Player of the Year"
+   ],
+   "awards": [
+    [
+     "Southland Player of the Year",
+     "statue",
+     "Individual",
+     "1978, 1980",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Andrew_Toney",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "andrew-goudelock",
+   "wing": "hoops",
+   "drop": [
+    "[[Lega Basket Serie A|Lega Serie A"
+   ],
+   "awards": [],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Andrew_Goudelock",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "arnold-short",
+   "wing": "hoops",
+   "drop": [
+    "Second-team [[NCAA Men's Basketball All-Americans"
+   ],
+   "awards": [
+    [
+     "Second-team All-American – Look, NEA, Collier's",
+     "star",
+     "Selections",
+     "1954",
+     0
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Arnold_Short",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "armando-bacot",
+   "wing": "hoops",
+   "drop": [
+    "Third-team [[NCAA Men's Basketball All-Americans"
+   ],
+   "awards": [
+    [
+     "Third-team All-American – USBWA",
+     "star",
+     "Selections",
+     "2023–2024",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Armando_Bacot",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "ad-durr",
+   "wing": "hoops",
+   "drop": [
+    "[[FIBA Under-16 Women's Americas Championship"
+   ],
+   "awards": [
+    [
+     "FIBA Under-16 Americas Championship MVP",
+     "statue",
+     "Individual",
+     "2013",
+     0
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Asia_Durr",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "cj-mccollum",
+   "wing": "hoops",
+   "drop": [
+    "[[Associated Press"
+   ],
+   "awards": [
+    [
+     "AP honorable mention All-American",
+     "star",
+     "Selections",
+     "2010, 2012",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/CJ_McCollum",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "casper-ware",
+   "wing": "hoops",
+   "drop": [
+    "[[Associated Press"
+   ],
+   "awards": [
+    [
+     "AP Honorable mention All-American",
+     "star",
+     "Selections",
+     "2011–2012",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Casper_Ware",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "cassius-winston",
+   "wing": "hoops",
+   "drop": [
+    "Consensus second-team [[NCAA Men's Basketball All-Americans"
+   ],
+   "awards": [
+    [
+     "Consensus second-team All-American",
+     "star",
+     "Selections",
+     "2019–2020",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Cassius_Winston",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "carven-holcombe",
+   "wing": "hoops",
+   "drop": [
+    "[[Associated Press"
+   ],
+   "awards": [
+    [
+     "AP honorable mention All-American",
+     "star",
+     "Selections",
+     "1986",
+     0
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Carven_Holcombe",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "celeste-taylor",
+   "wing": "hoops",
+   "drop": [
+    "[[Big Ten Conference Women's Basketball Defensive Player of the Year"
+   ],
+   "awards": [
+    [
+     "Big Ten Defensive Player of the Year – Coaches",
+     "statue",
+     "Individual",
+     "2024",
+     0
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Celeste_Taylor",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "chennedy-carter",
+   "wing": "hoops",
+   "drop": [
+    "Second-team [[NCAA Women's Basketball All-Americans"
+   ],
+   "awards": [
+    [
+     "Second-team All-American – USBWA",
+     "star",
+     "Selections",
+     "2019–2020",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Chennedy_Carter",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "danny-fortson",
+   "wing": "hoops",
+   "drop": [
+    "[[Conference USA Men's Basketball Player of the Year"
+   ],
+   "awards": [
+    [
+     "Conference USA Player of the Year",
+     "statue",
+     "Individual",
+     "1996–1997",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Danny_Fortson",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "ed-macauley",
+   "wing": "hoops",
+   "drop": [
+    "Consensus first-team [[NCAA Men's Basketball All-Americans"
+   ],
+   "awards": [
+    [
+     "Consensus first-team All-American",
+     "star",
+     "Selections",
+     "1948–1949",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Ed_Macauley",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "emeka-okafor",
+   "wing": "hoops",
+   "drop": [
+    "[[Big East Conference Men's Basketball Defensive Player of the Year"
+   ],
+   "awards": [
+    [
+     "Big East Defensive Player of the Year",
+     "statue",
+     "Individual",
+     "2003–2004",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Emeka_Okafor",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "elvin-hayes",
+   "wing": "hoops",
+   "drop": [
+    "Consensus first-team [[NCAA Men's Basketball All-Americans"
+   ],
+   "awards": [
+    [
+     "Consensus first-team All-American",
+     "star",
+     "Selections",
+     "1967–1968",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Elvin_Hayes",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "gary-payton-ii",
+   "wing": "hoops",
+   "drop": [
+    "[[Pac-12 Conference Men's Basketball Defensive Player of the Year"
+   ],
+   "awards": [
+    [
+     "Pac-12 Defensive Player of the Year",
+     "statue",
+     "Individual",
+     "2015–2016",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Gary_Payton_II",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "george-kaftan",
+   "wing": "hoops",
+   "drop": [
+    "Consensus second-team [[NCAA Men's Basketball All-Americans"
+   ],
+   "awards": [
+    [
+     "Consensus second-team All-American",
+     "star",
+     "Selections",
+     "1947–1948",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/George_Kaftan",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "jamaal-franklin",
+   "wing": "hoops",
+   "drop": [
+    "[[Associated Press"
+   ],
+   "awards": [
+    [
+     "AP honorable mention All-American",
+     "star",
+     "Selections",
+     "2012–2013",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Jamaal_Franklin",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "john-roche",
+   "wing": "hoops",
+   "drop": [
+    "Consensus second-team [[NCAA Men's Basketball All-Americans"
+   ],
+   "awards": [
+    [
+     "Consensus second-team All-American",
+     "star",
+     "Selections",
+     "1970–1971",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/John_Roche_%28basketball%29",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "justin-wrightforeman",
+   "wing": "hoops",
+   "drop": [
+    "Honorable mention [[NCAA Men's Basketball All-Americans"
+   ],
+   "awards": [
+    [
+     "Honorable mention All-American – AP",
+     "star",
+     "Selections",
+     "2018–2019",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Justin_Wright-Foreman",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "keifer-sykes",
+   "wing": "hoops",
+   "drop": [
+    "[[Associated Press"
+   ],
+   "awards": [
+    [
+     "AP Honorable mention All-American",
+     "star",
+     "Selections",
+     "2014–2015",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Keifer_Sykes",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "kendric-davis",
+   "wing": "hoops",
+   "drop": [
+    "Third-team [[NCAA Men's Basketball All-Americans"
+   ],
+   "awards": [
+    [
+     "Third-team All-American – SN",
+     "star",
+     "Selections",
+     "2023",
+     0
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Kendric_Davis",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "kiki-rice",
+   "wing": "hoops",
+   "drop": [
+    "[[FIBA Under-18 Women's Americas Championship"
+   ],
+   "awards": [
+    [
+     "FIBA Under-18 Americas Championship MVP",
+     "statue",
+     "Individual",
+     "2022",
+     0
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Kiki_Rice",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "kris-murray",
+   "wing": "hoops",
+   "drop": [
+    "Third-team [[NCAA Men's Basketball All-Americans"
+   ],
+   "awards": [
+    [
+     "Third-team All-American – AP, USBWA, SN",
+     "star",
+     "Selections",
+     "2023",
+     0
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Kris_Murray",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "kyle-o-quinn",
+   "wing": "hoops",
+   "drop": [
+    "[[Mid-Eastern Athletic Conference"
+   ],
+   "awards": [
+    [
+     "MEAC Defensive Player of the Year",
+     "statue",
+     "Individual",
+     "2011–2012",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Kyle_O%27Quinn",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "lauren-cox",
+   "wing": "hoops",
+   "drop": [
+    "[[FIBA Under-18 Women's Americas Championship"
+   ],
+   "awards": [
+    [
+     "FIBA Under-18 Americas Championship MVP",
+     "statue",
+     "Individual",
+     "2016",
+     0
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Lauren_Cox",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "luke-harangody",
+   "wing": "hoops",
+   "drop": [
+    "Consensus second-team [[NCAA Men's Basketball All-Americans"
+   ],
+   "awards": [
+    [
+     "Consensus second-team All-American",
+     "star",
+     "Selections",
+     "2008–2010",
+     3
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Luke_Harangody",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "luka-samanic",
+   "wing": "hoops",
+   "drop": [
+    "[[FIBA Europe Under-18 Championship#Division B"
+   ],
+   "awards": [
+    [
+     "FIBA Europe Under-18 Championship B MVP",
+     "statue",
+     "Individual",
+     "2017",
+     0
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Luka_%C5%A0amani%C4%87",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "luka-garza",
+   "wing": "hoops",
+   "drop": [
+    "[[List of U.S. men's college basketball national player of the year awards",
+    "[[Sporting News Men's College Basketball Player of the Year"
+   ],
+   "awards": [
+    [
+     "National college player of the year",
+     "statue",
+     "Individual",
+     "2021",
+     0
+    ],
+    [
+     "Sporting News College Player of the Year",
+     "statue",
+     "Individual",
+     "2020–2021",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Luka_Garza",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "mike-o-koren",
+   "wing": "hoops",
+   "drop": [
+    "Consensus second-team [[NCAA Men's Basketball All-Americans"
+   ],
+   "awards": [
+    [
+     "Consensus second-team All-American",
+     "star",
+     "Selections",
+     "1979–1980",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Mike_O%27Koren",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "mike-muscala",
+   "wing": "hoops",
+   "drop": [
+    "[[Associated Press"
+   ],
+   "awards": [
+    [
+     "AP honorable mention All-American",
+     "star",
+     "Selections",
+     "2011, 2013",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Mike_Muscala",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "ralph-sampson",
+   "wing": "hoops",
+   "drop": [
+    "Consensus first-team [[NCAA Men's Basketball All-Americans"
+   ],
+   "awards": [
+    [
+     "Consensus first-team All-American",
+     "star",
+     "Selections",
+     "1981–1983",
+     3
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Ralph_Sampson",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "rhyne-howard",
+   "wing": "hoops",
+   "drop": [
+    "First-team All-American – [[Associated Press",
+    "[[FIBA Americas Under-18 Championship for Women"
+   ],
+   "awards": [
+    [
+     "First-team All-American – AP, USBWA",
+     "star",
+     "Selections",
+     "2020–2022",
+     3
+    ],
+    [
+     "FIBA Americas Under-18 Championship MVP",
+     "statue",
+     "Individual",
+     "2018",
+     0
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Rhyne_Howard",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "ronnie-williams-1984",
+   "wing": "hoops",
+   "drop": [
+    "[[Associated Press"
+   ],
+   "awards": [
+    [
+     "AP Honorable Mention All-American",
+     "star",
+     "Selections",
+     "1982–1983",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Ronnie_Williams_%28basketball%29",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "stanley-stutz",
+   "wing": "hoops",
+   "drop": [
+    "Consensus second-team [[NCAA Men's Basketball All-Americans"
+   ],
+   "awards": [
+    [
+     "Consensus second-team All-American",
+     "star",
+     "Selections",
+     "1941–1942",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Stanley_Stutz",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "stewart-granger",
+   "wing": "hoops",
+   "drop": [
+    "[[Associated Press"
+   ],
+   "awards": [
+    [
+     "AP Honorable mention All-American",
+     "star",
+     "Selections",
+     "1982–1983",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Stewart_Granger_%28basketball%29",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "terry-catledge",
+   "wing": "hoops",
+   "drop": [
+    "[[Sun Belt Conference Men's Basketball Player of the Year"
+   ],
+   "awards": [
+    [
+     "Sun Belt Player of the Year",
+     "statue",
+     "Individual",
+     "1984–1985",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Terry_Catledge",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "troy-bell",
+   "wing": "hoops",
+   "drop": [
+    "Consensus second-team [[NCAA Men's Basketball All-Americans"
+   ],
+   "awards": [
+    [
+     "Consensus second-team All-American",
+     "star",
+     "Selections",
+     "2001, 2003",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Troy_Bell",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "vern-gardner",
+   "wing": "hoops",
+   "drop": [
+    "Consensus second-team [[NCAA Men's Basketball All-Americans"
+   ],
+   "awards": [
+    [
+     "Consensus second-team All-American",
+     "star",
+     "Selections",
+     "1947, 1949",
+     2
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Vern_Gardner",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "veronica-burton",
+   "wing": "hoops",
+   "drop": [
+    "[[Big Ten Conference Women's Basketball Defensive Player of the Year"
+   ],
+   "awards": [
+    [
+     "Big Ten Defensive Player of the Year",
+     "statue",
+     "Individual",
+     "2020–2022",
+     3
+    ]
+   ],
+   "reason": "The old build cut these names off inside a wiki link. Read again from the same infobox.",
+   "source": "https://en.wikipedia.org/wiki/Veronica_Burton",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "galen-hall",
+   "wing": "nfl",
+   "drop": [
+    "{{Plainlist|Florida–Georgia Hall of Fame"
+   ],
+   "awards": [
+    [
+     "Florida–Georgia Hall of Fame",
+     "plaque",
+     "Honors & Service",
+     "",
+     0
+    ]
+   ],
+   "reason": "Leftover wiki code in the name.",
+   "source": "https://en.wikipedia.org/wiki/Galen_Hall",
+   "checked": "2026-12-17"
+  },
+  {
+   "id": "lemar-parrish",
+   "wing": "nfl",
+   "drop": [
+    "[[Cincinnati Bengals#50th Anniversary Team|Cincinnati Bengals 50th Ann"
+   ],
+   "awards": [
+    [
+     "Cincinnati Bengals 50th Anniversary Team",
+     "statue",
+     "Individual",
+     "",
+     0
+    ]
+   ],
+   "reason": "Leftover wiki code in the name.",
+   "source": "https://en.wikipedia.org/wiki/Lemar_Parrish",
+   "checked": "2026-12-17"
+  }
+ ]
+}

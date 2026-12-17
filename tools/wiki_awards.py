@@ -19,6 +19,7 @@ def plain(s):
     s = re.sub(r"<!--.*?-->", "", s, flags=re.S)
     s = re.sub(r"<ref[^>]*/>", "", s)
     s = re.sub(r"<ref[^>]*>.*?</ref>", "", s, flags=re.S)
+    s = re.sub(r"\[\[(?:[^\[\]|{}]*\|)?([^\[\]{}|]*)\]\]", r"\1", s)      # links first: a bar inside one would cut a {{nowrap|...}} short
     s = YEAR_TPL.sub(r"\1", s)
     s = SB_TPL.sub(lambda m: "Super Bowl champion (" + ", ".join(x.strip() for x in m.group(1).split("|") if x.strip() and "=" not in x) + ")", s)
     for _ in range(3):

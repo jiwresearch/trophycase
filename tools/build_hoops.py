@@ -11,6 +11,7 @@ Output: data/hoops.json (same compact layout as data/nfl.json) and data/hoops-ro
 Rule (same as football): a player's own Wikipedia page is the source for that player's honors;
 the Hall of Fame lists add induction years.
 """
+import html as html_mod
 import gzip, json, os, re, sys, unicodedata, urllib.parse
 from collections import Counter, defaultdict
 
@@ -52,6 +53,7 @@ def plain(s):
     s = re.sub(r"<!--.*?-->", "", s, flags=re.S)
     s = re.sub(r"<ref[^>]*/>", "", s)
     s = re.sub(r"<ref[^>]*>.*?</ref>", "", s, flags=re.S)
+    s = re.sub(r"\[\[(?:[^\[\]|{}]*\|)?([^\[\]{}|]*)\]\]", r"\1", s)      # links first: a bar inside one would cut a {{nowrap|...}} short
     s = YEAR_TPL.sub(years_tpl, s)
     for _ in range(3):
         s = re.sub(r"\{\{\s*(?:small|nowrap|sup|abbr|awrap|nobr)\s*\|([^{}|]*)(?:\|[^{}]*)?\}\}", r"\1", s, flags=re.I)
@@ -224,12 +226,22 @@ def place(b):
 COLLEGE_ALIAS = {"West Virginia": "West Virginia University", "Marshall": "Marshall University", "Pittsburgh": "University of Pittsburgh",
                  "Pitt": "University of Pittsburgh", "Penn State": "Penn State University", "USC": "University of Southern California",
                  "Southern California": "University of Southern California", "Kent State": "Kent State University", "Miami (FL)": "University of Miami",
-                 "Miami (Florida)": "University of Miami"}
+                 "Miami (Florida)": "University of Miami", "NE Oklahoma A&M": "Northeastern Oklahoma A&M", "Southern Idaho": "College of Southern Idaho",
+                 "NDSCS": "North Dakota State College of Science", "St. John's Red Storm": "St. John's", "Florida Gators": "Florida", "Okaloosa-Walton Community College": "Okaloosa-Walton CC",
+                 "Tennessee A&I State": "Tennessee State", "UNC Greensboro southern conference championship": "UNC Greensboro", "Eastern Washington Eastern conference championship": "Eastern Washington"}
 def colleges(raw):
+    """School names from an infobox's college field, in order. Links give their label; wrappers like {{nowrap|...}} and {{plainlist|...}} are opened up first."""
+    s = re.sub(r"<!--.*?(?:-->|$)|<ref[^>]*/>|<ref.*?(?:</ref>|$)", "", raw or "", flags=re.S)
+    s = re.sub(r"\[\[([^\[\]|]*)(?:\|([^\[\]]*))?\]\]", lambda m: m[2] or re.sub(r"\s+(?:men's |women's )?basketball$", "", m[1].split("#")[0]), s)
+    s = re.sub(r"\{\{\s*(?:cite|efn|refn|sfn)[^{}]*\}\}", "", s, flags=re.I)
+    for _ in range(4): s = re.sub(r"\{\{\s*(?:nowrap|nobr|small|awrap|ubl|unbulleted list|plainlist|flatlist|hlist)\s*\|([^{}]*)\}\}", lambda m: m[1].replace("|", "\n"), s, flags=re.I)
+    s = html_mod.unescape(re.sub(r"\{\{[^{}]*\}\}", "", s)).replace("\xa0", " ")
+    s = re.sub(r"\s*\([^()]*\d{4}[^()]*\)", "", s)        # years
     out = []
-    for part in re.split(r"<br\s*/?>|\n|;|\}\}\s*\{\{", raw or ""):
-        p = plain(part)
-        p = re.sub(r"\s*\(.*?\)\s*", "", p).strip(" ,–-*")
+    for p in re.split(r"<br\s*/?>|\n|;", s):
+        p = re.sub(r"<[^>]+>|'{2,}", "", p).strip(" ,–-*")
+        if re.search(r"^Miami \((Ohio|OH)\)$", p): p = "Miami (OH)"
+        elif not re.search(r"Miami \((FL|Florida)\)", p): p = re.sub(r"\s*\((?!Nebraska|South Dakota|Pennsylvania|Ohio|Michigan|Missouri|Minnesota|Texas|OH).*?\)\s*", "", p).strip(" ,–-*")
         if not p or re.search(r"^none$|^n/?a$|high school|academy$|^—$", p, re.I): continue
         p = COLLEGE_ALIAS.get(p, p)
         if p not in out: out.append(p)
@@ -496,4 +508,5 @@ print(f"Skipped {len(skipped_curated)} already curated:", skipped_curated)
 # Site policy: no Russia-born athletes, no Russian awards (see tools/exclude_russia.py).
 import subprocess as _sp, sys as _sys
 _sp.run([_sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "fix_pins.py")], check=True)   # known wrong map pins
+_sp.run([_sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "fix_rooms.py")], check=True)  # wrong links, merged rooms, garbled names (data/room_fixes.json)
 _sp.run([_sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "exclude_russia.py")], check=True)
