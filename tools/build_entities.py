@@ -200,22 +200,23 @@ for c, n in sorted(used.items()):
 
 # ---------------------------------------------------------------- teams
 SHORT = {"National Football League": "NFL", "National Basketball Association": "NBA", "Women's National Basketball Association": "WNBA", "American Basketball Association": "ABA",
-         "National Hockey League": "NHL", "World Hockey Association": "WHA", "Professional Women's Hockey League": "PWHL", "American Football League": "AFL"}
+         "National Hockey League": "NHL", "World Hockey Association": "WHA", "Professional Women's Hockey League": "PWHL"}
 team, league = {}, {}
 # Lahman's league codes, from its documentation. NN2 and NNL are two different leagues that both called themselves the Negro National League.
 LAHMAN_LG = {"MLB": "Major League Baseball", "NA": "National Association", "AA": "American Association", "UA": "Union Association", "PL": "Players' League", "FL": "Federal League",
              "NNL": "Negro National League (1920-1931)", "NN2": "Negro National League (1933-1948)", "NAL": "Negro American League", "ECL": "Eastern Colored League", "ANL": "American Negro League",
              "EWL": "East-West League", "NSL": "Negro Southern League"}
 LAHMAN_OTHER = {"IND": "Independent Negro league clubs", "EAS": "Negro leagues all-star squads, East", "WES": "Negro leagues all-star squads, West"}
-COUNTRY = {"nfl": "united-states", "wnba": "united-states", "mlb": None, "nba": None, "nhl": None}                    # MLB, NBA and NHL play in two countries
+COUNTRY = {"nfl": "united-states", "american-football-league-1960-1969": "united-states", "wnba": "united-states", "mlb": None, "nba": None, "nhl": None}                    # MLB, NBA and NHL play in two countries
 def add_league(name, sport, q=None, source=None):
     """A league's id. Two leagues may share a name (the CFL's and the PBA's 'National League'), so Wikidata's id is the key when there is one."""
     if not name: return None
     i = REG.get("league", ["wd:" + q if q else "league:" + name], {"Major League Baseball": "mlb"}.get(name) or slug(SHORT.get(name, name)))
-    level = "international" if name == "Olympics" else "pro" if name == "All-America Football Conference" else "college" if re.search(r"NCAA|NAIA|college|U Sports|Southeastern Conference|Big Ten|Big 12|Conference$", name, re.I) else "pro" if name in SHORT or name in SHORT.values() or source == LAHMAN_SRC else None
+    level = "international" if name == "Olympics" else "pro" if name in ("All-America Football Conference", "American Football League (1960-1969)") else "college" if re.search(r"NCAA|NAIA|college|U Sports|Southeastern Conference|Big Ten|Big 12|Conference$", name, re.I) else "pro" if name in SHORT or name in SHORT.values() or source == LAHMAN_SRC else None
     league.setdefault(i, {"name": next((k for k, v in SHORT.items() if v == name), name), "sport": sport, "level": level, "country": COUNTRY.get(i),
                           "source": source or (wikidata(q) if q else None), "checked": CHECKED})
     return i
+add_league("American Football League (1960-1969)", "Football", source="https://en.wikipedia.org/wiki/American_Football_League")      # used by tools/build_stints.py
 def add_team(key, want, rec, **outside):
     i = REG.get("team", [key], want); team.setdefault(i, rec)
     for s, o in outside.items(): ext["team"][i][s] = o
@@ -268,6 +269,7 @@ def plainbox(s):
     s = re.sub(r"\{\{(?:nfly|nhly|nbay|wnbay|NFL Year|aafc year|aflyear)\|(\d{4})(?:\|(\d{4}))?[^}]*\}\}", lambda m: m[1] + ("–" + m[2] if m[2] else ""), s, flags=re.I)
     s = re.sub(r"\[\[([^\[\]|]*\|)?([^\[\]]*)\]\]", r"\2", s)
     s = re.sub(r"\{\{efn.*?\}\}|'{2,}|\{\{(?:nowrap|small)\|", "", s, flags=re.S)
+    if re.search(r"\{\{(?:ubl|unbulleted list|plainlist|flatlist)", s, re.I): s = re.sub(r"\|(?!\s*\w+\s*=)", "\n", s)      # list templates put each line between bars
     return re.sub(r"<[^>]+>", "\n", s)
 SPAN = YR + r"(?:\s*[–-]\s*(?:" + YR + r"|\d\d(?!\d)|present))?"
 def names_over_time(t, known):
@@ -275,15 +277,15 @@ def names_over_time(t, known):
     box = plainbox(BOX.get(t, "").split("\n'''")[0]); out = []
     for n in known:
         if n not in box: continue
-        for m in re.finditer(r"(?:^|\n|=)[ *]*" + re.escape(n) + r"[\s*]*\(?\s*(" + SPAN + r"(?:[,;\s]*(?:and )?(?:\([A-Z]+\)\s*)?" + SPAN + r")*)", box):
+        for m in re.finditer(r"(?:^|\n|=)[ *]*" + re.escape(n) + r"[\s*]*(?:\([A-Z]{2,5}(?:/[A-Z]{2,5})?\)\s*)?\(?\s*(" + SPAN + r"(?:[,;\s]*(?:and )?(?:\([A-Z]+\)\s*)?" + SPAN + r")*)", box):
             got = [[int(a), None if b == "present" else int(b) if len(b) == 4 else int(a[:2] + b) if b else int(a)] for a, b in re.findall(r"(" + YR + r")(?:\s*[–-]\s*(" + YR + r"|\d\d(?!\d)|present))?", m[1])]
             kept = 0
             for a, b in got:
                 if (b == a and a > 1951) or (b is not None and b < a): continue      # a lone recent year is a stray date, not an era
+                if any(x[0] == n and (x[2] is None or a < x[2] or (a, b) == (x[1], x[2])) for x in out if x[0] == n): continue     # the same era again, from another part of the box
                 kept += 1
                 if out and out[-1][0] == n and out[-1][2] == a: out[-1][2] = b     # 1972-1979 (WHA), 1979-1997 (NHL)
                 elif [n, a, b] not in out: out.append([n, a, b])
-            if kept: break
     return sorted(out, key=lambda x: x[1])
 bare = lambda t: re.sub(r"\s*\(.*\)$", "", t)
 MERGED = {"Card-Pitt", "Steagles", "Phil-Pitt Steagles"}              # two clubs sharing one wartime season, not a franchise
@@ -291,7 +293,7 @@ def current(t):
     """'History of the Detroit Lions' is about the Detroit Lions."""
     m = re.match(r"History of the (.+)$", t)
     return m[1] if m and T.get(m[1], {}).get("qid") else t
-HIST, CANON = {}, {}
+HIST, CANON, GROUP, SAME_NAME = {}, {}, {}, []
 for w in ("nfl", "hoops", "nhl"):
     known = [n for n in D[w]["teams"] if len(n) > 5 and "/" not in n]
     arts = collections.Counter()
@@ -301,7 +303,8 @@ for w in ("nfl", "hoops", "nhl"):
     for t in arts:
         h = names_over_time(t, sorted(set(known) | {bare(t)})) if t in BOX else []
         if h: HIST[(w, t)] = h
-    # One franchise only when each article's dated history names the other.
+    # One franchise only when each article's dated history names the other. Two clubs that merely share a name
+    # (the Winnipeg Jets of 1972 and of 2011) each list that name, so a shared name proves nothing.
     up = {t: t for t in arts}
     def root(t):
         while up[t] != t: t = up[t]
@@ -310,22 +313,32 @@ for w in ("nfl", "hoops", "nhl"):
     dated = [t for t in arts if said[t] and t not in MERGED]
     for t in dated:
         for u in dated:
-            if t < u and bare(u) in said[t] and bare(t) in said[u]: up[root(u)] = root(t)
+            if t < u and bare(t) != bare(u) and bare(u) in said[t] and bare(t) in said[u]: up[root(u)] = root(t)
+    for t in dated:
+        for u in dated:
+            if t < u and bare(t) == bare(u) and root(t) != root(u) and any(n[0] == bare(t) and n[1] not in {x[1] for x in HIST[(w, t)] if x[0] == n[0]} ^ {n[1]} for n in HIST[(w, u)]):
+                SAME_NAME.append((w, t, u))
     groups = collections.defaultdict(list)
     for t in arts: groups[root(t)].append(t)
     for g in groups.values():
         live = [t for t in g if any(n == bare(t) and b is None for x in g for n, a, b in HIST.get((w, x), []))]
-        c = max(live or g, key=lambda t: (arts[t], t))
+        c = max(live or g, key=lambda t: ("(" not in t, arts[t], t))
         for t in g: CANON[(w, t)] = c
+        GROUP[(w, c)] = sorted(g)
+        if len({bare(t) for t in g}) < len(g): review["team"].append({"wing": w, "name": bare(c), "articles": sorted(g), "people": 0, "candidates": [], "why": "two clubs of one name, joined because each article lists the other as its own history; confirm they are one franchise"})
         HIST[(w, c)] = sorted((list(x) for x in {tuple(n) for x in g for n in HIST.get((w, x), [])}), key=lambda x: (x[1], x[2] or 9999))
 def franchise(w, t): t = current(t); return CANON.get((w, t), t)
 TV = {}
 def add_wiki_team(w, t):
     t = franchise(w, t); q = T[t]["qid"] if t in T else None
     if not q: return None
-    lg, lq = league_of(q); lid = add_league(lg, SPORT[w], lq); lg = SHORT.get(lg, lg)
+    lg, lq = league_of(q)
+    if not lg: lg, lq = next(((a, b) for a, b in (league_of((T.get(x) or {}).get("qid")) for x in GROUP.get((w, t), [])) if a), (None, None))     # a former name's article may carry the league
+    lid = add_league(lg, SPORT[w], lq); lg = SHORT.get(lg, lg)
     h = HIST.get((w, t)) or []
     return add_team("wd:" + q, slug(f"{lg if lg in SHORT.values() else SPORT[w]} {t}"), {"league": lid, "sport": SPORT[w], "name": t, "city": town(q), "names": h, "source": wiki(t), "checked": CHECKED}, wikidata=q, wikipedia=t)
+for w, t, u in SAME_NAME:
+    review["team"].append({"wing": w, "name": bare(t), "articles": [t, u], "people": 0, "candidates": [], "why": "two articles share this name and an overlapping history; kept as two clubs"})
 AMBIG_T = {}
 for w in ("nfl", "hoops", "nhl"):
     cnt = collections.Counter(D[w]["teams"][i] for r in D[w]["rows"] for i in r[9])
@@ -409,6 +422,8 @@ for w in WINGS:
         if b.get("pfr"): claim(pid, "pro_football_reference", b["pfr"].split("/")[-1])
         if b.get("league") in SITE and b.get("id"): claim(pid, SITE[b["league"]], b["id"].split("/")[-1])
         if b.get("olympedia"): claim(pid, "olympedia", b["olympedia"])
+def team_id(w, t):
+    i = REG.by["team"].get("wd:" + (T.get(franchise(w, t)) or {}).get("qid", "-")); return i if i in team else None
 # each person's own article, when it really is about them
 ART = {}
 NO_COLLEGE = {"No College", "None", "none"}
@@ -420,11 +435,12 @@ for w, p in (("nfl", "wiki_infobox.jsonl.gz"), ("hoops", "hoops/infobox.jsonl.gz
         x = json.loads(line); rs = row.get(title(x["title"])) or row.get(title(x.get("page") or "")) or []
         if not rs: continue
         own = {"team": collections.defaultdict(set), "college": collections.defaultdict(set)}
+        wanted = {y for r in rs for i in r[9] for n in [D[w]["teams"][i]] if (w, n) in AMBIG_T for y in (n, AMBIG_T[(w, n)])}      # only a name a room uses may add a team
         for k, v in fields(x.get("infobox") or "").items():
             kind = "college" if COLLEGE_FIELD.match(k) else "team" if TEAM_FIELD.match(k) else None
             for m in LINK.finditer(v) if kind else ():
                 d = re.sub(r"'{2,}|<[^>]*>|\{\{nowrap\|", "", m.group(2) or m.group(1)).strip(); t = title(m.group(1))
-                if kind == "team" and T.get(t, {}).get("qid") and is_team(T[t]["qid"]) and not other_sport(w, T[t]["qid"]): own[kind][d].add(add_wiki_team(w, T[t]["title"]))
+                if kind == "team" and T.get(t, {}).get("qid") and is_team(T[t]["qid"]) and not other_sport(w, T[t]["qid"]): own[kind][d].add(add_wiki_team(w, T[t]["title"]) if d in wanted else team_id(w, T[t]["title"]))
                 if kind == "college" and school_of(t): own[kind][d].add(add_college(school_of(t)))
         for r in rs:
             ours = {D[w]["teams"][i] for i in r[9]}; ids = {names["team"][w][n] for n in ours} - {None}
@@ -528,8 +544,6 @@ for ids, shared in sorted(pairs.items()):
 review["person"].sort(key=lambda x: (["undecided", "unclear", "wrong link", "same person"].index(x["verdict"]), x["ids"]))
 
 # which team each linked article means, for tools/build_stints.py
-def team_id(w, t):
-    i = REG.by["team"].get("wd:" + (T.get(franchise(w, t)) or {}).get("qid", "-")); return i if i in team else None
 json.dump({w: {t: team_id(w, x["title"]) for t, x in T.items() if x.get("qid") and not x.get("disambig") and team_id(w, x["title"])} for w in ("nfl", "hoops", "nhl")},
           open(os.path.join(E, "article_team.json"), "w", encoding="utf-8"), ensure_ascii=False, sort_keys=True)
 json.dump(LAHMAN, open(os.path.join(E, "lahman_room.json"), "w", encoding="utf-8"), sort_keys=True)

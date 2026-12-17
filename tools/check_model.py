@@ -67,6 +67,35 @@ for x in M["review"].get("person", []):
     if x["verdict"] != "undecided" and not (x["reason"] and x["source"] and x["checked"]): bad("review: verdict without a reason, source or date", x["ids"])
     for i in x["ids"]:
         if i not in people: bad("review: no room", i)
+# seasons, team-seasons and stints (tools/build_stints.py), then the same tables from each feed that keeps its own folder
+def load(*p):
+    f = os.path.join("data/model", *p); return json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
+ROLES = {"player", "head coach", "coordinator", "GM"}
+def check_seasons(where, season, team_season, teams):
+    for i, x in season.items():
+        if x["league"] not in G: bad(where, "season", i, "has unknown league", x["league"])
+        if i != f"{x['league']}-{x['year']}": bad(where, "season", i, "does not match its league and year")
+        if not re.match(r"https?://", x.get("source") or "") or not x.get("checked"): bad(where, "season", i, "lacks a source link or checked date")
+    for i, x in team_season.items():
+        if x["team"] not in teams: bad(where, "team_season", i, "has unknown team", x["team"])
+        if x["season"] not in season: bad(where, "team_season", i, "has unknown season", x["season"])
+        elif i != f"{x['team']}-{season[x['season']]['year']}": bad(where, "team_season", i, "does not match its team and year")
+S, TS = load("season.json"), load("team_season.json"); check_seasons("", S, TS, T); nst = 0
+for f in sorted(os.listdir("data/model/stint")) if os.path.isdir("data/model/stint") else []:
+    d = load("stint", f); seen = set(); nst += len(d["rows"])
+    for i in d["people"]:
+        if i not in people: bad("stint", f, "unknown person", i)
+    for i in d["team_seasons"]:
+        if i not in TS: bad("stint", f, "unknown team-season", i)
+    for r in d["roles"]:
+        if r not in ROLES: bad("stint", f, "unknown role", r)
+    for u in d["sources"]:
+        if not re.match(r"https?://", u): bad("stint", f, "source is not a link:", u)
+    if not re.fullmatch(r"\d{4}-\d\d-\d\d", d["checked"]): bad("stint", f, "has no checked date")
+    for r in d["rows"]:
+        if tuple(r[:3]) in seen: bad("stint", f, "lists twice:", d["people"][r[0]], d["team_seasons"][r[1]])
+        seen.add(tuple(r[:3]))
+        if not all(0 <= x < len(d[k]) for x, k in zip(r, ("people", "team_seasons", "roles", "sources"))): bad("stint", f, "row points outside its lists", r)
 ref = sys.argv[1] if len(sys.argv) > 1 else "main"
 old = subprocess.run(["git", "show", f"{ref}:data/model/ids.json"], capture_output=True, text=True)
 if old.returncode == 0:
@@ -76,6 +105,7 @@ if old.returncode == 0:
             if i not in M["ids"][k]: bad(k, i, f"was an id in {ref} and is gone")
             for key in ks:
                 if now.get(key) != i: bad(k, key, f"belonged to {i} in {ref} and now belongs to {now.get(key)}")
+print(f"{len(S)} seasons, {len(TS)} team-seasons, {nst} stints")
 print(f"{len(P)} places, {len(T)} teams, {len(G)} leagues, {len(C)} colleges, {len(people)} people;", {k: len(v) for k, v in M["review"].items()}, "to review")
 for e in errs[:60]: print("  ERROR:", e)
 if errs: print(len(errs), "errors")

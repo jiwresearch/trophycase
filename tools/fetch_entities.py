@@ -22,6 +22,9 @@ LINK = re.compile(r"\[\[([^\[\]|#]+)(?:#[^\[\]|]*)?(?:\|([^\[\]]*))?\]\]")
 TEAM_FIELD = re.compile(r"(team\d+|pastteams|played_for|teams?$|current_?team|draft_?team|nflteams?|former_teams?)")
 COLLEGE_FIELD = re.compile(r"(college\d*$|college_team)")
 
+# Articles whose title now means another team than when the player pages were downloaded (October 2026).
+MOVED = {"Houston Comets": "Houston Comets (1997–2008)"}        # the old title became the Connecticut Sun's new name for 2027
+
 def post(url, data, accept="application/json"):
     body = urllib.parse.urlencode(data).encode()
     for n in range(6):
@@ -71,11 +74,11 @@ def resolve(want):
     done = load("titles.json"); todo = [t for t in want if t not in done]
     print(len(todo), "article titles to resolve")
     for n, ch in enumerate(chunks(todo, 50)):
-        q = post(WP, {"action": "query", "titles": "|".join(ch), "redirects": 1, "prop": "pageprops", "ppprop": "wikibase_item|disambiguation", "format": "json", "formatversion": 2})["query"]
+        q = post(WP, {"action": "query", "titles": "|".join(sorted({MOVED.get(t, t) for t in ch})), "redirects": 1, "prop": "pageprops", "ppprop": "wikibase_item|disambiguation", "format": "json", "formatversion": 2})["query"]
         hop = {x["from"]: x["to"] for k in ("normalized", "redirects") for x in q.get(k, [])}
         page = {p["title"]: p for p in q.get("pages", [])}
         for t in ch:
-            f, seen = t, set()
+            f, seen = MOVED.get(t, t), set()
             while f in hop and f not in seen: seen.add(f); f = hop[f]
             p = page.get(f, {}); pp = p.get("pageprops", {})
             done[t] = {"title": f, "qid": pp.get("wikibase_item"), **({"missing": True} if p.get("missing") or not p else {}), **({"disambig": True} if "disambiguation" in pp else {})}
@@ -132,7 +135,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     L = collect(); save("links.json", L)
     names = {t for w in L["team"].values() for c in w.values() for t in c} | {t for c in L["college"].values() for t in c}
-    T = resolve(names); I = items({x["qid"] for x in T.values()})
+    T = resolve(names | {MOVED[t] for t in names if t in MOVED}); I = items({x["qid"] for x in T.values()})
     col = {T[t]["qid"] for c in L["college"].values() for t in c if T[t]["qid"]}
     par = {p[0] for q in col for p in I[q].get("parent", []) + I[q].get("represents", [])}
     I = items(par)
@@ -148,6 +151,10 @@ def main():
     big = {T[t]["title"] for w, ds in L["team"].items() for d, c in ds.items() for t in c
            if T[t]["qid"] and ((w == "nfl" and d in nfl) or any(MAJOR.match(x[1] or "") for x in I[T[t]["qid"]].get("league", [])))}
     boxes(big)
+    # Former names often have their own article with no league on record (Seattle SuperSonics). Read the ones a franchise's history links to.
+    B = load("boxes.json")
+    old = {title(m.group(1)) for t in big for k in ("history", "folded", "franchise") for m in LINK.finditer(fields(B.get(t, "")).get(k, ""))}
+    boxes({T[t]["title"] for t in old if t in T and T[t].get("qid") and not T[t].get("disambig")} | {T[t]["title"] for c in L["team"]["hoops"].values() for t in c if t in old and T[t].get("qid")})
     json.dump({"checked": datetime.date.today().isoformat()}, open(os.path.join(OUT, "checked.json"), "w"))
     print("done")
 
