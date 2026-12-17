@@ -8,6 +8,15 @@ Run `python3 tools/check_puzzles.py` before pushing. Athletes in the schedule ar
 ## Finished rooms
 `data/curated.json` holds written stories and hand corrections for generated rooms, keyed by room id: `line`, `stories` (`[year, headline, text]`), `add` (extra awards), `set` (fix an award's years or count), `born`, `region`, `lat`, `lon`, `teams`, `era`. The wing builds never touch it. A finished room joins the automatic daily pick unless it is in the schedule.
 
+## Corrections
+`data/room_fixes.json` holds corrections to built rooms: wrong source links, garbled names, and rooms merged because they were one person. Each has its reason, source and date. `tools/fix_rooms.py` applies it at the end of every wing build. `data/aliases.json` sends a merged room's old id to the room that stayed, so old links keep working. To correct one room's story, line or trophies, use `data/curated.json` as before.
+
+## Automatic picks
+Days without a hand-written puzzle use `data/auto_picks.json`, settled a year ahead by `tools/daily_picks.py`. A room qualifies only if it passes every check listed at the top of that script and is not in `data/model/review.json`. After rebuilding the shared tables run:
+
+    python3 tools/daily_picks.py      # swaps picks that no longer pass; never today's or tomorrow's
+    python3 tools/check_puzzles.py    # must pass before every push
+
 ## Shared tables
 `data/model/` holds the tables every room can join to. Each row has a stable id, a source link and a checked date.
 
@@ -30,5 +39,9 @@ Rebuild after any wing build, in this order:
     python3 tools/build_entities.py
     python3 tools/build_stints.py
     python3 tools/check_model.py         # compares ids with main; must pass
+    python3 tools/daily_picks.py
+    python3 tools/check_puzzles.py
+
+Football stints need nflverse's `rosters` files in `data-raw/sr/<year>.csv` and its `players.csv` in `data-raw/`.
 
 College basketball comes from CollegeBasketballData.com. Save a free API key, alone on one line, in `~/.cbbd_key`, then run `python3 tools/load_cbb.py` (about 32 calls the first time, 8 a night after that) and `python3 tools/check_model.py`. To tie a school to a college by hand, add it to `cbb_colleges` in `data/model_decisions.json`. `python3 tools/test_load_cbb.py` tests the loader without a key. Odds, lines and predictions never go in this repo.

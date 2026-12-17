@@ -4,7 +4,9 @@
 Each entry: "YYYY-MM-DD": {"id": "<room id>", "clues": [five strings], "team": "<optional>", "college": "<optional>"}
 "team" and "college" pick which team or college the solved screen links to; leave them out to use the first listed.
 """
-import json, re, sys, datetime, glob
+import json, os, re, sys, datetime, glob
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from daily_picks import Checks
 
 def athletes():
     out = {}
@@ -14,7 +16,7 @@ def athletes():
                 out[a["id"]] = {"name": a["name"], "teams": a.get("teams", []), "colleges": re.split(r"\s*/\s*|;\s*", a.get("college", "")), "featured": True}
             break
     for f in sorted(glob.glob("data/*.json")):
-        if f.endswith(("puzzles.json", "curated.json", "world-110m.json")):
+        if f.endswith(("puzzles.json", "curated.json", "world-110m.json", "auto_picks.json", "aliases.json", "room_fixes.json", "model_decisions.json")):
             continue
         d = json.load(open(f, encoding="utf-8"))
         for r in d.get("rows", []):
@@ -69,6 +71,25 @@ def main():
                 warns.append(f"gap: no puzzle scheduled between {x} and {y} (those days use the automatic pick)")
         except ValueError:
             pass
+    # the automatic picks (tools/daily_picks.py): every one still to come must pass the room checks, clue facts included
+    try:
+        picks = json.load(open("data/auto_picks.json", encoding="utf-8"))
+    except FileNotFoundError:
+        picks = {}
+    today = datetime.date.today(); t0 = today.isoformat(); rooms = Checks()
+    for d, p in sorted(picks.items()):
+        if d in P: warns.append(f"{d}: has a hand-written puzzle and an automatic pick; the hand-written one wins")
+        if p["id"] in seen: errs.append(f"{d}: automatic pick {p['id']} is already the answer on {seen[p['id']]}")
+        seen[p["id"]] = d
+        if d < t0: continue
+        why = rooms.why_not(p["id"])
+        if d == t0: warns += [f"{d}: today's pick {p['id']}: {w} (left alone)" for w in why]
+        else: errs += [f"{d}: automatic pick {p['id']}: {w}. Run tools/daily_picks.py" for w in why]
+    open_days = [d for d in ((today + datetime.timedelta(n)).isoformat() for n in range(61)) if d not in P and d not in picks]
+    if open_days: errs.append(f"no pick settled for {open_days[0]} ({len(open_days)} open days in the next 60). Run tools/daily_picks.py")
+    for d in dates:                                    # hand-written puzzles: the same facts, where the model holds them
+        if d > t0 and P[d].get("id") in rooms.rooms: warns += [f"{d}: {P[d]['id']}: {w}" for w in rooms.why_not(P[d]["id"]) if "gives" not in w]
+    print(f"{sum(d >= t0 for d in picks)} automatic picks settled, to {max(picks, default='never')}")
     print(f"{len(dates)} puzzles scheduled" + (f", {dates[0]} to {dates[-1]}" if dates else ""))
     for w in warns: print("  warning:", w)
     for e in errs: print("  ERROR:", e)
