@@ -580,6 +580,23 @@
    ],
    "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
    "checked": "2026-12-17"
+  },
+  {
+   "id": "derrick-thomas",
+   "wing": "nfl",
+   "reason": "Article is the Chiefs linebacker, 1989-1999. The other room is a Tampa Bay running back, 1987; it wrongly shows the linebacker's birthplace and all his awards.",
+   "born_on": "1965-03-08",
+   "college": "—",
+   "awards": [],
+   "stories": [
+    [
+     "1987",
+     "Breaks in with the Tampa Bay Buccaneers",
+     "Derrick Thomas played his first pro season with the Tampa Bay Buccaneers in 1987."
+    ]
+   ],
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "checked": "2026-12-17"
   }
  ],
  "source": [
