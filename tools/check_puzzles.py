@@ -84,6 +84,7 @@ def main():
         if d < t0: continue
         why = rooms.why_not(p["id"])
         if d == t0: warns += [f"{d}: today's pick {p['id']}: {w} (left alone)" for w in why]
+        elif p.get("held"): warns += [f"{d}: held pick {p['id']}: {w} (held: {p['held']})" for w in why]
         else: errs += [f"{d}: automatic pick {p['id']}: {w}. Run tools/daily_picks.py" for w in why]
     open_days = [d for d in ((today + datetime.timedelta(n)).isoformat() for n in range(61)) if d not in P and d not in picks]
     if open_days: errs.append(f"no pick settled for {open_days[0]} ({len(open_days)} open days in the next 60). Run tools/daily_picks.py")

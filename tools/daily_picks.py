@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Settle the daily game's automatic picks ahead of time, in data/auto_picks.json: {"YYYY-MM-DD": {"id": room, "clues": [only when pinned]}}.
+"""Settle the daily game's automatic picks ahead of time, in data/auto_picks.json: {"YYYY-MM-DD": {"id": room, "clues": [only when pinned], "held": [why, when kept by hand]}}.
 
 Days with a hand-written puzzle (data/puzzles.json) don't need one. A pick must come from a room that passes every check below, so run
 this after tools/build_stints.py and whenever tools/check_puzzles.py says a pick no longer passes. It keeps every pick that still passes,
@@ -105,7 +105,7 @@ def main():
     for n in range(2, ahead + 1):
         d = (today + datetime.timedelta(n)).isoformat()
         if d in hand: picks.pop(d, None); continue
-        p = picks.get(d); why = C.why_not(p["id"]) if p else ["no pick yet"]
+        p = picks.get(d); why = C.why_not(p["id"]) if p and not p.get("held") else [] if p else ["no pick yet"]      # "held": kept by hand, checks or not
         if p and p["id"] in used: why.append("used on another day")
         if why:
             later = {q["id"] for e, q in picks.items() if e > d}
