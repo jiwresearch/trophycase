@@ -486,3 +486,150 @@ Unchanged: `id`, `name`, `position`, `team.{seasons, active_weeks, active_weeks_
 `credit`, `from`, `franchise`, `name`, `built`.
 
 **Checks:** `check_model.py origin/main` exit 0, `check_puzzles.py` passes, `exclude_russia.py` removed 0.
+
+## Data ask 2 (Dec 21) — all-time coverage for the bar game (game-data only)
+
+The 32 schema-3 files are unchanged byte for byte. In index.json, every existing key is unchanged byte for byte too ("franchises" included); only the new `pre2010` key was added. The 2010 code path in `tools/build_game_nfl.py` still rebuilds all 32 files exactly; I checked them against the committed files, ignoring only `built`. New command: `python3 tools/build_game_nfl.py --pre2010 [codes]`. It builds `data/game/nfl/<code>-pre2010.json` and adds them to index.json. exclude_russia removes 0; check_puzzles passes (exit 0). No CBBD, Odds API or downloads were used. main was not touched.
+
+**What's in a file.** Every player whose last season with the franchise was 2009 or earlier. A player with any season with the franchise from 2010 is in its main file instead, so no player is in both of a team's files. The per-player layout is the same as schema 3, and a field that can't be filled is null, never left out. Specifically:
+- `team.active_weeks`, `active_weeks_by_season` and `roster_only_seasons` are null.
+- `numbers`, `position`, `colleges`, `draft` and `ids` are null when unknown.
+- `team.merged_seasons` is new. It marks a 1943 or 1944 merged-team season, and is null otherwise.
+- `same_name` has `in_file`, `in_team_2010_file` and `in_league`.
+
+### Files
+
+32 files: 32,186 player records, 19,216 different players (a player is in every franchise's file he played for), 27,836,509 bytes. **Largest: ari-pre2010.json** (1,633 players, 1,288,058 bytes). No file is over 1.3 MB.
+
+| file | players | bytes | | file | players | bytes |
+|---|---|---|---|---|---|---|
+| ari | 1,633 | 1,288,058 | | kc | 965 | 855,496 |
+| atl | 970 | 819,838 | | lv | 877 | 811,977 |
+| bal | 308 | 288,548 | | lac | 1,047 | 917,668 |
+| buf | 1,004 | 857,143 | | lar | 1,286 | 1,141,128 |
+| car | 373 | 336,813 | | mia | 911 | 812,698 |
+| chi | 1,321 | 1,142,635 | | min | 870 | 778,330 |
+| cin | 786 | 667,652 | | ne | 993 | 864,950 |
+| cle | 1,125 | 1,013,563 | | no | 980 | 846,813 |
+| dal | 853 | 800,992 | | nyg | 1,450 | 1,201,379 |
+| den | 1,032 | 890,610 | | nyj | 1,006 | 863,064 |
+| det | 1,486 | 1,241,100 | | phi | 1,434 | 1,197,640 |
+| gb | 1,498 | 1,282,451 | | pit | 1,309 | 1,071,240 |
+| hou | 195 | 170,254 | | sf | 1,101 | 987,443 |
+| ind | 1,048 | 919,786 | | sea | 735 | 639,332 |
+| jax | 379 | 336,585 | | tb | 808 | 699,851 |
+| | | | | ten | 941 | 821,156 |
+| | | | | was | 1,462 | 1,270,316 |
+
+### Gaps: players with no position, no college, no number
+
+| | records | no position | no college | no number |
+|---|---|---|---|---|
+| all | 32,186 | 332 (1.0%) | 5,180 (16.1%) | 21,750 (67.6%) |
+| last season 1996 or later | 10,132 | 0 | 24 (0.2%) | 40 (0.4%) |
+
+Counted once per player (19,216): 278 have no position, 3,845 have no college, and 175 have none of the three. Among the 5,494 players whose last season was 1996 or later, 0 have no position and 18 have no college. Numbers are per franchise, so the records row is the one to use for them.
+
+### Jersey numbers (item 3)
+`build_stints` already writes no number when the roster file has none, and none for a 0 before 2023. These files filter again: `numbers` holds only real numbers from the roster files, and is null when there are none. Before 1996 the roster files have almost no numbers, which is why 67.6% are null. The 32 main files carry no placeholder 0s. 9 players there have a 0, all worn in 2023 or later.
+
+### Titles after the playing career (item 4)
+`title_status` now covers Super Bowl, NFL, AFL and AAFC titles in the pre-2010 files. "after playing career" is used when the title season is after the player's last season on any roster file and the champion's roster files don't list him that season.
+
+For an NFL, AFL or AAFC title, the champion is the franchise most of that title's holders were with that season. I checked this against the record for every season: 1920 Akron Pros … 1945 Cleveland Rams … 1958–59 Baltimore Colts … 1969 Vikings; AFL 1960–61 Oilers … 1969 Chiefs; AAFC 1946–49 Browns.
+
+Counted once per player and title year:
+
+| title | active | injured reserve | practice squad | released | **after playing career** | not on roster file |
+|---|---|---|---|---|---|---|
+| Super Bowl | 2,190 | 124 | 1 | 82 | **314** | 78 |
+| NFL | 1,517 | — | — | 32 | **43** | 1 |
+| AFL | 414 | — | — | 6 | **13** | 8 |
+| AAFC | 139 | — | — | — | **0** | — |
+
+**370 title-years for 232 people** are "after playing career". Examples: Tom Landry, Don Shula, Tony Dungy, George Halas (1940), Lou Saban (AFL 1964), Russ Grimm (2005), Dick Hoak (Steelers coach, 4 + 1).
+
+Caution: 48 of the 370 are only one season after the player's last roster season (e.g. kendyll-pope 2006, last roster 2004). Some of those may be players the roster files miss rather than coaches.
+
+The 32 main files are unchanged, so they still use their four values. If rebuilt, 65 of their 151 "not on roster file" entries would become "after playing career".
+
+### Franchise rules (item 6; in each file's `notes.franchise_rules`)
+- **1943 Phil-Pitt Steagles and 1944 Card-Pitt.** The roster files treat each as a club of its own (`P-P`, `C-P`). Steagles players are in **phi-pre2010 and pit-pre2010**, Card-Pitt players in **ari-pre2010 and pit-pre2010**. In each, `team.merged_seasons` names the merged team, and the other parent shows in other_teams when he played for it separately. 52 players in pit-pre2010 have a merged season.
+- **Browns and Ravens.** Cleveland's 1946–1995 seasons (the AAFC's 1946–49 included) are in cle-pre2010. The Ravens start in 1996, so bal-pre2010 has only Ravens 1996–2009 players (308). The 1953–83 Baltimore Colts are in ind-pre2010. The roster files use CLE/CLV for the Browns and BAL/BLT for the Ravens, and BAL for the 1953–83 Colts as well. That's told apart by year, and it agrees with the franchise ids.
+- **Other places where the roster data and the franchise record disagree:**
+  - Cardinals 1920–21: the roster files say "Chicago Cardinals", but the team record says "Racine (Street) Cardinals" until 1921.
+  - Jets 1960–62: the roster files say "New York Titans", the team record "Titans of New York".
+  - Lions: the roster files' Detroit clubs of 1920–28 (Heralds, Tigers, Panthers, Wolverines) have no team id, so those rosters are in no file. The franchise starts with the 1930–33 Portsmouth Spartans.
+  - Also dropped for having no team id: 1921–23 and 1926 Louisville Colonels, 1921 Tonawanda Kardex, 1921 Washington Senators, 1931 Cleveland Indians. All 8 dropped team-seasons (281 roster rows) belong to clubs outside the 32.
+  - Team records missing a name for a season the rosters have: 1945 Boston Yanks (merged with the Brooklyn Tigers that year), 1949 AAFC New York Yankees, 1932 Staten Island Stapletons. None of these is one of the 32.
+  - Clubs kept out of the modern franchises, which is correct as the NFL counts them: the 1947–50 Baltimore Colts (not the Colts), the 1952 Dallas Texans (not the Chiefs), the AAFC Buffalo Bills (not the Bills), and the 1921 New York Brickley Giants. They show in other_teams.
+
+### Names by year (item 7)
+The main files carry only the current name, and adding names would change them. So `names_by_year` goes at the top of each pre-2010 file, and in index.json under `pre2010.names_by_year` for all 32 franchises. That covers the main files too. Format: `[name, first season, last season or null]`. Example: the Titans franchise is Houston Oilers 1960–1996, Tennessee Oilers 1997–98, Tennessee Titans 1999–. The merged teams are included (ari gets Card-Pitt 1944 added).
+
+### Limits stated in each file (item 8)
+`notes.limits`:
+- jersey numbers are unreliable before 1996;
+- there are no active weeks before 2010;
+- players cut mid-season are often missing (the season rosters mostly reflect the end of the season);
+- positions and colleges are thinner for older players.
+
+### index.json (item 9)
+New key `pre2010`, holding:
+- `files`: id, code, name, file, players and bytes for each franchise;
+- `names_by_year`;
+- `shadowed_names`: for each franchise, names (as said, without Jr./III) that are in both the pre-2010 and the main file. Each entry has the pre-2010 and 2010 ids. There are 62 in all, most in ten (5). Example: Joey Porter (pre) / Joey Porter Jr. (main) at PIT.
+
+### Room ids on the live site
+All **19,216** ids in the pre-2010 files exist on origin/main (795f5d7) as NFL rows or featured rooms. **None are missing.**
+
+### NFL rooms with no team seasons (in no file)
+3,233 of 33,261 NFL rooms (featured rooms included) have no stint, so they're in no file. By the decade their era starts:
+
+| 1890s | 1910s | 1920s | 1930s | 1940s | 1950s | 1960s | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 2 | 134 | 18 | 3 | 1 | 10 | 18 | 22 | 182 | 203 | 1,103 | 1,536 |
+
+Most of the 2010s–2020s rooms are practice-squad-only, cut-only or unsigned players: the stints leave out seasons with only those statuses. Most 1920s rooms are on the clubs with no team id.
+
+### Five sample records
+<details><summary>Dan Marino, mia-pre2010.json</summary>
+
+```json
+{"id": "dan-marino", "name": "Dan Marino", "position": "QB", "team": {"seasons": [1983, 1984, 1985, 1986, 1987, 1988, 1989, 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999], "active_weeks": null, "active_weeks_by_season": null, "numbers": [13], "status_by_season": {"1983": ["ACT"], "1984": ["ACT"], "1985": ["ACT"], "1986": ["ACT"], "1987": ["ACT"], "1988": ["ACT"], "1989": ["ACT"], "1990": ["ACT"], "1991": ["ACT"], "1992": ["ACT"], "1993": ["RES"], "1994": ["ACT"], "1995": ["ACT"], "1996": ["ACT"], "1997": ["ACT"], "1998": ["ACT"], "1999": ["ACT"]}, "roster_only_seasons": null, "merged_seasons": null}, "colleges": [["university-of-pittsburgh", "University of Pittsburgh"]], "colleges_order": "one school", "no_college": false, "other_teams": [], "awards": [{"award": "NFL MVP", "level": "pro", "years": [1984], "team_years": [1984]}, {"award": "NFL Offensive Player of the Year", "level": "pro", "years": [1984], "team_years": [1984]}, {"award": "NFL Comeback Player of the Year", "level": "pro", "years": [1994], "team_years": [1994]}, {"award": "Walter Payton Man of the Year", "level": "pro", "years": [1998], "team_years": [1998]}, {"award": "Rookie of the Year", "level": "other", "years": [1983], "team_years": [1983]}, {"award": "First-team All-Pro", "level": "pro", "years": [1984, 1985, 1986], "team_years": [1984, 1985, 1986]}, {"award": "Second-team All-Pro", "level": "pro", "years": [1983, 1988, 1992, 1994, 1995], "team_years": [1983, 1988, 1992, 1994, 1995]}, {"award": "Pro Bowl", "level": "pro", "years": [1983, 1984, 1985, 1986, 1987, 1991, 1992, 1994, 1995], "team_years": [1983, 1984, 1985, 1986, 1987, 1991, 1992, 1994, 1995]}, {"award": "NFL passing yards leader", "level": "pro", "years": [1984, 1985, 1986, 1988, 1992], "team_years": [1984, 1985, 1986, 1988, 1992]}, {"award": "NFL passing touchdowns leader", "level": "pro", "years": [1984, 1985, 1986], "team_years": [1984, 1985, 1986]}, {"award": "NFL 100th Anniversary All-Time Team", "level": "pro", "years": [], "team_years": null}, {"award": "PFWA All-Rookie Team", "level": "other", "years": [1983], "team_years": [1983]}, {"award": "Miami Dolphins No. 13 retired", "level": "other", "years": [], "team_years": null}, {"award": "First-team All-American", "level": "college", "years": [1981], "team_years": []}, {"award": "NCAA passing touchdowns leader", "level": "college", "years": [1981], "team_years": []}, {"award": "First-team All-East", "level": "other", "years": [1981], "team_years": []}, {"award": "Pittsburgh Panthers No. 13 retired", "level": "other", "years": [], "team_years": null}, {"award": "Pro Football Hall of Fame", "level": "other", "years": [2005], "team_years": null}, {"award": "College Football Hall of Fame", "level": "college", "years": [2002], "team_years": null}, {"award": "Bert Bell Award", "level": "pro", "years": [1984], "team_years": [1984]}, {"award": "Consensus All-American", "level": "college", "years": [1981], "team_years": []}], "draft": {"year": 1983, "round": 1, "pick": 27}, "known": {"seasons_with_team": 17, "pro_bowls": 9, "first_team_all_pro": 3, "second_team_all_pro": 5}, "same_name": null, "ids": {"pro_football_reference": "MariDa00", "wikidata": "Q195367", "wikipedia": "Dan Marino"}}
+```
+</details>
+
+<details><summary>Earl Campbell, ten-pre2010.json (names_by_year shows Houston Oilers 1960-1996)</summary>
+
+```json
+{"id": "earl-campbell", "name": "Earl Campbell", "position": "RB", "team": {"seasons": [1978, 1979, 1980, 1981, 1982, 1983, 1984], "active_weeks": null, "active_weeks_by_season": null, "numbers": null, "status_by_season": {"1978": ["ACT"], "1979": ["ACT"], "1980": ["ACT"], "1981": ["ACT"], "1982": ["ACT"], "1983": ["ACT"], "1984": ["TRC"]}, "roster_only_seasons": null, "merged_seasons": null}, "colleges": [["university-of-texas-at-austin", "Texas"]], "colleges_order": "one school", "no_college": false, "other_teams": [["nfl-new-orleans-saints", "New Orleans Saints", 1984, 1985, null, false]], "awards": [{"award": "NFL MVP", "level": "pro", "years": [1979], "team_years": [1979]}, {"award": "NFL Offensive Player of the Year", "level": "pro", "years": [1978, 1979, 1980], "team_years": [1978, 1979, 1980]}, {"award": "NFL Offensive Rookie of the Year", "level": "pro", "years": [1978], "team_years": [1978]}, {"award": "First-team All-Pro", "level": "pro", "years": [1978, 1979, 1980], "team_years": [1978, 1979, 1980]}, {"award": "Pro Bowl", "level": "pro", "years": [1978, 1979, 1980, 1981, 1983], "team_years": [1978, 1979, 1980, 1981, 1983]}, {"award": "NFL rushing yards leader", "level": "pro", "years": [1978, 1979, 1980], "team_years": [1978, 1979, 1980]}, {"award": "NFL rushing touchdowns leader", "level": "pro", "years": [1979, 1980], "team_years": [1979, 1980]}, {"award": "NFL 1970s All-Decade Team", "level": "pro", "years": [], "team_years": null}, {"award": "NFL 100th Anniversary All-Time Team", "level": "pro", "years": [], "team_years": null}, {"award": "Titans/Oilers Ring of Honor", "level": "other", "years": [], "team_years": null}, {"award": "Houston Oilers No. 34 retired", "level": "other", "years": [], "team_years": null}, {"award": "Heisman Trophy", "level": "college", "years": [1977], "team_years": []}, {"award": "Consensus All-American", "level": "college", "years": [1977], "team_years": []}, {"award": "First-team All-American", "level": "college", "years": [1975], "team_years": []}, {"award": "Texas Longhorns No. 20 retired", "level": "other", "years": [], "team_years": null}, {"award": "Pro Football Hall of Fame", "level": "other", "years": [1991], "team_years": null}, {"award": "College Football Hall of Fame", "level": "college", "years": [1990], "team_years": null}, {"award": "Bert Bell Award", "level": "pro", "years": [1979], "team_years": [1979]}, {"award": "PFWA All-Rookie Team", "level": "other", "years": [1978], "team_years": [1978]}, {"award": "Davey O'Brien Award", "level": "college", "years": [1977], "team_years": []}, {"award": "All-American", "level": "college", "years": [1975], "team_years": []}], "draft": {"year": 1978, "round": 1, "pick": 1}, "known": {"seasons_with_team": 7, "pro_bowls": 5, "first_team_all_pro": 3, "second_team_all_pro": 0}, "same_name": null, "ids": {"pro_football_reference": "CampEa00", "wikidata": "Q522372", "wikipedia": "Earl Campbell"}}
+```
+</details>
+
+<details><summary>Al Wistert, 1943 Phil-Pitt Steagles, phi-pre2010.json (the same record is in pit-pre2010.json, with the Eagles in other_teams)</summary>
+
+```json
+{"id": "al-wistert", "name": "Al Wistert", "position": "OL", "team": {"seasons": [1943, 1944, 1945, 1946, 1947, 1948, 1949, 1950, 1951], "active_weeks": null, "active_weeks_by_season": null, "numbers": null, "status_by_season": {"1943": ["ACT"], "1944": ["ACT"], "1945": ["ACT"], "1946": ["ACT"], "1947": ["ACT"], "1948": ["ACT"], "1949": ["ACT"], "1950": ["ACT"], "1951": ["ACT"]}, "roster_only_seasons": null, "merged_seasons": {"1943": "Phil-Pitt Steagles"}}, "colleges": [["university-of-michigan", "Michigan"]], "colleges_order": "one school", "no_college": false, "other_teams": [], "awards": [{"award": "NFL Championship", "level": "pro", "years": [1948, 1949], "team_years": [1948, 1949], "title_status": {"1948": "active", "1949": "active"}}, {"award": "First-team All-Pro", "level": "pro", "years": [1944, 1945, 1946, 1947], "team_years": [1944, 1945, 1946, 1947]}, {"award": "Second-team All-Pro", "level": "pro", "years": [1948], "team_years": [1948]}, {"award": "Pro Bowl", "level": "pro", "years": [1950], "team_years": [1950]}, {"award": "NFL 1940s All-Decade Team", "level": "pro", "years": [], "team_years": null}, {"award": "Philadelphia Eagles Hall of Fame", "level": "other", "years": [], "team_years": null}, {"award": "Philadelphia Eagles No. 70 retired", "level": "other", "years": [], "team_years": null}, {"award": "Consensus All-American", "level": "college", "years": [1942], "team_years": []}, {"award": "All-American", "level": "college", "years": [1941], "team_years": []}, {"award": "First-team All-Big Ten", "level": "college", "years": [1942], "team_years": []}, {"award": "Michigan Wolverines No. 11 retired", "level": "other", "years": [], "team_years": null}, {"award": "College Football Hall of Fame", "level": "college", "years": [1968], "team_years": null}], "draft": {"year": 1943, "round": 5, "pick": 32, "source": "https://en.wikipedia.org/wiki/Al_Wistert"}, "known": {"seasons_with_team": 9, "pro_bowls": 1, "first_team_all_pro": 4, "second_team_all_pro": 1}, "same_name": null, "ids": {"pro_football_reference": "WistAl00", "wikidata": "Q954939", "wikipedia": "Al Wistert"}}
+```
+</details>
+
+<details><summary>Tom Landry, nyg-pre2010.json: Giants player 1950-1955; 1956 NFL title as a Giants coach, 1971 and 1977 Super Bowls as the Cowboys' coach</summary>
+
+```json
+{"id": "tom-landry", "name": "Tom Landry", "position": "DB", "team": {"seasons": [1950, 1951, 1952, 1953, 1954, 1955], "active_weeks": null, "active_weeks_by_season": null, "numbers": null, "status_by_season": {"1950": ["ACT"], "1951": ["ACT"], "1952": ["ACT"], "1953": ["ACT"], "1954": ["ACT"], "1955": ["ACT"]}, "roster_only_seasons": null, "merged_seasons": null}, "colleges": [["university-of-texas-at-austin", "Texas"]], "colleges_order": "one school", "no_college": false, "other_teams": [["football-new-york-yankees-aafc", "New York Yankees (AAFC)", 1949, 1949, null, false]], "awards": [{"award": "First-team All-Pro", "level": "pro", "years": [1954], "team_years": [1954]}, {"award": "Pro Bowl", "level": "pro", "years": [1954], "team_years": [1954]}, {"award": "Super Bowl Champion", "level": "pro", "years": [1971, 1977], "team_years": [], "title_status": {"1971": "after playing career", "1977": "after playing career"}}, {"award": "NFL 100th Anniversary All-Time Team", "level": "pro", "years": [], "team_years": null}, {"award": "Dallas Cowboys Ring of Honor", "level": "other", "years": [], "team_years": null}, {"award": "NFL Championship", "level": "pro", "years": [1956], "team_years": [], "title_status": {"1956": "after playing career"}}, {"award": "Pro Football Hall of Fame", "level": "other", "years": [1990], "team_years": null}, {"award": "Second-team All-Pro", "level": "pro", "years": [1955], "team_years": [1955]}], "draft": {"year": 1947, "round": 20, "pick": 184, "source": "https://en.wikipedia.org/wiki/Tom_Landry"}, "known": {"seasons_with_team": 6, "pro_bowls": 1, "first_team_all_pro": 1, "second_team_all_pro": 1}, "same_name": null, "ids": {"pro_football_reference": "LandTo00", "wikidata": "Q1374361", "wikipedia": "Tom Landry"}}
+```
+</details>
+
+<details><summary>Joey Porter, pit-pre2010.json: shadowed by joey-porter-jr in pit.json</summary>
+
+```json
+{"id": "joey-porter", "name": "Joey Porter", "position": "OLB", "team": {"seasons": [1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006], "active_weeks": null, "active_weeks_by_season": null, "numbers": [55], "status_by_season": {"1999": ["ACT"], "2000": ["ACT"], "2001": ["ACT"], "2002": ["ACT"], "2003": ["ACT"], "2004": ["ACT"], "2005": ["ACT"], "2006": ["ACT"]}, "roster_only_seasons": null, "merged_seasons": null}, "colleges": [["colorado-state-university", "Colorado State"]], "colleges_order": "one school", "no_college": false, "other_teams": [["nfl-miami-dolphins", "Miami Dolphins", 2007, 2009, null, false], ["nfl-arizona-cardinals", "Arizona Cardinals", 2010, 2011, 17, false]], "awards": [{"award": "Super Bowl Champion", "level": "pro", "years": [2005], "team_years": [2005], "title_status": {"2005": "active"}}, {"award": "First-team All-Pro", "level": "pro", "years": [2002, 2008], "team_years": [2002]}, {"award": "Second-team All-Pro", "level": "pro", "years": [2004, 2005], "team_years": [2004, 2005]}, {"award": "Pro Bowl", "level": "pro", "years": [2002, 2004, 2005, 2008], "team_years": [2002, 2004, 2005]}, {"award": "NFL 2000s All-Decade Team", "level": "pro", "years": [], "team_years": null}, {"award": "Pittsburgh Steelers All-Time Team", "level": "other", "years": [], "team_years": null}, {"award": "Pittsburgh Steelers Hall of Honor", "level": "other", "years": [], "team_years": null}, {"award": "First-team All-WAC", "level": "college", "years": [1998], "team_years": []}], "draft": {"year": 1999, "round": 3, "pick": 73}, "known": {"seasons_with_team": 8, "pro_bowls": 4, "first_team_all_pro": 2, "second_team_all_pro": 2}, "same_name": {"in_file": [], "in_team_2010_file": ["joey-porter-jr"], "in_league": ["joey-porter-jr"]}, "ids": {"pro_football_reference": "PortJo00", "wikidata": "Q709348", "wikipedia": "Joey Porter"}}
+```
+</details>
+
+### What didn't build cleanly
+- Nothing failed, and every stint person has a room (0 left out).
+- 1 + 78 + 8 title-years stay "not on roster file", meaning the title isn't backed by the roster files.
+- The 48 one-season "after playing career" cases need a look.
+- The source error found in the rebuild diagnosis (`sr/2025.csv` lists Bob Stein, Dick Capp and Ernie Koy as 2025 reserves) doesn't reach these files: their 2025 rows aren't in the committed stints.
