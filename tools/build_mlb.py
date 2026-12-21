@@ -138,9 +138,21 @@ AW = {
     "Bob Feller Act of Valor Award - MLB Player": ("Bob Feller Act of Valor Award", "medal", "Honors & Service"),
     "Bob Feller Act of Valor Award - Patriot Award": ("Bob Feller Act of Valor Award", "medal", "Honors & Service"),
 }
+# Lahman award rows filed under the wrong playerID (checked against Baseball-Reference, Dec 20, 2026). Each was found because the
+# award year falls outside the player's career while a player of the same or a similar name was active that year.
+LAHMAN_AWARD_ID_FIX = {
+    # Pedro Martinez the Hall of Famer (martipe02), not the left-handed reliever (martipe03, 1993-1997)
+    **{("martipe03", aw, y): "martipe02" for aw, y in [("MLB Players Choice Outstanding Pitcher", 1997), ("MLB Players Choice Outstanding Pitcher", 1998),
+       ("MLB Players Choice Outstanding Pitcher", 1999), ("MLB Players Choice Outstanding Pitcher", 2000), ("MLB Players Choice Player of the Year", 1999),
+       ("Pitcher of the Month", 1999), ("Pitcher of the Month", 2000), ("Pitcher of the Month", 2001), ("Pitcher of the Month", 2002),
+       ("Player of the Week", 1999), ("Player of the Week", 2000), ("Player of the Week", 2002), ("This Year in Baseball Oddity of the Year", 2005)]},
+    ("carpech02", "Comeback Player of the Year", 2009): "carpech01",      # Chris Carpenter of the Cardinals; carpech02 debuted in 2011
+    ("ayalabo01", "TSN Player of the Year", 1954): "avilabo01",          # Bobby Avila (1954 AL batting champion); Bobby Ayala debuted in 1992
+}
 AWARDS = defaultdict(lambda: defaultdict(set))   # pid -> (name,kind,shelf) -> years
 skipped_aw = Counter()
 for a in awards_raw:
+    a = dict(a, playerID=LAHMAN_AWARD_ID_FIX.get((a["playerID"], a["awardID"], I(a["yearID"])), a["playerID"]))
     m = AW.get(a["awardID"])
     if not m: skipped_aw[a["awardID"]] += 1; continue
     AWARDS[a["playerID"]][m].add(I(a["yearID"]))

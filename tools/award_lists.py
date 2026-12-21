@@ -27,34 +27,65 @@ LINK = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
 SORTNAME = re.compile(r"\{\{\s*sortname\s*\|([^|}]*)\|([^|}]*)(?:\|([^|}]*))?[^}]*\}\}", re.I)
 SEASON_LINK = re.compile(r"\[\[(\d{4}) (?:NFL|AFL|AAFC|All-America Football Conference|American Football League|college football|NCAA[^|\]]*) season")
 
+# Links on award pages that point at the wrong article, checked by hand (Dec 20, 2026): (page, linked title) -> pfr id.
+LINK_FIX = {
+    ("1979 Pro Bowl", "Charlie Johnson (offensive lineman)"): "JohnCh03",   # the Eagles' 1978 nose tackle, not the 2006-14 guard
+}
+
 class Resolver:
+    page = ""       # the award page being read, for LINK_FIX
     def __init__(self, title_to_pfr, name_to_pfrs, careers):
         self.t = title_to_pfr; self.n = name_to_pfrs; self.c = careers
-    def people(self, text, year=None):
+    def people(self, text, year=None, pro=False):
         """pfr ids of players linked or sortname'd in text"""
         out = []
         for m in LINK.finditer(text):
-            k = self.t.get(canon_title(m.group(1)))
+            k = LINK_FIX.get((self.page, canon_title(m.group(1)))) or self.t.get(canon_title(m.group(1)))
             if k: out.append(k)
         for m in SORTNAME.finditer(text):
             tgt = (m.group(3) or "").strip()
             k = self.t.get(canon_title(tgt)) if tgt and not tgt.lower().startswith(("nolink", "dab")) else None
+            if not k and not tgt:      # {{sortname|Andre|Johnson}} with no target links the article "Andre Johnson": follow it
+                k = self.t.get(canon_title(f"{m.group(1).strip()} {m.group(2).strip()}"))
             if not k:
-                k = self.by_name(f"{m.group(1).strip()} {m.group(2).strip()}", year)
+                k = self.by_name(f"{m.group(1).strip()} {m.group(2).strip()}", year, pro)
             if k: out.append(k)
         seen = set(); res = []
         for k in out:
             if k not in seen: seen.add(k); res.append(k)
         return res
-    def by_name(self, name, year=None):
+    def by_name(self, name, year=None, pro=False):
         c = self.n.get(norm(name), [])
         if len(c) == 1: return c[0]
         if year and c:
-            near = [k for k in c if k in self.c and self.c[k][0] - 6 <= year <= self.c[k][1] + 40]
+            near = [k for k in c if k in self.c and self.c[k][0] - 6 <= year <= self.c[k][1] + 40
+                    # a pro award can't go to someone who hadn't played yet (Larry Brown, the 1978 tackle, was handed Larry Brown's
+                    # 1972 MVP). players.csv starts every career before 1974 in 1974, so only a later first season rules anyone out.
+                    and not (pro and self.c[k][0] > 1974 and year < self.c[k][0] - 1)]
             if len(near) == 1: return near[0]
         return None
 
+def tables(text):
+    """The wikitables in text ({| ... |}, nested ones kept inside their parent), without the prose around them."""
+    out, depth, cur = [], 0, []
+    for line in text.split("\n"):
+        s = line.lstrip()
+        if s.startswith("{|"): depth += 1
+        if depth: cur.append(line)
+        if s.startswith("|}") and depth:
+            depth -= 1
+            if not depth: out.append("\n".join(cur)); cur = []
+    return out
+
 def rows_of(text):
+    """Table rows only. Splitting the whole page on |- let a table's last row run on into the prose after it, so every
+    player linked in that prose got the row's year (the Heisman page's venue table ends "2021–present": fifteen runners-up
+    and others became 2021 winners)."""
+    return [r for t in tables(text) for r in re.split(r"\n\|-[^\n]*", t)]
+
+def lines_and_rows(text):
+    """Every |- chunk of the page, prose included: the All-Pro / All-AFL season pages before about 1960 list their teams as
+    lines of text, not tables, and team_page reads them line by line."""
     return re.split(r"\n\|-[^\n]*", text)
 
 def row_year(r):
@@ -80,8 +111,9 @@ def single_list(text, R, award, out, season_from_sb=False, min_year=1900):
         # winners are normally in the first cells; ignore links that sit in "runner-up"/notes columns
         cells = re.split(r"\|\||\n[|!]", r)
         ppl = []
+        pro = award.startswith(("NFL", "AFL", "Super Bowl"))
         for c in cells[:4]:
-            ppl += R.people(c, y)
+            ppl += R.people(c, y, pro)
             if ppl: break
         for k in ppl: out[award][k].add(y)
 
@@ -89,7 +121,7 @@ def team_page(text, R, year, first_name, second_name, out):
     """All-Pro / All-AFL season pages: First team / Second team columns, or selector codes (-1/-2) in older pages."""
     text = strip_refs(text)
     has_cols = re.search(r"!\s*First team", text, re.I) is not None
-    for r in rows_of(text):
+    for r in (rows_of(text) if has_cols else lines_and_rows(text)):
         if has_cols:
             cells = [c for c in re.split(r"\n\|", r) if c.strip()]
             if len(cells) >= 2:
@@ -198,6 +230,7 @@ def award_winners(pages, R):
         if not text: continue
         if p["page"] in seen_pages and t != seen_pages[p["page"]]: continue
         seen_pages[p["page"]] = t
+        R.page = t
         try:
             if p["page"] == "AP NFL Rookie of the Year":
                 rookie_page(text, R, out)

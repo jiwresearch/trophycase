@@ -312,7 +312,13 @@ for k, p in P.items():
         awards = []
         for t in W["trophies"]:
             ys = [y for y in t["ys"] if 1900 < y <= CUR_SEASON + 1]
-            w = {"n": t["n"], "k": t["k"], "c": t["c"], "y": compress_years(ys)}
+            nm = t["n"]
+            if nm in wiki_awards.NFL_NAMED and ys and max(ys) < y0 - 1:
+                # an "NFL" award won before the first NFL season is a college one with the same name: Michael Penix Jr.'s
+                # "AP Comeback Player of the Year (2022)" is college football's, won at Washington
+                nm = t.get("raw") or nm
+                if nm in wiki_awards.NFL_NAMED: nm = "College " + nm[4:] if nm.startswith("NFL ") else "College " + nm
+            w = {"n": nm, "k": t["k"], "c": t["c"], "y": compress_years(ys)}
             if t["x"] > 1: w["x"] = t["x"]
             if t["n"] in roster and not ys:  # wiki line without years: borrow roster years
                 w["y"] = roster[t["n"]]["y"]; w["x"] = max(w.get("x", 1), roster[t["n"]].get("x", 1))
@@ -362,6 +368,12 @@ for k, p in P.items():
         for (nm, k2, c), ys in got.items():
             yy = sorted({y for y in ys if isinstance(y, int)})
             if not yy and all(y == "bad" for y in ys): yy = []
+            same = next((w for w in awards if w["n"] == nm), None)
+            if same:      # already there from the award lists: add Wikidata's years to it, don't list the award twice (Rich Glover's Lombardi)
+                allys = sorted(set(expand_years(same["y"])) | set(yy))
+                if allys: same["y"] = compress_years(allys)
+                if len(allys) > 1: same["x"] = max(same.get("x", 1), len(allys))
+                continue
             w = {"n": nm, "k": k2, "c": c, "y": compress_years(yy) if yy else ""}
             n = max(len(yy), 1)
             if n > 1: w["x"] = n

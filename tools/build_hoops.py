@@ -482,12 +482,18 @@ T_born, T_born_i = table(r["born"] for r in out)
 T_reg, T_reg_i = table(r["region"] for r in out)
 T_aw, T_aw_i = table((w["n"], w["k"], w["c"]) for r in out for w in r["awards"])
 GRP = {"active": 0, "hof": 1, "past": 2}
+from award_level import level as award_level
+def LEVEL_TAG(name):
+    """[level] for a college, youth or school award, [] for the rest: the page reads only the first three elements, and
+    check_awards.py uses the tag so a college or FIBA youth award won before the pro career isn't counted as a pro award."""
+    lv = award_level(name, "hoops")
+    return [lv] if lv in ("college", "youth", "school") else []
 rows_out = [[r["id"], r["name"], r["pos"], GRP[r["grp"]], T_born_i[r["born"]], T_reg_i[r["region"]], r["lat"], r["lon"],
              T_col_i[r["college"]], [T_team_i[t] for t in r["teams"]], r["era"], r["jersey"],
              [[T_aw_i[(w["n"], w["k"], w["c"])], w["y"], w.get("x", 0)] for w in r["awards"]], r["wv"], r["src"]]
             for r in sorted(out, key=lambda r: (GRP[r["grp"]], r["name"]))]
 doc = {"v": 2, "built": CUR, "sport": "Basketball", "rooms": "hoops-rooms", "teams": T_team, "colleges": T_col, "born": T_born,
-       "regions": T_reg, "awards": [list(a) for a in T_aw], "rows": rows_out}
+       "regions": T_reg, "awards": [list(a) + LEVEL_TAG(a[0]) for a in T_aw], "rows": rows_out}
 def shard(s_):
     h = 7
     for ch in s_: h = (h * 31 + ord(ch)) & 0xFFFFFFFF

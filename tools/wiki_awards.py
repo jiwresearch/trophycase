@@ -99,7 +99,7 @@ RULES = [
     (r"all[- ]decade team", None, "star", "Selections"),
     (r"anniversary (?:all[- ]time )?team|all[- ]time team", None, "statue", "Individual"),
     (r"(?:nfl|afl) (?:passing|rushing|receiving|scoring|sacks|interceptions) (?:yards |touchdowns )?leader|(?:passing|rushing|receiving) (?:yards|touchdowns|yardage) leader|interceptions leader|sacks leader|scoring leader|receptions leader", None, "medal", "Individual"),
-    (r"heisman", "Heisman Trophy", "statue", "Individual"),
+    (r"^(?:\d{4} )?heisman (?:memorial )?trophy(?! voting)", "Heisman Trophy", "statue", "Individual"),   # the award itself, not "Third in Heisman Trophy voting"
     (r"^first[- ]team all[- ]|^\d+× first[- ]team all[- ]", None, "star", "Selections"),
     (r"maxwell award|walter camp award|davey o'brien|doak walker|outland|lombardi award|bednarik|nagurski|butkus|biletnikoff|jim thorpe award|lou groza|ray guy|johnny unitas golden arm|manning award|john mackey|rimington|ted hendricks|lott (?:impact|trophy)|silver football|paul hornung|wuerffel", None, "statue", "Individual"),
     (r"unanimous all-american|consensus all-american", "Consensus All-American", "statue", "Individual"),
@@ -113,6 +113,20 @@ RULES = [
 COLLEGE = re.compile(r"\b(ACC|SEC|Big Ten|Big 12|Big Eight|Big Seven|Big Six|Big East|Pac-1[02]|Pac-8|Southwest Conference|SWC|MAC|WAC|Mountain West|Sun Belt|C-USA|Conference USA|AAC|American Athletic|Ivy|SoCon|Southern Conference|MVC|Missouri Valley|Atlantic Coast|Southeastern|Big Sky|Ohio Valley|Patriot League|CAA|MEAC|SWAC|NCAA|NAIA|college|Conference|Division I|I-AA|FCS)\b")
 PRO_NAMES = {"NFL MVP", "NFL Offensive Player of the Year", "NFL Defensive Player of the Year", "NFL Offensive Rookie of the Year",
              "NFL Defensive Rookie of the Year", "NFL Comeback Player of the Year", "Rookie of the Year", "First-team All-Pro", "Second-team All-Pro", "Pro Bowl"}
+# A line named like an NFL award ("Offensive Player of the Year", "Defensive Rookie of the Year", "MVP") is the NFL award only when
+# what comes before the phrase is a pro-football voter. "MW Offensive Player of the Year", "NEC Defensive Rookie of the Year",
+# "AFL ...", "USFL ...", "Pro Bowl MVP" keep their own names: they were filed as NFL awards before (Ashton Jeanty, Lorenzo Jerome).
+AWARD_PHRASE = re.compile(r"(?:co-)?(?:offensive |defensive )?(?:player|rookie) of the year|comeback player of the year|most valuable player|\bmvp\b", re.I)
+NFL_VOTERS = {"", "nfl", "ap", "ap nfl", "pfwa", "pfwa nfl", "pfw", "pfw nfl", "pro football weekly", "nea", "nea nfl", "upi", "upi nfl", "upi nfc", "upi afc",
+              "upi nfl-nfc", "upi nfl-afc", "upi afl-afc", "nfc", "afc", "sn nfl", "tsn nfl", "sporting news nfl", "the sporting news nfl", "pepsi nfl",
+              "dc td club nfl", "kansas city committee of 101", "nflpa", "league", "aafc"}   # the AAFC MVP is filed as NFL MVP on purpose (RULES)
+NFL_NAMED = (PRO_NAMES - {"First-team All-Pro", "Second-team All-Pro", "Pro Bowl"}) | {"NFL MVP", "NFL Comeback Player of the Year"}
+def voter(body):
+    """The words before the award phrase, without a leading year or a trailing co-: 'MW', 'AP NFL', ''."""
+    m = AWARD_PHRASE.search(body)
+    if not m: return ""
+    return re.sub(r"^\d{4}\s+|\s*co-?\s*$", "", body[:m.start()].strip(), flags=re.I).strip().lower()
+
 SKIP = re.compile(r"record|^career|^\s*$|stats?\b|tied|first .* to|only player|most |longest|youngest|oldest|fastest|highest|lowest|consecutive", re.I)
 
 
@@ -145,6 +159,8 @@ def parse_highlights(raw):
         disp, kind, shelf = rule
         if disp in PRO_NAMES and COLLEGE.search(body):
             disp, kind, shelf = None, "statue", "Individual"
+        elif disp in NFL_NAMED and voter(body) not in NFL_VOTERS:
+            disp, kind, shelf = None, "statue", "Individual"
         if disp is None:
             disp = re.sub(r"\s+", " ", name_part)[:70]
             disp = disp[:1].upper() + disp[1:]
@@ -159,10 +175,10 @@ def parse_highlights(raw):
             prev = out[key]
             prev["ys"] = sorted(set(prev["ys"]) | set(ys)); prev["n"] = max(prev["n"], n, len(prev["ys"]))
         else:
-            out[key] = {"ys": ys, "n": n}
+            out[key] = {"ys": ys, "n": n, "raw": re.sub(r"\s+", " ", name_part)[:70]}
     res = []
     for (disp, kind, shelf), v in out.items():
-        res.append({"n": disp, "k": kind, "c": shelf, "ys": v["ys"], "x": v["n"]})
+        res.append({"n": disp, "k": kind, "c": shelf, "ys": v["ys"], "x": v["n"], "raw": v.get("raw", disp)})
     return res
 
 
