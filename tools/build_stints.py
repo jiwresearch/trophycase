@@ -132,9 +132,26 @@ for v in BY_YEAR.values(): assert all(t is None or t in TEAM for _, t in v), v
 def nfl_team(name, y):
     if name in BY_YEAR: return next((t for a, t in reversed(BY_YEAR[name]) if y >= a), None)
     return NAMES["team"]["nfl"].get(name)
+# nflverse's roster status codes. A stint keeps every code the rosters give that team-season, so a player who was on the
+# practice squad or cut for part of it can be told from one who was on the roster throughout.
+NFL_STATUS = {"ACT": "active roster", "RES": "reserve list (injured reserve and the like)", "INA": "inactive", "DEV": "practice squad",
+              "CUT": "released", "RET": "retired", "UFA": "unrestricted free agent", "RFA": "restricted free agent", "PUP": "physically unable to perform",
+              "SUS": "suspended", "EXE": "exempt", "NWT": "not with team", "TRD": "traded", "TRC": "nflverse code TRC (a trade status; not documented further)",
+              "TRT": "nflverse code TRT (a trade status; not documented further)", "TRL": "nflverse code TRL (not documented)", "RSN": "reserve, non-football",
+              "RSR": "reserve, retired", "E14": "nflverse code E14 (not documented)"}
 NOT_PLAYING = {"CUT", "DEV", "RET", "UFA", "RFA"}        # let go, practice squad, retired, unsigned: on a list that year, not on the team
 ON = collections.defaultdict(lambda: collections.defaultdict(set))
-for x in NR.rows: ON[NR.key_of(x)][(NR.team_name(x["team"], x["season"]), x["season"])].add(x["status"])
+JER = collections.defaultdict(lambda: collections.defaultdict(set))
+def jersey(x):
+    """The number on a roster row, or None. nflverse writes a missing number as 0 or leaves it blank (almost every row before
+    1996); 0 has been a real NFL number only since 2023."""
+    j = (x.get("jersey_number") or "").strip()
+    if not j.isdigit(): return None
+    return int(j) if int(j) > 0 or x["season"] >= 2023 else None
+for x in NR.rows:
+    ON[NR.key_of(x)][(NR.team_name(x["team"], x["season"]), x["season"])].add(x["status"])
+    if jersey(x) is not None: JER[NR.key_of(x)][(NR.team_name(x["team"], x["season"]), x["season"])].add(jersey(x))
+NFL_EXTRA = collections.defaultdict(lambda: {"status": set(), "jerseys": set()})   # (person, team-season, role) -> what the rosters say
 FOOTBALL = [(r[0], r[1], r[10], {D["teams"][i] for i in r[9]}) for r in D["rows"]]
 FOOTBALL += [(a["id"], a["name"], a["era"], set(a["teams"])) for a in FEATURED if a["sport"] == "Football"]
 for pid, (k, how) in NR.match_rooms(FOOTBALL).items():
@@ -144,6 +161,7 @@ for pid, (k, how) in NR.match_rooms(FOOTBALL).items():
         t = nfl_team(name, y)
         if not t: left_out[f"nfl: no id yet for the {name}"] += 1; continue
         add("nfl", pid, t, nfl_league(t, y), y, NFLVERSE, name)
+        e = NFL_EXTRA[(pid, f"{t}-{y}", "player")]; e["status"] |= {c for c in st if c}; e["jerseys"] |= JER[k][(name, y)]
 
 # ---------------------------------------------------------------- basketball
 D = rj(ROOT, "data", "hoops.json"); row = collections.defaultdict(list)
@@ -210,7 +228,12 @@ wj(dict(sorted(season.items())), "season.json"); wj(team_season, "team_season.js
 for w, st in STINT.items():
     ks = sorted(st); people = sorted({k[0] for k in ks}); ts = sorted({k[1] for k in ks}); src = sorted(set(st.values())); roles = sorted({k[2] for k in ks})
     P, T, S, R = ({v: i for i, v in enumerate(x)} for x in (people, ts, src, roles))
-    wj({"cols": ["person", "team_season", "role", "source"], "people": people, "team_seasons": ts, "roles": roles, "sources": src, "checked": "2026-12-17" if w in ("mlb", "nfl") else DOWNLOADED, "rows": [[P[k[0]], T[k[1]], R[k[2]], S[st[k]]] for k in ks]}, "stint", w + ".json")
+    if w == "nfl":    # what the season rosters say about each stint: every status, every jersey number (from 1996 on, nearly all rows have one)
+        wj({"cols": ["person", "team_season", "role", "source", "status", "jerseys"], "status_codes": NFL_STATUS, "jerseys_from": 1996,
+            "people": people, "team_seasons": ts, "roles": roles, "sources": src, "checked": "2026-12-20",
+            "rows": [[P[k[0]], T[k[1]], R[k[2]], S[st[k]], sorted(NFL_EXTRA[k]["status"]), sorted(NFL_EXTRA[k]["jerseys"])] for k in ks]}, "stint", w + ".json")
+    else:
+        wj({"cols": ["person", "team_season", "role", "source"], "people": people, "team_seasons": ts, "roles": roles, "sources": src, "checked": "2026-12-17" if w in ("mlb", "nfl") else DOWNLOADED, "rows": [[P[k[0]], T[k[1]], R[k[2]], S[st[k]]] for k in ks]}, "stint", w + ".json")
     tot = len(rj(ROOT, "data", w + ".json")["rows"]); print(f"  {w}: {len(ks)} stints, {len(people)} of {tot} people, {len(ts)} team-seasons")
 REVIEW["stint"] = [{"why": k, "count": n} for k, n in left_out.most_common()]
 wj(REVIEW, "review.json")
