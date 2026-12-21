@@ -101,9 +101,16 @@ def strip_refs(t):
 # ------------------------------------------------------------------ handlers
 def single_list(text, R, award, out, season_from_sb=False, min_year=1900):
     text = strip_refs(text)
+    carry, left = None, 0   # a year cell with rowspan="N" covers the next N-1 rows: co-winners (Man of the Year 2000, 2006, 2016)
     for r in rows_of(text):
         if "[[" not in r and "sortname" not in r.lower(): continue
         y = row_year(r)
+        head = re.match(r"\s*!([^\n]*)", r)
+        if y and head and str(y) in head.group(1):
+            m = re.search(r'rowspan\s*=\s*"?(\d+)', head.group(1))
+            carry, left = (y, int(m.group(1)) - 1) if m else (None, 0)
+        elif left and not head:
+            y = carry; left -= 1
         if season_from_sb:
             m = re.search(r"\[\[Super Bowl ([LXVI]+)", r)
             if m and m.group(1) in ROMAN: y = ROMAN[m.group(1)]
