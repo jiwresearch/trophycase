@@ -1,0 +1,1150 @@
+{
+ "written": "2026-12-21",
+ "note": "every file the wing builds (build_nfl, build_mlb, build_hoops, build_nhl, build_olympics and the scripts they run) read, as recorded by a full build; fetched is the file's modification time. data-raw/ is not in git: this is the record of what a build used. missing: inputs the builds use when present and do without otherwise",
+ "files": [
+  {
+   "path": "data-raw/award_pages.jsonl.gz",
+   "source": "https://en.wikipedia.org/ (Wikipedia, CC BY-SA 4.0)",
+   "fetched_by": "tools/fetch_pages.py",
+   "fetched": "2026-10-20T11:52:02",
+   "bytes": 1041078,
+   "sha256": "15e183dd598c5963fd5cb5aa1aec99dcda9cac51cd996389414e6db848ff67d0"
+  },
+  {
+   "path": "data-raw/hoops/award_pages.jsonl.gz",
+   "source": "https://en.wikipedia.org/ and https://query.wikidata.org/",
+   "fetched_by": "tools/fetch_hoops.py",
+   "fetched": "2026-10-25T23:56:24",
+   "bytes": 520970,
+   "sha256": "72b506b8e79d1742034deb2a06ca75b368a8352069ce7d6a735cd58bb1296892"
+  },
+  {
+   "path": "data-raw/hoops/infobox.jsonl.gz",
+   "source": "https://en.wikipedia.org/ and https://query.wikidata.org/",
+   "fetched_by": "tools/fetch_hoops.py",
+   "fetched": "2026-10-25T23:56:24",
+   "bytes": 3533330,
+   "sha256": "e69e9fa7a8ee3bb5ff358c379554524b84f7e8e392cc08a5d37c9d2742a0e57a"
+  },
+  {
+   "path": "data-raw/hoops/wd_bio.json",
+   "source": "https://en.wikipedia.org/ and https://query.wikidata.org/",
+   "fetched_by": "tools/fetch_hoops.py",
+   "fetched": "2026-10-25T23:56:24",
+   "bytes": 3176043,
+   "sha256": "841dfbc6305aa62dd67700b8c3c91742d04663dd24cc58a99c73cfef37e754b1"
+  },
+  {
+   "path": "data-raw/lahman/AllstarFull.csv",
+   "source": "https://sabr.org/lahman-database/ (Lahman Baseball Database, CC BY-SA 3.0)",
+   "fetched_by": "download the CSV release",
+   "fetched": "2026-12-16T23:38:27",
+   "bytes": 255977,
+   "sha256": "9e89c77213a54f97785a79fa3898a69a72f6fb8203e27ddc63b9dc91f5a934b8"
+  },
+  {
+   "path": "data-raw/lahman/Appearances.csv",
+   "source": "https://sabr.org/lahman-database/ (Lahman Baseball Database, CC BY-SA 3.0)",
+   "fetched_by": "download the CSV release",
+   "fetched": "2026-12-16T23:38:27",
+   "bytes": 7833413,
+   "sha256": "4aa1883276a86b9b8ceaa08b3d030044d187766fb758fc973ec12d3a24f6fe08"
+  },
+  {
+   "path": "data-raw/lahman/AwardsPlayers.csv",
+   "source": "https://sabr.org/lahman-database/ (Lahman Baseball Database, CC BY-SA 3.0)",
+   "fetched_by": "download the CSV release",
+   "fetched": "2026-12-16T23:38:27",
+   "bytes": 590678,
+   "sha256": "9afc0d3ab78462ddf9e234485dbee5406654aacb2b381e8acd86d34f351945cb"
+  },
+  {
+   "path": "data-raw/lahman/Batting.csv",
+   "source": "https://sabr.org/lahman-database/ (Lahman Baseball Database, CC BY-SA 3.0)",
+   "fetched_by": "download the CSV release",
+   "fetched": "2026-12-16T23:38:27",
+   "bytes": 7999073,
+   "sha256": "007551e2fe3072aff396a8573de61dceabe14dbf8de20038c8b60e2abe16978f"
+  },
+  {
+   "path": "data-raw/lahman/CollegePlaying.csv",
+   "source": "https://sabr.org/lahman-database/ (Lahman Baseball Database, CC BY-SA 3.0)",
+   "fetched_by": "download the CSV release",
+   "fetched": "2026-12-16T23:38:27",
+   "bytes": 429375,
+   "sha256": "3782ec3861eb6f4408b49b5049e41767207270ee00f23f8b369063d71a973586"
+  },
+  {
+   "path": "data-raw/lahman/HallOfFame.csv",
+   "source": "https://sabr.org/lahman-database/ (Lahman Baseball Database, CC BY-SA 3.0)",
+   "fetched_by": "download the CSV release",
+   "fetched": "2026-12-16T23:38:27",
+   "bytes": 314822,
+   "sha256": "0d0c8ddecbe789254651a8cad379dd949d343eba5e15cc17e6234ca0e4fcf456"
+  },
+  {
+   "path": "data-raw/lahman/People.csv",
+   "source": "https://sabr.org/lahman-database/ (Lahman Baseball Database, CC BY-SA 3.0)",
+   "fetched_by": "download the CSV release",
+   "fetched": "2026-12-16T23:38:27",
+   "bytes": 3223128,
+   "sha256": "9ee97110fc88b2c4ad72684577d696875035049e74a45cb93238458df8563c58"
+  },
+  {
+   "path": "data-raw/lahman/Teams.csv",
+   "source": "https://sabr.org/lahman-database/ (Lahman Baseball Database, CC BY-SA 3.0)",
+   "fetched_by": "download the CSV release",
+   "fetched": "2026-12-16T23:38:27",
+   "bytes": 701384,
+   "sha256": "0e7afdd8b837d0edaca770a28817eec6613bd8255979c1be6e3f5827f4b88fd6"
+  },
+  {
+   "path": "data-raw/nhl/award_pages.jsonl.gz",
+   "source": "https://en.wikipedia.org/ and https://query.wikidata.org/",
+   "fetched_by": "tools/fetch_nhl.py",
+   "fetched": "2026-10-26T09:53:08",
+   "bytes": 1093527,
+   "sha256": "870fdc6ae54956e9cee97c328d9ff0eb971cb7cbb6428243c90e529193297073"
+  },
+  {
+   "path": "data-raw/nhl/infobox.jsonl.gz",
+   "source": "https://en.wikipedia.org/ and https://query.wikidata.org/",
+   "fetched_by": "tools/fetch_nhl.py",
+   "fetched": "2026-10-26T09:52:56",
+   "bytes": 1166401,
+   "sha256": "adb2313532751cbf16d3227520b5d59c641f962ac5b168de53555d83d4363484"
+  },
+  {
+   "path": "data-raw/nhl/wd_awards.json",
+   "source": "https://en.wikipedia.org/ and https://query.wikidata.org/",
+   "fetched_by": "tools/fetch_nhl.py",
+   "fetched": "2026-10-26T09:52:40",
+   "bytes": 237749,
+   "sha256": "b445ddd6c1e2d2645739b70fb43e9eb1a517505c5be02d54d964c37bef2d9bec"
+  },
+  {
+   "path": "data-raw/nhl/wd_bio.json",
+   "source": "https://en.wikipedia.org/ and https://query.wikidata.org/",
+   "fetched_by": "tools/fetch_nhl.py",
+   "fetched": "2026-10-26T09:52:40",
+   "bytes": 3540056,
+   "sha256": "1b04ffd6bfd53eb924569f60e846467447778f097d16cb0d2fb39dedab30da95"
+  },
+  {
+   "path": "data-raw/olympics/bio.json",
+   "source": "https://en.wikipedia.org/ and https://query.wikidata.org/",
+   "fetched_by": "tools/fetch_olympics.py",
+   "fetched": "2026-10-25T23:56:24",
+   "bytes": 2831003,
+   "sha256": "b94aed7f2e76efc2c88716a9906d5f2474a21cd7a73aa8989c063d54405b9d85"
+  },
+  {
+   "path": "data-raw/olympics/list_bio.json",
+   "source": "https://en.wikipedia.org/ (Olympic medalist lists)",
+   "fetched_by": "tools/fetch_olympic_lists.py",
+   "fetched": "2026-10-26T00:09:37",
+   "bytes": 6212073,
+   "sha256": "2a603fec52e57a8582932f4f9a12e0f9577708fdc2a2f1cff4136bfb611195de"
+  },
+  {
+   "path": "data-raw/olympics/list_pages.jsonl.gz",
+   "source": "https://en.wikipedia.org/ (Olympic medalist lists)",
+   "fetched_by": "tools/fetch_olympic_lists.py",
+   "fetched": "2026-10-25T23:56:24",
+   "bytes": 728260,
+   "sha256": "d917a1e9786b0b42b9f9a63d590d972033342b9622299d0c4f421ca2f9baf9a8"
+  },
+  {
+   "path": "data-raw/olympics/list_templates.jsonl.gz",
+   "source": "https://en.wikipedia.org/ (Olympic medalist lists)",
+   "fetched_by": "tools/fetch_olympic_lists.py",
+   "fetched": "2026-10-26T00:09:37",
+   "bytes": 62839,
+   "sha256": "812e64cb55570e094dbcecbadfa81c19827150c8bb7af41f2e4baa87b6817465"
+  },
+  {
+   "path": "data-raw/olympics/medals.json",
+   "source": "https://en.wikipedia.org/ and https://query.wikidata.org/",
+   "fetched_by": "tools/fetch_olympics.py",
+   "fetched": "2026-10-25T23:56:24",
+   "bytes": 3171145,
+   "sha256": "d81d25c5314536786332eb9a7200a6ec32e8d3783d9d78fbad6daf5a16bcb174"
+  },
+  {
+   "path": "data-raw/players.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/players",
+   "fetched_by": "download players.csv",
+   "fetched": "2026-12-17T12:17:39",
+   "bytes": 7700533,
+   "sha256": "77ffbb44de0e74f6887cd02ca73c851e2179652ad9404e8602a848816a25cfe5"
+  },
+  {
+   "path": "data-raw/sr/1920.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:32",
+   "bytes": 61768,
+   "sha256": "cd825838e3fb02021b8d143b2a941033eea9868e5a045b9c388223d2d3d77c74"
+  },
+  {
+   "path": "data-raw/sr/1921.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:32",
+   "bytes": 78366,
+   "sha256": "c592a612a9ad4901c663e220e8387b3b747508694f718c9d1c9cdf470c5b5985"
+  },
+  {
+   "path": "data-raw/sr/1922.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:32",
+   "bytes": 69258,
+   "sha256": "0f6b791728e39dd03b5e9e50cbb5ce2a2fb70e6743b9fbbc72b113b76cace5fc"
+  },
+  {
+   "path": "data-raw/sr/1923.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:32",
+   "bytes": 71808,
+   "sha256": "b33c262f452291ae85fb0d992fa3ffd90bc9cafd80231cb618504b881b50942c"
+  },
+  {
+   "path": "data-raw/sr/1924.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:32",
+   "bytes": 69442,
+   "sha256": "d0971fb4849d4f4729825866ee51dceee7faeee335733b4cd1bbad4673e50841"
+  },
+  {
+   "path": "data-raw/sr/1925.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:32",
+   "bytes": 83367,
+   "sha256": "58216d24d71c801ae55d6da906ca3ea2cf335645599dd39203972d2a96a6707b"
+  },
+  {
+   "path": "data-raw/sr/1926.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:32",
+   "bytes": 92534,
+   "sha256": "3718d1e736f6a756bd978ce6c282da99174e5f007576428efe0a34913a8860d4"
+  },
+  {
+   "path": "data-raw/sr/1927.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:32",
+   "bytes": 53657,
+   "sha256": "f62ab66df0a758c89d3a544936b17efd08d998e7ba937ebafb21a132ff6ed6db"
+  },
+  {
+   "path": "data-raw/sr/1928.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:33",
+   "bytes": 39087,
+   "sha256": "9ae2f2f924aedd98596b535aa91a67da560c1e030f95fc75b3e80e5f5817e384"
+  },
+  {
+   "path": "data-raw/sr/1929.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:33",
+   "bytes": 49360,
+   "sha256": "64ed823fc1cb7e39c83fdf61491a5eb12c2a8b7a126f88796e0b8c5cd8e47ce4"
+  },
+  {
+   "path": "data-raw/sr/1930.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:33",
+   "bytes": 59092,
+   "sha256": "ffea370e2d0064dad4596f80041894e1aa12e7c4ba4167336777fb43bcb047c3"
+  },
+  {
+   "path": "data-raw/sr/1931.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:33",
+   "bytes": 49320,
+   "sha256": "67f411d330d031ddaf729227d73c46497e41f9540768604ea049935ea332302d"
+  },
+  {
+   "path": "data-raw/sr/1932.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:33",
+   "bytes": 40372,
+   "sha256": "64c7cf748b16dfbc591041679efddaa36897c54f1f56b6da32a61270803d99c9"
+  },
+  {
+   "path": "data-raw/sr/1933.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:33",
+   "bytes": 50148,
+   "sha256": "4e9bac071845a9be99ffa5585cd001e672447f73c43bb86becdae1120ba5cb46"
+  },
+  {
+   "path": "data-raw/sr/1934.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:33",
+   "bytes": 53166,
+   "sha256": "af88a1826246d5709e254acf311bcdd888b34d3df21e5d96aa78928c8de57b55"
+  },
+  {
+   "path": "data-raw/sr/1935.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:33",
+   "bytes": 47307,
+   "sha256": "89463d5edd1e4c1bcf2c243303dd81605dc4577e673af543f56f20ee4614f47b"
+  },
+  {
+   "path": "data-raw/sr/1936.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:33",
+   "bytes": 44232,
+   "sha256": "a5300b7036292ea8125aab2b25ec0a4dad21cd071cef667ffd12658a92d1b3e9"
+  },
+  {
+   "path": "data-raw/sr/1937.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:33",
+   "bytes": 51833,
+   "sha256": "45e5ed786985a0b20b78799b3774cd546c777a36a126ac6f7a528b8310695a95"
+  },
+  {
+   "path": "data-raw/sr/1938.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:33",
+   "bytes": 56147,
+   "sha256": "918e326cbb05ca2b32e061aa846c463091ab762df8421585d785564fae54ff71"
+  },
+  {
+   "path": "data-raw/sr/1939.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:33",
+   "bytes": 59912,
+   "sha256": "23ba7c3205698b4242976039e7aa6772fcc6af8c98d11cf4102755ca94fc026e"
+  },
+  {
+   "path": "data-raw/sr/1940.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:33",
+   "bytes": 59552,
+   "sha256": "1597daf868cd2d0c74eda513922ef72fada32ce73f434872ff93f2d04f468d04"
+  },
+  {
+   "path": "data-raw/sr/1941.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:33",
+   "bytes": 60700,
+   "sha256": "ac597dadd40eea08a884ce829a1746a6206c88843d10d16188a2b1c385f32730"
+  },
+  {
+   "path": "data-raw/sr/1942.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:33",
+   "bytes": 58997,
+   "sha256": "5e1aefa74aefeabfde7344c1d681c79e74725660ef74875e117082c284c46b54"
+  },
+  {
+   "path": "data-raw/sr/1943.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:33",
+   "bytes": 41896,
+   "sha256": "9e59c14f954e23bc91a2239ed8bd3e4602ff756c6c895cb1e63c3deb9eb3a772"
+  },
+  {
+   "path": "data-raw/sr/1944.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:34",
+   "bytes": 53687,
+   "sha256": "a33f85858a81c720f4e84603f68689d634fa5237a6d1e824be430dd42cd18235"
+  },
+  {
+   "path": "data-raw/sr/1945.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:34",
+   "bytes": 72580,
+   "sha256": "e3facff61c41f221e3de0cdbb0c68c17b1f5fc2ad0f65748e990dcb619db9ba1"
+  },
+  {
+   "path": "data-raw/sr/1946.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:34",
+   "bytes": 110927,
+   "sha256": "95cad8dafb25e596882dfbbf1a0652d01c1224274c69bc13a42bbc06f2b3f63d"
+  },
+  {
+   "path": "data-raw/sr/1947.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:34",
+   "bytes": 116286,
+   "sha256": "9426360bc949f12d4042682c558883246793e160c524bb8bc37779f38ccbf2d3"
+  },
+  {
+   "path": "data-raw/sr/1948.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:34",
+   "bytes": 119550,
+   "sha256": "bb128c5d9db2ea15017c7ca9ca14b4ff9d6842dbfa7d182c3c4aa8f59153c8a5"
+  },
+  {
+   "path": "data-raw/sr/1949.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:34",
+   "bytes": 100712,
+   "sha256": "67cc9bd1b49f24905e8193a977c9ce5b34b3a722edc4f914612cfa784b18188b"
+  },
+  {
+   "path": "data-raw/sr/1950.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:34",
+   "bytes": 77944,
+   "sha256": "0f2018a08b260d2c6715bd46cc7cf6446050956cebefa36a901de1e17dc1107b"
+  },
+  {
+   "path": "data-raw/sr/1951.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:34",
+   "bytes": 72796,
+   "sha256": "6510191f474f3a3f38f40007fb3d3d0902ec3ce4d4880e4d6422df5db6af457e"
+  },
+  {
+   "path": "data-raw/sr/1952.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:34",
+   "bytes": 76402,
+   "sha256": "ead3fef97b6b6012b0252ddf6be59680063141d6aa4baeab6101bdad58b2d6ea"
+  },
+  {
+   "path": "data-raw/sr/1953.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:34",
+   "bytes": 74513,
+   "sha256": "06cac256f0235b75888005bc01139ad4302c08bd1e7c0df9719f29ab2917c168"
+  },
+  {
+   "path": "data-raw/sr/1954.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:34",
+   "bytes": 75148,
+   "sha256": "d1669756a52d055cc8f9afc938c406afaeece98e1ac6ff022e92a08d93fe7b0a"
+  },
+  {
+   "path": "data-raw/sr/1955.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:34",
+   "bytes": 76989,
+   "sha256": "8ae72064d1f62b06ed8f430b29754fb141677e4cf972f7edf0157dad36573262"
+  },
+  {
+   "path": "data-raw/sr/1956.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:34",
+   "bytes": 79033,
+   "sha256": "50d8327a308fd98dbef808e8ed1359a361543da21030ec62337eaadd31cbb665"
+  },
+  {
+   "path": "data-raw/sr/1957.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:34",
+   "bytes": 75455,
+   "sha256": "91a6433d6d601250fb5691e666f7dd687ffccb121fd8da945ecd481ab3911c73"
+  },
+  {
+   "path": "data-raw/sr/1958.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:34",
+   "bytes": 76941,
+   "sha256": "3846b6472c9649d20a4ad5298d2baf0f702cef07202e6f992d939af0a2ca84a5"
+  },
+  {
+   "path": "data-raw/sr/1959.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:34",
+   "bytes": 77750,
+   "sha256": "2d1def814ddaab4ebf2547b51ca11f4cb8df4106a8179ac7ff416e37b19313e2"
+  },
+  {
+   "path": "data-raw/sr/1960.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:35",
+   "bytes": 150159,
+   "sha256": "129f86d84b6c2c1766c3bb6197d0eae61f4a63bf528a490e7c35e6e1b1c80e00"
+  },
+  {
+   "path": "data-raw/sr/1961.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:35",
+   "bytes": 152961,
+   "sha256": "9277373e669d62e54555fb5346cc79aee3526bcefb34a9590f70d09ae4dfa7ae"
+  },
+  {
+   "path": "data-raw/sr/1962.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:35",
+   "bytes": 150163,
+   "sha256": "77c2ea9ec299d30d8e56a695da5350afef7e737c52087f49f27793e42e0571d6"
+  },
+  {
+   "path": "data-raw/sr/1963.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:35",
+   "bytes": 152877,
+   "sha256": "969d581fec2fbdc9e754fed94627cef5c2fadb6d5c60e4661569ced277683ef2"
+  },
+  {
+   "path": "data-raw/sr/1964.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:35",
+   "bytes": 156194,
+   "sha256": "a1b42d939591a8b9fa2315f2725ac80ec8fd35967e7e14b7966175c15da3d413"
+  },
+  {
+   "path": "data-raw/sr/1965.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:35",
+   "bytes": 164541,
+   "sha256": "6f946485c71b2458cfa2515d9aadcbf1dc71ae3c31874d79f1dfd28930cb4906"
+  },
+  {
+   "path": "data-raw/sr/1966.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:35",
+   "bytes": 188277,
+   "sha256": "a463fe9c0e02d4b7303ebebcdfa14f66ffd9952bd02a8645a6eeec027aabaa0a"
+  },
+  {
+   "path": "data-raw/sr/1967.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:35",
+   "bytes": 201935,
+   "sha256": "ba4a4265c7e687d34a2cc7740a501a90e4a7f872f5230de825782570e69ff1ba"
+  },
+  {
+   "path": "data-raw/sr/1968.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:35",
+   "bytes": 211557,
+   "sha256": "2f1089fa6e6d9a2f671c43ac09be4e53d83de8d1efab471c458ed522040064df"
+  },
+  {
+   "path": "data-raw/sr/1969.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:35",
+   "bytes": 208047,
+   "sha256": "57491a442d52d939b738a4bc60f0d1897ffdc1a60526b29c4056c52c2d0ffbe3"
+  },
+  {
+   "path": "data-raw/sr/1970.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:35",
+   "bytes": 206848,
+   "sha256": "524120815573a9ed645761fe8aa8e898136895b4d4d6077c0af165f07aacd5aa"
+  },
+  {
+   "path": "data-raw/sr/1971.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:35",
+   "bytes": 209307,
+   "sha256": "c030b5a11c8266701fc252e2b53689a62d54da13ceec4cb219732887644a1111"
+  },
+  {
+   "path": "data-raw/sr/1972.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:35",
+   "bytes": 214537,
+   "sha256": "6602f3bf354664b7ec7980d9bc0e0c0bfdad20279970d3eadf7de684997f1ef8"
+  },
+  {
+   "path": "data-raw/sr/1973.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:35",
+   "bytes": 216144,
+   "sha256": "526101acb50f5b936a81e75fb4a5b0a3b671a12b376959b85026543a2fe835f9"
+  },
+  {
+   "path": "data-raw/sr/1974.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:35",
+   "bytes": 228846,
+   "sha256": "f0a1d4d88f190f80e8101aca7aa7072666921b4d09bd3a095e7499887733fd7f"
+  },
+  {
+   "path": "data-raw/sr/1975.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:35",
+   "bytes": 212172,
+   "sha256": "5d12d9c48feb9c1b6e5561fb40cfb2c01329bf3586e32ec40da599ef9dc2a703"
+  },
+  {
+   "path": "data-raw/sr/1976.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:35",
+   "bytes": 238214,
+   "sha256": "0d3b64fa9e7752894bae2449e9478d7c7d113d9d4d683206fad398af5bb314f0"
+  },
+  {
+   "path": "data-raw/sr/1977.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:35",
+   "bytes": 237723,
+   "sha256": "e237ef1b7f66745a85b5041fc65551e121c67022ae45b601b79e9ad74b07dce0"
+  },
+  {
+   "path": "data-raw/sr/1978.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:35",
+   "bytes": 249099,
+   "sha256": "1ad10b1f84611257d9be3e6323987153f0d64045afd689896284be987cecb7ea"
+  },
+  {
+   "path": "data-raw/sr/1979.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:35",
+   "bytes": 248448,
+   "sha256": "e115d81058c08b3ca51a1d2f5706917e54713c80e0d185fd50708688d53a9e23"
+  },
+  {
+   "path": "data-raw/sr/1980.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:35",
+   "bytes": 258103,
+   "sha256": "c86c416d233c32fd3c7658a2b6a9796bafe7c3a6db8b1d1528627f27460f35c9"
+  },
+  {
+   "path": "data-raw/sr/1981.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:35",
+   "bytes": 254975,
+   "sha256": "1d300e64acc265b4e5287ce3abe4fd419fa4280a2a6f91ca01397709385bec97"
+  },
+  {
+   "path": "data-raw/sr/1982.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:35",
+   "bytes": 262062,
+   "sha256": "7de1fa974c73a3e9327bd19ddcaf5e9463b29a95524ab909c485d8c99ba4d9d8"
+  },
+  {
+   "path": "data-raw/sr/1983.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:36",
+   "bytes": 278167,
+   "sha256": "6a4d971747e930952ddbdedd25b2fdfe86f140a45ab62f7800be813051d02cbc"
+  },
+  {
+   "path": "data-raw/sr/1984.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:36",
+   "bytes": 291383,
+   "sha256": "f17749882a0aa9fed298a4f152cf0ba986087738c97435b82240dc5721bb2ec4"
+  },
+  {
+   "path": "data-raw/sr/1985.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:36",
+   "bytes": 280171,
+   "sha256": "1ae8dbc14cc7ffcf501a60a2088f0c2c11f343591c42628d40c3474ee3dd4b4c"
+  },
+  {
+   "path": "data-raw/sr/1986.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:36",
+   "bytes": 294357,
+   "sha256": "791d42d2a0ead43a5f073f8b83eb1efca13d3e97b23d8b7b4fa73cfc19d5bea4"
+  },
+  {
+   "path": "data-raw/sr/1987.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:36",
+   "bytes": 547171,
+   "sha256": "a1cd5492a96aac8a52edc620e3ee5a3f34e5cb9a6d508d6353e515d12a202d95"
+  },
+  {
+   "path": "data-raw/sr/1988.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:36",
+   "bytes": 320258,
+   "sha256": "bb38b518fd4c99dba5745b3a688b6a3f42c9ed0e9bdb2234fa360afadeb34809"
+  },
+  {
+   "path": "data-raw/sr/1989.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:36",
+   "bytes": 330724,
+   "sha256": "3baa3ab1511b16f263dd885feb72953e8e31c5a0b0aadbbbbb0053328cd9cc16"
+  },
+  {
+   "path": "data-raw/sr/1990.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:36",
+   "bytes": 337295,
+   "sha256": "a439c6cd0b5445db96f0983ce158a891197083d0cf13f37ee72b480f08e40d0d"
+  },
+  {
+   "path": "data-raw/sr/1991.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:36",
+   "bytes": 381665,
+   "sha256": "94e28a9ef197753091a962ac577907104add06d5502b2c0dbc4eb3ebe9851a47"
+  },
+  {
+   "path": "data-raw/sr/1992.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:36",
+   "bytes": 399437,
+   "sha256": "3b5045805fa784f45f7cd0b48ff2cff2b6bf138090d1f02ac89bfd1c464a3dcf"
+  },
+  {
+   "path": "data-raw/sr/1993.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:36",
+   "bytes": 409450,
+   "sha256": "cd9c971f387941b86f3e7c84f21fd2f56ccec42ae56e93b5593450824dcf484f"
+  },
+  {
+   "path": "data-raw/sr/1994.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:36",
+   "bytes": 390309,
+   "sha256": "8790de4a4af28ad2ff8a12b52078b33df8e8eae676c1e4e11a4a24352ddcc22b"
+  },
+  {
+   "path": "data-raw/sr/1995.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:36",
+   "bytes": 429009,
+   "sha256": "8d0d626e25c996d7dbdf654780a4ff2412feb527e921d8bc31381b0929044a08"
+  },
+  {
+   "path": "data-raw/sr/1996.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:36",
+   "bytes": 429597,
+   "sha256": "e768b19e1304b34c5ff366dc132aa89aac8c4b9d0be6112c63c4e5ceff7e0c44"
+  },
+  {
+   "path": "data-raw/sr/1997.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:36",
+   "bytes": 433005,
+   "sha256": "9c871ccfdb768cf70fc77342ee0c79d0b4d09170a0bb9e25ebee7e08756955d7"
+  },
+  {
+   "path": "data-raw/sr/1998.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:36",
+   "bytes": 442800,
+   "sha256": "48438400ab6f2f6dc26bfa584e9626533a99dbd8d1359973761fd65beb8f90d4"
+  },
+  {
+   "path": "data-raw/sr/1999.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:36",
+   "bytes": 484663,
+   "sha256": "1413f3cebc3889203c09c22c929f2ccda86225a0a1e0bde93c61ad65889879c4"
+  },
+  {
+   "path": "data-raw/sr/2000.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:37",
+   "bytes": 488399,
+   "sha256": "36b0237842e7af2587d4cd00cbb26dd063aebab0e3b0f54ea1abd6b75fb955a6"
+  },
+  {
+   "path": "data-raw/sr/2001.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:37",
+   "bytes": 489858,
+   "sha256": "271811438b2d6aa092f2b1fe06640c896c3642cf7b169f9fa977bb88538b7c12"
+  },
+  {
+   "path": "data-raw/sr/2002.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:37",
+   "bytes": 548257,
+   "sha256": "e00d20f8ac983953857e6eeaf32999c6ed87638a25744fe619c4bc64af1028a7"
+  },
+  {
+   "path": "data-raw/sr/2003.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:37",
+   "bytes": 551719,
+   "sha256": "c6ed06fdcf44d925262a126ad7e115f3ea608fc98cb05bfebb900ec181c637a7"
+  },
+  {
+   "path": "data-raw/sr/2004.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:37",
+   "bytes": 562229,
+   "sha256": "400f9ecc4a03d2b3efdf11335127372ff81aa19580cbd0e6138c6727ab54c15d"
+  },
+  {
+   "path": "data-raw/sr/2005.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:37",
+   "bytes": 561753,
+   "sha256": "7d5ad50da1613600b45161f487d62706739239ed2868fe974efc56ccdb87fc45"
+  },
+  {
+   "path": "data-raw/sr/2006.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:37",
+   "bytes": 569436,
+   "sha256": "ed7cee647d5923dbd4b1601fba92a63a5367453035754cf29a8f38ec7c3740a2"
+  },
+  {
+   "path": "data-raw/sr/2007.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:37",
+   "bytes": 577355,
+   "sha256": "2a71585962c324ee1178388d76c70f9f39e9d38529537eed247915c1b9efdd37"
+  },
+  {
+   "path": "data-raw/sr/2008.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:37",
+   "bytes": 583676,
+   "sha256": "aebbff30a9678cc2192a643a1f0d6a50c030d441549c087526500870c3a8bee9"
+  },
+  {
+   "path": "data-raw/sr/2009.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:37",
+   "bytes": 597043,
+   "sha256": "9acc3f21d96e35356c13fa1166f6435675d361d03ff616ade49a7e6cbc054f35"
+  },
+  {
+   "path": "data-raw/sr/2010.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:37",
+   "bytes": 618821,
+   "sha256": "1ee1877a5f2a11f252ac4bb2e25771fa27222b74a0f99f8f592f31c7bd32dbca"
+  },
+  {
+   "path": "data-raw/sr/2011.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:37",
+   "bytes": 613498,
+   "sha256": "a38bd1e2e416dd206215f6a0936918e265432953ee4a9c371355c6c9a1e6f55c"
+  },
+  {
+   "path": "data-raw/sr/2012.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:37",
+   "bytes": 630843,
+   "sha256": "df79272262fcdcbcf8e7a2ba9fba4ff41d9b2af6428402067652b74331b6c0e2"
+  },
+  {
+   "path": "data-raw/sr/2013.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:37",
+   "bytes": 646605,
+   "sha256": "173a2f4534c8af4a73aa41d13d22ac3be2685a268abc0cf88c1f3e1554ee5d24"
+  },
+  {
+   "path": "data-raw/sr/2014.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:37",
+   "bytes": 664687,
+   "sha256": "fa39721a341f2802d50e61665955c4af7f5bf6c27a6347581073aa07c3718dc2"
+  },
+  {
+   "path": "data-raw/sr/2015.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:37",
+   "bytes": 691691,
+   "sha256": "73d6b424067b6a893ea5c05313490e384dd294150a73d812bc48e42ade28e2b3"
+  },
+  {
+   "path": "data-raw/sr/2016.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:38",
+   "bytes": 902968,
+   "sha256": "d185a976ed4baaba1836d7fc0fc011459735a4d10c6b62cb6b457dae1eb79c2c"
+  },
+  {
+   "path": "data-raw/sr/2017.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:38",
+   "bytes": 983176,
+   "sha256": "f91ac796f59793dbc2066f5811b9fc5fcc9d1147fd3be841d08902d2b558b280"
+  },
+  {
+   "path": "data-raw/sr/2018.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:38",
+   "bytes": 1018503,
+   "sha256": "74c38d2cc0d661cbdf977f1f3ad2a3b01787ce4ff14451e3d3f6363b7db24fc6"
+  },
+  {
+   "path": "data-raw/sr/2019.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:38",
+   "bytes": 1019769,
+   "sha256": "2daf199c1b3eb988fc7560ee9a303eb24ac07091d045bfdb4e6f5fcc397a528a"
+  },
+  {
+   "path": "data-raw/sr/2020.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:38",
+   "bytes": 1005342,
+   "sha256": "af4279e0017e18b11507a7b2e77bca7f12d5e152a53b0a564627e0021c76895e"
+  },
+  {
+   "path": "data-raw/sr/2021.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:38",
+   "bytes": 971526,
+   "sha256": "fc0b253272f2ba58ae74ee388e7d9c4148bef5cfb85e07c8a35052736773be13"
+  },
+  {
+   "path": "data-raw/sr/2022.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:38",
+   "bytes": 1004815,
+   "sha256": "ca4715a59a84c3181c52f49bc00639d8ebc4a962f6fcd57380e071a0bfccd7cf"
+  },
+  {
+   "path": "data-raw/sr/2023.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:38",
+   "bytes": 994570,
+   "sha256": "9c544f32443f282096db24bcae43844472dc983d3fadb8de45c4f204b71d08ba"
+  },
+  {
+   "path": "data-raw/sr/2024.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:38",
+   "bytes": 1034083,
+   "sha256": "38b5d66e820cf000a2db13f6b771a5b2b712775499548478c56372ca09fdea84"
+  },
+  {
+   "path": "data-raw/sr/2025.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:38",
+   "bytes": 1033307,
+   "sha256": "9ea82929eb3af4484943100562b2fff76f14eb8072c03e03123bb448fb9e43b8"
+  },
+  {
+   "path": "data-raw/sr/2026.csv",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
+   "fetched_by": "download roster_<season>.csv",
+   "fetched": "2026-12-17T12:17:38",
+   "bytes": 1010390,
+   "sha256": "7a2ad45150a07fe0e96e15a8af45f49fe2a79e2e4db7d3c24ca2090b7610beac"
+  },
+  {
+   "path": "data-raw/wd_awards.json",
+   "source": "https://query.wikidata.org/ (Wikidata, CC0)",
+   "fetched_by": "tools/fetch_wikidata.py",
+   "fetched": "2026-10-19T23:27:45",
+   "bytes": 78531,
+   "sha256": "006ffe08a005a91f9ae9aa20cf3810a8c7b92e7509f6e5ac4d6655c69805e76f"
+  },
+  {
+   "path": "data-raw/wd_bio.json",
+   "source": "https://query.wikidata.org/ (Wikidata, CC0)",
+   "fetched_by": "tools/fetch_wikidata.py",
+   "fetched": "2026-10-19T23:27:45",
+   "bytes": 7430717,
+   "sha256": "85801ab5f9fd6e8dbb845f004407ae2e6461e6026fcc188b6e853355ed5e95c0"
+  },
+  {
+   "path": "data-raw/wd_hof.json",
+   "source": "https://query.wikidata.org/ (Wikidata, CC0)",
+   "fetched_by": "tools/fetch_hof.py",
+   "fetched": "2026-10-20T10:46:20",
+   "bytes": 14207,
+   "sha256": "923c4c5385ddc8bc965a716efacfd42888f5eec787698343dfa748269a0dd89b"
+  },
+  {
+   "path": "data-raw/wiki_infobox.jsonl.gz",
+   "source": "https://en.wikipedia.org/ (Wikipedia, CC BY-SA 4.0)",
+   "fetched_by": "tools/fetch_wiki.py",
+   "fetched": "2026-10-20T11:47:32",
+   "bytes": 6897428,
+   "sha256": "a5a19de2d051ca48ac07221c151cd8dc8d0c239690e54dcbf87e873736ac44c4"
+  }
+ ],
+ "repo_files": [
+  {
+   "path": "data/hoops-rooms/<0-255>.json",
+   "source": "repo"
+  },
+  {
+   "path": "data/hoops.json",
+   "source": "repo"
+  },
+  {
+   "path": "data/mlb-rooms/<0-255>.json",
+   "source": "repo"
+  },
+  {
+   "path": "data/mlb.json",
+   "source": "repo"
+  },
+  {
+   "path": "data/model/person.json",
+   "source": "repo"
+  },
+  {
+   "path": "data/nfl.json",
+   "source": "repo"
+  },
+  {
+   "path": "data/nhl-rooms/<0-255>.json",
+   "source": "repo"
+  },
+  {
+   "path": "data/nhl.json",
+   "source": "repo"
+  },
+  {
+   "path": "data/olympics-rooms/<0-255>.json",
+   "source": "repo"
+  },
+  {
+   "path": "data/olympics.json",
+   "source": "repo"
+  },
+  {
+   "path": "data/room_fixes.json",
+   "source": "repo"
+  },
+  {
+   "path": "data/rooms/<0-255>.json",
+   "source": "repo"
+  },
+  {
+   "path": "index.html",
+   "source": "repo"
+  }
+ ],
+ "missing": [
+  {
+   "input": "data-raw/geo/us_cities.csv",
+   "used_by": "build_mlb",
+   "source": "https://github.com/kelvins/US-Cities-Database",
+   "without_it": "US birthplaces get no map pin"
+  },
+  {
+   "input": "data-raw/lahman/Schools.csv",
+   "used_by": "build_mlb",
+   "source": "https://sabr.org/lahman-database/",
+   "without_it": "college names (all but the West Virginia fallback)"
+  },
+  {
+   "input": "data-raw/lahman/Pitching.csv",
+   "used_by": "build_mlb",
+   "source": "https://sabr.org/lahman-database/",
+   "without_it": "pitchers' career stats"
+  },
+  {
+   "input": "python:geonamescache",
+   "used_by": "build_mlb",
+   "source": "https://pypi.org/project/geonamescache/",
+   "without_it": "birthplaces outside the US get no map pin"
+  }
+ ]
+}
