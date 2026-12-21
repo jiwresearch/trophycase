@@ -270,6 +270,35 @@ def names_over_time(t, known):
                 elif [n, a, b] not in out: out.append([n, a, b])
     return sorted(out, key=lambda x: x[1])
 bare = lambda t: re.sub(r"\s*\(.*\)$", "", t)
+def gridiron_history(t):
+    """An NFL franchise's names over time from its 'Infobox gridiron football team': the former names in hist_misc, each with
+    its years, and the current name from hist_yr ("1946–1995, 1999": the Browns' two eras), the last era open-ended.
+    names_over_time reads only names the wing files use and never dates the current one, so 19 current franchises had no
+    history and Washington's stopped at the Football Team (2021). None when the article has no such infobox."""
+    box = BOX.get(t, "")
+    if not re.search(r"\{\{\s*Infobox (?:gridiron football|NFL) team", box, re.I): return None
+    def field(k):
+        m = re.search(r"\n\|\s*" + k + r"\s*=([^\n]*(?:\n(?!\s*\|)[^\n]*)*)", box)
+        return plainbox(m[1]) if m else ""
+    def spans(x):
+        out = []
+        for a, b in re.findall(r"(" + YR + r")(?:\s*[–-]\s*(" + YR + r"|\d\d(?!\d)|present))?", x):
+            out.append([int(a), None if b == "present" else int(b) if len(b) == 4 else int(a[:2] + b) if b else int(a)])
+        return out
+    out = []
+    for ln in "\n".join(field(k) for k in ("hist_misc", "hist_misc2", "hist_misc3")).split("\n"):
+        if not ln.strip().startswith("*") or ln.strip().startswith("**"): continue
+        m = re.match(r"[*\s]*(.+?)\s*\((" + YR + r"[^)]*)\)", ln.strip())
+        if not m: continue
+        n = re.sub(r'["\']', "", m[1]).strip()
+        out += [[n, a, b] for a, b in spans(m[2])]
+    name = plainbox(field("name")).strip() or bare(t)
+    cur = spans(field("hist_yr"))
+    if not cur:
+        return sorted(out, key=lambda x: x[1]) or None
+    for i, (a, b) in enumerate(cur):
+        out.append([name, a, None if i == len(cur) - 1 else (b if b != a or i < len(cur) - 1 else a)])
+    return sorted(out, key=lambda x: (x[1], x[2] or 9999))
 MERGED = {"Card-Pitt", "Steagles", "Phil-Pitt Steagles"}              # two clubs sharing one wartime season, not a franchise
 def current(t):
     """'History of the Detroit Lions' is about the Detroit Lions."""
@@ -318,7 +347,7 @@ def add_wiki_team(w, t):
     if not lg: lg, lq = next(((a, b) for a, b in (league_of((T.get(x) or {}).get("qid")) for x in GROUP.get((w, t), [])) if a), (None, None))     # a former name's article may carry the league
     lid = add_league(lg, SPORT[w], lq); lg = SHORT.get(lg, lg)
     if lid == CBB: return None                       # men's Division I programs come from tools/load_cbb.py, with their own ids
-    h = HIST.get((w, t)) or []
+    h = (gridiron_history(t) if w == "nfl" else None) or HIST.get((w, t)) or []
     return add_team("wd:" + q, slug(f"{lg if lg in SHORT.values() else SPORT[w]} {t}"), {"league": lid, "sport": SPORT[w], "name": t, "city": town(q), "names": h, "source": wiki(t), "checked": CHECKED}, wikidata=q, wikipedia=t)
 for w, t, u in SAME_NAME:
     review["team"].append({"wing": w, "name": bare(t), "articles": [t, u], "people": 0, "candidates": [], "why": "two articles share this name and an overlapping history; kept as two clubs"})
