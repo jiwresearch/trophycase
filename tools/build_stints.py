@@ -160,7 +160,7 @@ GAME_WEEKS = {"REG", "WC", "DIV", "CON", "SB"}
 WK = collections.defaultdict(lambda: collections.defaultdict(lambda: {"weeks": set(), "act": set(), "status": set(), "jerseys": set()}))
 WK_SKIPPED = collections.Counter()
 for f in sorted(glob.glob(os.path.join(RAW, "weekly", "roster_weekly_*.csv"))):
-    for x in csv.DictReader(open(f, encoding="utf-8")):
+    for x in NR.read_csv(f):                    # "NA" read as missing
         x["season"] = int(x["season"])
         if not x["gsis_id"] and not x["birth_date"]: WK_SKIPPED["no gsis id or birth date"] += 1; continue
         try: k = NR.key_of(x)

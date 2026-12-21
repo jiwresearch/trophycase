@@ -112,15 +112,19 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 # ---------------- read rosters ----------------
+def na(r):
+    """nflverse writes a missing value as the text NA: read it as missing."""
+    return {k: ("" if v == "NA" else v) for k, v in r.items()}
+def read_csv(path): return [na(r) for r in csv.DictReader(open(path, encoding="utf-8"))]
 rows = []
 for f in sorted(glob.glob(os.path.join(RAW, "sr", "*.csv"))):
     y = int(os.path.basename(f)[:4])
-    for r in csv.DictReader(open(f, encoding="utf-8")):
+    for r in read_csv(f):
         r["season"] = y
         rows.append(r)
 print(f"{len(rows)} roster rows, seasons 1920-{CUR_SEASON}")
 
-players_csv = {r["gsis_id"]: r for r in csv.DictReader(open(os.path.join(RAW, "players.csv"), encoding="utf-8")) if r["gsis_id"]}
+players_csv = {r["gsis_id"]: r for r in read_csv(os.path.join(RAW, "players.csv")) if r["gsis_id"]}
 
 # key: gsis_id when present; else name+dob mapped onto a gsis key when one exists for the same person
 namedob_to_gsis = {}
@@ -158,12 +162,57 @@ for nm, lst in by_name.items():
         lo, hi = run[0][0], run[-1][0]
         near = [k for y, k in dated_runs.get(nm, []) if lo - 3 <= y <= hi + 3]
         k = Counter(near).most_common(1)[0][0] if near else f"t:{nm}:{lo}"
+        if not near:
+            # no dated player of this name near the run: when the only one there is started more than 25 seasons before it, the
+            # rows are his, listed in error, and are dropped below (the 2025 Bob Stein, Dick Capp and Ernie Koy rows)
+            old = {k_ for y_, k_ in dated_runs.get(nm, [])}
+            if len(old) == 1 and min(y_ for y_, _ in dated_runs[nm]) < lo - 25: k = old.pop()
         for y, t in run: nodob_key[(nm, y, t)] = k
 
-# nflverse writes a missing college as the text "NA" (R's missing value), in players.csv and in the 2025-26 rosters. Read as a
-# college it hid the Wikipedia fallback for 492 rooms that began in 2010 or later. "No College", "None" mean none, and stay.
-MISSING = ("", "NA")
+# "NA" (nflverse's missing value) is read as missing by read_csv() above, in every field
 by_esb = {r["esb_id"]: r for r in players_csv.values() if r.get("esb_id")}
+# ---------------- impossible rows ----------------
+# A row more than MAX_SPAN seasons after the person's first season, or for a season after his recorded death, is a source
+# error (nflverse's 2025 rosters list Bob Stein, Dick Capp and Ernie Koy, players of the 1960s and 70s, as reserves). They are
+# left out and logged.
+MAX_SPAN = 25
+def _death_years():
+    out = {}
+    p = os.path.join(RAW, "wiki_infobox.jsonl.gz")
+    if not os.path.exists(p): return out
+    import gzip, json
+    for line in gzip.open(p, "rt", encoding="utf-8"):
+        x = json.loads(line)
+        m = re.search(r"\|\s*death_date\s*=\s*(?:\{\{[^|}]*\|\s*(?:df=\w+\|\s*|mf=\w+\|\s*)?)?[^0-9|}]*?(\d{4})", x.get("infobox") or "")
+        if m and x.get("pfr"): out[x["pfr"].split("/")[-1]] = int(m[1])
+    return out
+DEATH = _death_years()
+_first, _pfr = {}, {}
+for r in rows:
+    k = key_of(r); _first[k] = min(_first.get(k, 9999), r["season"])
+    pf = r["pfr_id"] or (players_csv.get(r["gsis_id"]) or {}).get("pfr_id", "")
+    if pf: _pfr[k] = pf
+# a long career is not an error: the span rule applies only to a row more than GAP seasons after the person's previous one
+# (George Blanda played 1949-1975)
+GAP = 5
+_seen_before = {}
+REJECTED = []
+_kept = []
+_last = {}                  # person -> his last season kept so far (rows are taken in season order)
+for r in sorted(rows, key=lambda r: r["season"]):
+    k = key_of(r); d = DEATH.get(_pfr.get(k, "")); pv = _last.get(k)
+    if pv == r["season"]: pv = max((s for s in _seen_before.get(k, ()) if s < r["season"]), default=None)
+    why = (f"{r['season'] - _first[k]} seasons after his first ({_first[k]}), {r['season'] - pv if pv else '-'} after his previous"
+           if r["season"] - _first[k] > MAX_SPAN and (pv is None or r["season"] - pv > GAP) else
+           f"after his death ({d})" if d and r["season"] > d else None)
+    if why: REJECTED.append((r["season"], r["team"], r["status"], r["full_name"], r["gsis_id"], k, why))
+    else:
+        _kept.append(r)
+        if _last.get(k) != r["season"]: _seen_before.setdefault(k, set()).add(r["season"]); _last[k] = r["season"]
+rows = _kept
+for x in REJECTED: print("rejected roster row:", *x[:5], "-", x[6])
+print(f"{len(REJECTED)} impossible roster rows left out")
+
 P = {}
 seen_team_season = set()
 for r in rows:
@@ -179,7 +228,7 @@ for r in rows:
     p["codes"].add((canon(r["team"]), r["season"]))
     if r["position"]: p["pos"][r["position"]] += 1
     if r["jersey_number"] not in ("", "0") and r["season"] >= p["jy"]: p["jersey"], p["jy"] = r["jersey_number"], r["season"]
-    if r["college"] not in MISSING: p["college"] = r["college"]
+    if r["college"]: p["college"] = r["college"]
     if r.get("esb_id"): p["esb"] = r["esb_id"]
     if r["pfr_id"]: p["pfr"] = r["pfr_id"]
     if r["gsis_id"]: p["gsis"] = r["gsis_id"]
@@ -190,17 +239,17 @@ for p in P.values():
     pc = players_csv.get(p["gsis"]) or by_esb.get(p.get("esb", "")) or players_csv.get(p.get("esb", ""))
     if pc:
         p["pfr"] = p["pfr"] or pc["pfr_id"]
-        p["college"] = pc["college_name"] if pc["college_name"] not in MISSING else p["college"]
+        p["college"] = pc["college_name"] or p["college"]
         p["display"] = pc["display_name"]
         if pc.get("draft_year"): p["draft"] = (pc["draft_year"], pc["draft_round"], pc["draft_pick"], pc["draft_team"])
 # still no college: nflverse's weekly rosters (2010 on, data-raw/weekly/) carry a college column too, often filled where the
 # season rosters and players.csv say "NA"
-_need = {p["gsis"]: p for p in P.values() if p["college"] in MISSING and p["gsis"]}
+_need = {p["gsis"]: p for p in P.values() if not p["college"] and p["gsis"]}
 if _need:
     for f in sorted(glob.glob(os.path.join(RAW, "weekly", "roster_weekly_*.csv"))):
-        for r in csv.DictReader(open(f, encoding="utf-8")):
+        for r in read_csv(f):
             p = _need.get(r["gsis_id"])
-            if p is not None and r["college"] not in MISSING: p["college"] = r["college"]
+            if p is not None and r["college"]: p["college"] = r["college"]
 print(f"{len(P)} distinct players")
 
 # ---------------- which rostered person a room is about ----------------

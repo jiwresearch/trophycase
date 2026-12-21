@@ -196,9 +196,12 @@ i = html.index("const A = [") + len("const A = ")
 CURATED, _ = json.JSONDecoder().raw_decode(html[i:])
 cur_names = {norm(a["name"]) for a in CURATED}
 taken = {a["id"] for a in CURATED}
-for f_ in ("nfl.json", "mlb.json", "hoops.json", "olympics.json"):
+for f_ in ("nfl.json", "mlb.json", "hoops.json"):
     p = os.path.join(ROOT, "data", f_)
     if os.path.exists(p): taken |= {r[0] for r in json.load(open(p, encoding="utf-8"))["rows"]}
+# The Olympics wing is built after this one: its ids come from the person register (every id ever published, any wing), not
+# from data/olympics.json, so the two builds no longer read each other's output.
+taken |= {r for r, e in json.load(open(os.path.join(ROOT, "data", "model", "person.json"), encoding="utf-8"))["people"].items() if e["wing"] != "nhl"}
 
 pre, stats, done_titles = [], Counter(), set()
 for k, b in bio.items():
@@ -257,7 +260,7 @@ for k, b in bio.items():
         if re.search(r"Olympic", comp) and not re.search(r"Youth", comp):
             yy = years_in(plain((m_.group(2) or "").split("|")[0]))
             if yy: oly.add((kind_, yy[0]))
-    for color, yy in oly: add(f"Olympic {color} medal", "medal", "International", [yy])
+    for color, yy in sorted(oly, key=lambda c: (c[1], c[0])): add(f"Olympic {color} medal", "medal", "International", [yy])
     if hof_y is not None or "Hockey Hall of Fame inductees" in x.get("cats", []):
         add("Hockey Hall of Fame", "plaque", H, [hof_y] if hof_y else [])
     if "IIHF Hall of Fame inductees" in x.get("cats", []): add("IIHF Hall of Fame", "plaque", H, [])

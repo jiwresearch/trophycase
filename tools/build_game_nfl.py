@@ -74,7 +74,7 @@ def raw_sb_status():
             codes = RAW_CODES.get(c, {c}) if not (c == "BAL" and y < 1984) else {"BAL"}
             for f in (os.path.join(ROOT, "data-raw", "sr", f"{y}.csv"), os.path.join(ROOT, "data-raw", "weekly", f"roster_weekly_{y}.csv")):
                 if not os.path.exists(f): continue
-                for x in csv.DictReader(open(f, encoding="utf-8")):
+                for x in read_csv(f):
                     if x["team"] in codes and x["gsis_id"]: _RAW_SB[(x["gsis_id"], y)].add(x["status"])
     return _RAW_SB
 TITLE_STATUS = collections.Counter()
@@ -95,7 +95,7 @@ def raw_index():
     if not _RAW:
         last, by = {}, collections.defaultdict(set)
         for f in sorted(glob.glob(os.path.join(ROOT, "data-raw", "sr", "*.csv"))):
-            for x in csv.DictReader(open(f, encoding="utf-8")):
+            for x in read_csv(f):
                 g = x["gsis_id"]
                 if not g: continue
                 y = int(x["season"]); last[g] = max(last.get(g, 0), y); by[(g, y)].add((x["team"], x["status"]))
@@ -108,6 +108,9 @@ NOT_SEASON = re.compile(r"Hall of Fame|Hall of Honor|All-Time|Anniversary|retire
 CREDIT = ("Rosters, jersey numbers, roster status and weeks: nflverse (nflverse-data), CC BY 4.0, https://github.com/nflverse/nflverse-data. "
           "Awards, colleges and team names: Wikipedia (CC BY-SA 4.0) and Wikidata (CC0).")
 
+def read_csv(path):
+    """A raw nflverse file, with "NA" (its missing value) read as missing, as tools/nfl_rosters.py reads them."""
+    return [{k: ("" if v == "NA" else v) for k, v in r.items()} for r in csv.DictReader(open(path, encoding="utf-8"))]
 def rj(*p): return json.load(open(os.path.join(ROOT, *p), encoding="utf-8"))
 def years(s):
     out = []
@@ -160,7 +163,7 @@ def raw_codes(fid, y, TEAM, NAMES):
         for f in glob.glob(os.path.join(ROOT, "data-raw", "sr", "*.csv")):
             yy = int(os.path.basename(f)[:4])
             if yy >= FROM: continue
-            for x in csv.DictReader(open(f, encoding="utf-8")): _TN["codes"][yy].add(x["team"])
+            for x in read_csv(f): _TN["codes"][yy].add(x["team"])
     out = set()
     for c in _TN["codes"][y]:
         n = _TN["f"](c, y)
@@ -197,7 +200,7 @@ def build(code, pre=False):
         if missing: PRE_STATS["stint people with no room (left out)"] += len(missing); ids = [p for p in ids if p in row]
 
     # draft: nflverse's players table by Pro Football Reference id, else the player's own infobox
-    pcsv = {r["pfr_id"]: r for r in csv.DictReader(open(os.path.join(ROOT, "data-raw", "players.csv"), encoding="utf-8")) if r["pfr_id"]}
+    pcsv = {r["pfr_id"]: r for r in read_csv(os.path.join(ROOT, "data-raw", "players.csv")) if r["pfr_id"]}
     pfr = {p: EXT.get(p, {}).get("pro_football_reference") for p in ids}
     # a room with no Pro Football Reference id (the featured rooms): the one players-table row with its name and first season
     by_name = collections.defaultdict(list)

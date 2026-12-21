@@ -59,7 +59,7 @@ if os.path.exists(_ap):
     for k_, b_ in _bio_raw.items():
         if b_.get("name"): _n2p[award_lists.norm(b_["name"])].append(k_.split("/")[-1])
     _car = {}
-    for r in csv.DictReader(open(os.path.join(RAW, "players.csv"), encoding="utf-8")):
+    for r in read_csv(os.path.join(RAW, "players.csv")):
         if r["pfr_id"] and r["rookie_season"] and r["last_season"]:
             _car[r["pfr_id"]] = (int(r["rookie_season"]), int(r["last_season"]))
     _pages = [json.loads(l) for l in gzip.open(_ap, "rt", encoding="utf-8")]
@@ -278,6 +278,9 @@ LIST_STATS = defaultdict(lambda: [0, 0])  # award -> [players given it from the 
 ids = set()
 skipped_curated = []
 stats = Counter()
+import person_register
+REG = person_register.Register()          # data/model/person.json: a person already published keeps his room id
+CUR_IDS = {a["id"] for a in CUR}
 for k, p in P.items():
     name = p.get("display") or p["names"].most_common(1)[0][0]
     seasons = sorted(p["seasons"])
@@ -407,12 +410,8 @@ for k, p in P.items():
     col = p["college"] or ("; ".join(W.get("colleges") or [W.get("college", "")]) if W else "") or ""
     col = "; ".join(COLLEGE_ALIAS.get(c.strip(), c.strip()) for c in col.split(";")) if col else ""
     pos = p["pos"].most_common(1)[0][0] if p["pos"] else ""
-    base = slug(name) or "player"
-    pid = base
-    if pid in ids or pid in {a["id"] for a in CUR}:
-        pid = f"{base}-{y0}"
-        n = 2
-        while pid in ids: pid = f"{base}-{y0}-{n}"; n += 1
+    pid = person_register.assign(REG, "nfl", {"gsis": p["gsis"], "pfr": p["pfr"], "nflverse_key": None if k.startswith("g:") else k},
+                                 name, slug(name) or "player", y0, ids | CUR_IDS)
     ids.add(pid)
     wv = []
     if pl and pl[1] == "West Virginia": wv.append("born")
@@ -477,6 +476,11 @@ for an, (n_, agree) in sorted(LIST_STATS.items(), key=lambda kv: -kv[1][0]):
     print(f"  {an:42s} {n_:5d} | {agree:5d} ({100*agree/max(n_,1):.0f}%)")
 with_aw = sum(1 for r in out if r["awards"]); print(f"\nPlayers with at least one trophy: {with_aw} of {len(out)} ({100*with_aw/len(out):.0f}%)")
 print(f"Skipped {len(skipped_curated)} already curated:", skipped_curated[:40])
+
+REG.save()
+print(f"person register: {REG.reused} room ids reused, {len(REG.added)} new {REG.added[:20]}, {len(REG.renamed)} new names {REG.renamed[:10]}")
+_gone = sorted(r for r, e in REG.people.items() if e["wing"] == "nfl" and r not in ids)
+print(f"registered NFL rooms this build didn't make: {len(_gone)} {_gone[:30]}")
 
 # Site policy: no Russia-born athletes, no Russian awards (see tools/exclude_russia.py).
 import subprocess as _sp, sys as _sys

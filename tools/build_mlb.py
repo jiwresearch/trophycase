@@ -290,7 +290,9 @@ def team_in(p, y):
     best = [t for t, ys in p["team_seasons"].items() if y in ys]
     return best[0] if best else p["teams"][-1]
 def franchise_of(p, nm):
-    for (y, tid) in p["codes"]:
+    # in season order: a set's order changes from run to run, and a name two franchises used (Cincinnati Reds, Washington
+    # Senators) would otherwise give either one
+    for (y, tid) in sorted(p["codes"]):
         t = team_info[(y, tid)]
         if t["name"] == nm: return t["franchID"]
     return nm
@@ -417,6 +419,8 @@ for pid, p in P.items():
 # most decorated first, so they get the plain room id when two players share a name
 pre.sort(key=lambda t: (-sum(w.get("x", 1) for w in t[6]), t[3]))
 out, ids, skipped_curated, stats = [], set(), [], Counter()
+import person_register
+REG = person_register.Register()          # data/model/person.json: a person already published keeps his room id
 for pid, p, name, y0, y1, aw_years, awards in pre:
     dup = None
     for a in cur_by_name.get(norm(name), []):
@@ -432,11 +436,8 @@ for pid, p, name, y0, y1, aw_years, awards in pre:
     if pl: stats["with_birthplace"] += 1
     pos = p["pos"].most_common(1)[0][0] if sum(p["pos"].values()) else ""
     col = "; ".join(COLL.get(pid, []))
-    base = slug(name) or pid
-    rid = base
-    if rid in ids or rid in taken:
-        rid = f"{base}-{y0}"; n = 2
-        while rid in ids or rid in taken: rid = f"{base}-{y0}-{n}"; n += 1
+    rid = person_register.assign(REG, "mlb", {"lahman": pid, "baseball_reference": pe.get("bbrefID") or None, "retrosheet": pe.get("retroID") or None},
+                                 name, slug(name) or pid, y0, ids | taken)
     ids.add(rid)
     wv = []
     if pl and pl[1] == "West Virginia": wv.append("born")
@@ -491,6 +492,10 @@ print("Not shown (weekly/monthly/fan awards):", sum(skipped_aw.values()), "rows"
 print(f"Skipped {len(skipped_curated)} already curated:", skipped_curated)
 
 # Site policy: no Russia-born athletes, no Russian awards (see tools/exclude_russia.py).
+REG.save()
+print(f"person register: {REG.reused} room ids reused, {len(REG.added)} new {REG.added[:20]}, {len(REG.renamed)} new names {REG.renamed[:10]}")
+_gone = sorted(r for r, e in REG.people.items() if e["wing"] == "mlb" and r not in ids)
+print(f"registered baseball rooms this build didn't make: {len(_gone)} {_gone[:30]}")
 import subprocess as _sp, sys as _sys
 _sp.run([_sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "fix_pins.py")], check=True)   # known wrong map pins
 _sp.run([_sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "fix_rooms.py")], check=True)  # wrong links, merged rooms, garbled names (data/room_fixes.json)

@@ -184,3 +184,7 @@ def run(name, rooms_dir):
 if __name__ == "__main__":
     for name, rooms in (("nfl.json", "rooms"), ("mlb.json", "mlb-rooms"), ("hoops.json", "hoops-rooms"), ("olympics.json", "olympics-rooms"), ("nhl.json", "nhl-rooms")):
         if os.path.exists(os.path.join(ROOT, "data", name)): run(name, rooms)
+    # every room id now on the site becomes permanent in the person register (data/model/person.json); see tools/person_register.py
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import person_register
+    if os.path.exists(person_register.PATH): person_register.claim_all()
