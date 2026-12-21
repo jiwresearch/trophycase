@@ -597,8 +597,11 @@ if not review["id_conflict"]: del review["id_conflict"]
 # the room's own article lists them (infoboxes list schools in the order attended), else in the order the source gave.
 # A room whose college is "No College" or "None" has an empty list and none: true.
 person_college = {}
-for r in D["nfl"]["rows"]:
-    raw = [c for c in D["nfl"]["colleges"][r[8]].split("; ") if c not in ("", "—", "NA", "Unknown")]      # "Unknown": no information, not "none"
+NFL_COLLEGES = [(r[0], D["nfl"]["colleges"][r[8]].split("; ")) for r in D["nfl"]["rows"]]
+NFL_COLLEGES += [(a["id"], a.get("colleges") or (a.get("college") or "").split("; ")) for a in FEATURED if a["sport"] == "Football"]   # featured rooms
+for rid, names_ in NFL_COLLEGES:
+    r = [rid]
+    raw = [c for c in names_ if c not in ("", "—", "NA", "Unknown")]      # "Unknown": no information, not "none"
     if not raw: continue
     if all(c in NO_COLLEGE for c in raw): person_college[r[0]] = {"colleges": [], "none": True}; continue
     got = [[mine(r[0], c) if not isinstance(mine(r[0], c), list) else None, c] for c in raw if c not in NO_COLLEGE]
