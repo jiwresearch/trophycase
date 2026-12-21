@@ -272,6 +272,7 @@ def make_line(pos, teams, era, awards):
 
 # ---------------- assemble ----------------
 out = []
+LIST_ONLY = ("Walter Payton Man of the Year",)   # awards whose list page is complete and names only the winners
 LIST_STATS = defaultdict(lambda: [0, 0])  # award -> [players given it from the list, of those whose own page also lists it]
 ids = set()
 skipped_curated = []
@@ -379,6 +380,16 @@ for k, p in P.items():
             if n > 1: w["x"] = n
             awards.append(w)
             if nm == "Pro Football Hall of Fame": hof = True
+    # Awards whose list page names every winner: a year the list doesn't give this player is not his. Infoboxes list team
+    # nominees for the Walter Payton Man of the Year (Phil Simms 1993, Bryan Scott 2012).
+    for an in LIST_ONLY:
+        w = next((w for w in awards if w["n"] == an), None)
+        if w is None or an not in AWARD_LISTS: continue
+        ok = set(AWARDS_BY_PFR.get(p["pfr"], {}).get(an, set())) | (set(AWARDS_BY_PFR.get(b["pfr"], {}).get(an, set())) if b else set())
+        ys = [y for y in expand_years(w["y"]) if y in ok]
+        if not ys: awards.remove(w); continue
+        w["y"] = compress_years(ys); w.pop("x", None)
+        if len(ys) > 1: w["x"] = len(ys)
     if not hof and p["pfr"] and p["pfr"] in WD_HOF:
         t = WD_HOF[p["pfr"]].get("t", "")
         awards.append({"n": "Pro Football Hall of Fame", "k": "plaque", "c": "Honors & Service", "y": t})

@@ -105,6 +105,9 @@ RULES = [
     (r"comeback player of the year", "NFL Comeback Player of the Year", "statue", "Individual"),
     (r"afl rookie of the year", "AFL Rookie of the Year", "statue", "Individual"),
     (r"rookie of the year", "Rookie of the Year", "statue", "Individual"),
+    # The NFLPA's Byron "Whizzer" White NFL Man of the Year (now the Alan Page Community Award) is a different award: its infobox
+    # name contains "NFL Man of the Year", which put Charlie Batch, Ray May and 14 others on the Walter Payton list.
+    (r"whizzer", 'Byron "Whizzer" White Award (NFLPA)', "plaque", "Honors & Service"),
     (r"walter payton (?:nfl )?man of the year|nfl man of the year", "Walter Payton Man of the Year", "plaque", "Honors & Service"),
     (r"first[- ]team all[- ]pro|^all[- ]pro\b|^\d+× all[- ]pro", "First-team All-Pro", "statue", "Individual"),
     (r"second[- ]team all[- ]pro", "Second-team All-Pro", "star", "Selections"),
