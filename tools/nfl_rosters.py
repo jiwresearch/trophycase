@@ -160,6 +160,10 @@ for nm, lst in by_name.items():
         k = Counter(near).most_common(1)[0][0] if near else f"t:{nm}:{lo}"
         for y, t in run: nodob_key[(nm, y, t)] = k
 
+# nflverse writes a missing college as the text "NA" (R's missing value), in players.csv and in the 2025-26 rosters. Read as a
+# college it hid the Wikipedia fallback for 492 rooms that began in 2010 or later. "No College", "None" mean none, and stay.
+MISSING = ("", "NA")
+by_esb = {r["esb_id"]: r for r in players_csv.values() if r.get("esb_id")}
 P = {}
 seen_team_season = set()
 for r in rows:
@@ -175,16 +179,18 @@ for r in rows:
     p["codes"].add((canon(r["team"]), r["season"]))
     if r["position"]: p["pos"][r["position"]] += 1
     if r["jersey_number"] not in ("", "0") and r["season"] >= p["jy"]: p["jersey"], p["jy"] = r["jersey_number"], r["season"]
-    if r["college"]: p["college"] = r["college"]
+    if r["college"] not in MISSING: p["college"] = r["college"]
+    if r.get("esb_id"): p["esb"] = r["esb_id"]
     if r["pfr_id"]: p["pfr"] = r["pfr_id"]
     if r["gsis_id"]: p["gsis"] = r["gsis_id"]
     if r["season"] == CUR_SEASON and r["status"] in ("ACT", "RES", "DEV", "INA", "EXE", "PUP", "NWT", "SUS"): p["status_cur"] = r["status"]
 
 for p in P.values():
-    pc = players_csv.get(p["gsis"])
+    # a roster row without a gsis id still carries the Elias id, and players.csv files some players under it (Al-Jay Henderson)
+    pc = players_csv.get(p["gsis"]) or by_esb.get(p.get("esb", "")) or players_csv.get(p.get("esb", ""))
     if pc:
         p["pfr"] = p["pfr"] or pc["pfr_id"]
-        p["college"] = pc["college_name"] or p["college"]
+        p["college"] = pc["college_name"] if pc["college_name"] not in MISSING else p["college"]
         p["display"] = pc["display_name"]
         if pc.get("draft_year"): p["draft"] = (pc["draft_year"], pc["draft_round"], pc["draft_pick"], pc["draft_team"])
 print(f"{len(P)} distinct players")

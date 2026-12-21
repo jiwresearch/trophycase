@@ -485,6 +485,29 @@ for w in ("nfl", "mlb", "hoops"):
         cs = [c for c in D[w]["colleges"][r[8]].split("; ") if c not in ("", "—") and c not in NO_COLLEGE]
         if cs: ROOMS.append((w, r[0], int(r[10][:4]), cs, [(D[w]["awards"][x[0]][0]) for x in r[12]]))
 def mine(pid, n): return names["college"][n] or person_link.get(pid, {}).get("college", {}).get(n)
+# 0. nflverse's own spelling. Its players table writes Ohio's school "Miami (Ohio)" or "Miami, O." (64 rows) and the University
+# of Miami plain "Miami": all 76 plain-"Miami" rows that carry a conference say ACC, none MAC. The season rosters before 1970
+# also write Ohio's players plain "Miami", so only a player whose players-table entry says plain "Miami" is settled this way.
+PCSV = list(csv.DictReader(open(os.path.join(RAW, "players.csv"), encoding="utf-8")))
+PC_PFR = {r["pfr_id"]: r for r in PCSV if r["pfr_id"]}
+_pn = lambda n: re.sub(r"[^a-z]", "", re.sub(r"\b(jr|sr|ii|iii|iv)\b", "", (n or "").lower()))
+PC_NAME = collections.defaultdict(list)
+for r in PCSV:
+    if r["rookie_season"]: PC_NAME[(_pn(r["display_name"]), int(r["rookie_season"]))].append(r)
+NFL_NAME = {r[0]: r[1] for r in D["nfl"]["rows"]}
+NFLVERSE_PLAIN = {"Miami": "university-of-miami"}
+def players_row(pid, y):
+    """The room's row in nflverse's players table: by its Pro Football Reference id, else the one row with its name and first season."""
+    r = PC_PFR.get(ext["person"].get(pid, {}).get("pro_football_reference", ""))
+    if r: return r
+    c = PC_NAME.get((_pn(NFL_NAME.get(pid)), y), [])
+    return c[0] if len(c) == 1 else None
+for w, pid, y, cs, aw in ROOMS:
+    if w != "nfl": continue
+    for n in cs:
+        if n in NFLVERSE_PLAIN and not mine(pid, n):
+            r = players_row(pid, y)
+            if r and n in r["college_name"].split("; "): link_college(pid, n, NFLVERSE_PLAIN[n], "nflverse spelling")
 CAND = {n: {add_college(q) for q in (VOTES.get(k) or VOTES.get(n) or {})} for n, k in AMBIG_C.items()}
 # 1. the person's own article: the same wording, or the one school left over once the other names are matched
 SEEN_C = collections.defaultdict(collections.Counter)
@@ -570,7 +593,25 @@ for x in cbb_ts.values():
     if c in college and x["conference"]: college[c]["conference"].append([x["season"], x["conference"]])
 for c in college.values(): c["conference"].sort()
 if not review["id_conflict"]: del review["id_conflict"]
-for f, d in (("ids.json", REG.ids), ("place.json", place), ("league.json", league), ("team.json", team), ("college.json", college), ("external_id.json", ext), ("names.json", names), ("person_link.json", person_link), ("review.json", review)): wj(f, d)
+# every NFL room's colleges as a list, each tied to a college id (None where no source settles it), in the order attended when
+# the room's own article lists them (infoboxes list schools in the order attended), else in the order the source gave.
+# A room whose college is "No College" or "None" has an empty list and none: true.
+person_college = {}
+for r in D["nfl"]["rows"]:
+    raw = [c for c in D["nfl"]["colleges"][r[8]].split("; ") if c not in ("", "—", "NA")]
+    if not raw: continue
+    if all(c in NO_COLLEGE for c in raw): person_college[r[0]] = {"colleges": [], "none": True}; continue
+    got = [[mine(r[0], c) if not isinstance(mine(r[0], c), list) else None, c] for c in raw if c not in NO_COLLEGE]
+    own = list((ART.get(r[0]) or {}).get("college", {}).values())
+    pos = {}
+    for k, ids in enumerate(own):
+        for i in ids: pos.setdefault(i, k)
+    order = "one school"
+    if len(got) > 1:
+        if all(g[0] in pos for g in got): got.sort(key=lambda g: pos[g[0]]); order = "as the player's own article lists them"
+        else: order = "as the source lists them (not known to be the order attended)"
+    person_college[r[0]] = {"colleges": got, "order": order}
+for f, d in (("person_college.json", person_college), ("ids.json", REG.ids), ("place.json", place), ("league.json", league), ("team.json", team), ("college.json", college), ("external_id.json", ext), ("names.json", names), ("person_link.json", person_link), ("review.json", review)): wj(f, d)
 print(f"places {len(place)}, teams {len(team)}, colleges {len(college)}, people with an outside id {sum(1 for v in ext['person'].values() if v)}")
 for w in WINGS:
     tot = ok = 0

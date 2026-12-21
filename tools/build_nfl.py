@@ -386,7 +386,7 @@ for k, p in P.items():
     grp = "active" if p["status_cur"] else ("hof" if hof else "past")
     stats[grp] += 1
     if pl: stats["with_birthplace"] += 1
-    col = p["college"] or (W.get("college") if W else "") or ""
+    col = p["college"] or ("; ".join(W.get("colleges") or [W.get("college", "")]) if W else "") or ""
     col = "; ".join(COLLEGE_ALIAS.get(c.strip(), c.strip()) for c in col.split(";")) if col else ""
     pos = p["pos"].most_common(1)[0][0] if p["pos"] else ""
     base = slug(name) or "player"

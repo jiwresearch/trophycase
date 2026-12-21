@@ -213,5 +213,10 @@ def parse(ib):
     if re.fullmatch(r"\d{4}", dy or ""):
         draft = [int(dy), int(dr) if (dr or "").isdigit() else None, int(dp) if (dp or "").isdigit() else None]
     col = plain(f.get("college", ""))
+    # every school in the box, in the order it lists them (the order attended), each without its years: "Clemson (2020–2021)
+    # <br> South Florida (2022)" -> ["Clemson", "South Florida"]
+    bare_col = re.sub(r"\([^()]*\)", " ", col)                                  # the years, even when they wrap onto the next line
+    cols = [c for c in (x.strip(" *•,;") for x in re.split(r"\n|;|,\s+|\s+and\s+", bare_col)) if c and not re.search(r"^[\d–\-\s)]*$|^\)|\d{4}", c)] if col else []
+    cols = list(dict.fromkeys(c for c in cols if "[" not in c and "]" not in c))     # once each; broken link markup left out
     col = re.split(r"\s*\(|\n|,|;| and ", col)[0].strip() if col else ""
-    return {"trophies": trophies, "stats": stats, "draft": draft, "hofy": hofy, "position": plain(f.get("position", "")), "college": col}
+    return {"trophies": trophies, "stats": stats, "draft": draft, "hofy": hofy, "position": plain(f.get("position", "")), "college": col, "colleges": cols}
