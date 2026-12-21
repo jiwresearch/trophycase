@@ -390,7 +390,10 @@ for r in csv.DictReader(open(os.path.join(RAW, "lahman", "Appearances.csv"), enc
 PEOPLE = {r["playerID"]: r for r in csv.DictReader(open(os.path.join(RAW, "lahman", "People.csv"), encoding="utf-8-sig"))}
 person_link = {}
 CLAIMS = collections.defaultdict(list)
+# an outside id a room's article gives wrongly (data/model_decisions.json "outside_ids"): the decision's value replaces it
+ID_FIX = {pid: {k: v for k, v in d.items() if k not in ("wrong", "reason", "source", "checked")} for pid, d in DECISIONS.get("outside_ids", {}).get("rooms", {}).items()}
 def claim(pid, src, val):
+    if pid in ID_FIX and src in ID_FIX[pid]: val = ID_FIX[pid][src]
     if val: CLAIMS[(src, val)].append(pid)
 WRONG = {i for p in DECIDED.values() if p["verdict"] == "wrong link" and p["belongs_to"] for i in p["ids"] if i != p["belongs_to"]}   # rooms whose article is about somebody else
 # Baseball rooms link to Baseball-Reference. Lahman's own player id usually matches that id, but not always, and Lahman sometimes gives

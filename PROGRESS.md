@@ -736,3 +736,138 @@ So "after playing career" is right for 6 of the 48 and wrong for 31, plus the AF
 | tim-collier | Super Bowl 1984 | 1983 | infobox has no career line for the year |
 
 **5. person.json, one person per line.** The register is now written one person per line, in id order, after a short header (`person_register.write`). It's 98,464 lines and 17,484,364 bytes, up from a single 17,385,901-byte line. Loaded back, the content is **identical** to stable-build's `person.json`: the same people, ids, names and links, in the same order (checked with `==` on the parsed JSON). A future add or rename will show as a one- or two-line difference.
+
+## Follow-up 2 (Dec 21, evening): title_status from career lines, the older AFLs, featured title years, two PFR ids
+
+**1–2. title_status from the player's own career lines** (`tools/build_game_nfl.py`; it's rule-driven, with no hand list). The rule only looks at a title that the roster files call "after playing career", meaning one from a season after the player's last on any roster. The builder reads the player's own Wikipedia infobox (the article in `ids.wikipedia`), from `data-raw/wiki_infobox.jsonl.gz`:
+- `pastteams`/`teams` give the playing lines. Each line's team is matched to a franchise through build_entities' article→team table.
+- `pastcoaching`/`pastexec` give the coaching and executive lines.
+
+The rule then decides:
+- **A playing line with the title's champion covers the season, and no coaching or executive line does → "not on roster file".** A starred line (Wikipedia's mark for "offseason or practice squad only") doesn't count.
+- **A coaching or executive line covers the season → left as "after playing career".**
+- **No line covers the season, and the title is one season after the last → "unsettled".** If it's later than that, it stays "after playing career".
+
+The source goes into each pre-2010 file's header, under `sources.career_lines` and `checked.career_lines` (the infobox file's date, 2026-10-20). The per-player article is the record's existing `ids.wikipedia`. The header's `notes.title_status` describes the rule. "unsettled" is a new value for title_status, not a new field.
+
+Applied to all **369** unique "after playing career" titles:
+
+| | one season after the last (the 48) | later (321 more) |
+|---|---|---|
+| playing line with the champion → **not on roster file** | 25 | **3** (Kendyll Pope 2006, Percy Howard 1977, Walter Young 2005) |
+| only a starred line with the champion → **unsettled** (48) / unchanged (later) | 5 | 2 unchanged (Jeff Shoate 2007, Martin Nance 2008) |
+| no line for the season → **unsettled** (48) / unchanged (later) | 11 (2 with no article) | 56 unchanged (e.g. Bobby Mitchell, George Halas, John Elway's executive years) |
+| coaching or executive line → unchanged | 6 (Art Shell, Bennie Thompson, Brian Young, Curly Lambeau, Steve Owen, Tom Landry) | 260 unchanged |
+| moved to its own award (item 3) | 1 (Larry Steinbach) | — |
+
+**This corrects last report's count of 31 players.** Four of them (Cedric James, Marvin Thomas, Tony DiMidio, Na'Shan Goddard) and Howard Simpson's AFL 1965 title only have a *starred* line with the champion that season. My earlier check missed the star. The rule doesn't count those as clear, so they're "unsettled", not "not on roster file". Larry Steinbach's title is now the 1934 league's award (item 3), which carries no title_status. That leaves 25 of the 31.
+
+*Changed to not on roster file (28). The 25 from the 48, plus the 3 marked † from item 2:*
+
+| room | title | files |
+|---|---|---|
+| arnold-harrison | Super Bowl 2008 | pit-pre2010 |
+| billy-miller | Super Bowl 2009 | den-pre2010, hou-pre2010, no-pre2010 |
+| brian-baschnagel | Super Bowl 1985 | chi-pre2010 |
+| brian-witherspoon | Super Bowl 2011 | det-pre2010, jax-pre2010 |
+| carlton-williamson | Super Bowl 1988 | sf-pre2010 |
+| charley-young | Super Bowl 1977 | dal-pre2010 |
+| dan-campbell | Super Bowl 2009 | dal-pre2010, det-pre2010, nyg-pre2010 |
+| james-mungro | Super Bowl 2006 | ind-pre2010 |
+| jeff-fisher | Super Bowl 1985 | chi-pre2010 |
+| jeff-stover | Super Bowl 1989 | sf-pre2010 |
+| jim-eidson | Super Bowl 1977 | dal-pre2010 |
+| jim-finn | Super Bowl 2007 | ind-pre2010, nyg-pre2010 |
+| johnathan-goddard | Super Bowl 2006 | ind-pre2010 |
+| josh-bell | Super Bowl 2010 | den-pre2010, gb-pre2010 |
+| karl-noonan | Super Bowl 1972 | mia-pre2010 |
+| kay-jay-harris | Super Bowl 2007 | lar-pre2010 |
+| kelvin-korver | Super Bowl 1976 | lv-pre2010 |
+| kendyll-pope † | Super Bowl 2006 | ind-pre2010 |
+| mark-simoneau | Super Bowl 2009 | atl-pre2010, no-pre2010, phi-pre2010 |
+| mike-jennings | Super Bowl 2007 | nyg-pre2010 |
+| monte-johnson | Super Bowl 1980 | lv-pre2010 |
+| percy-howard † | Super Bowl 1977 | dal-pre2010 |
+| phil-francis | Super Bowl 1981 | sf-pre2010 |
+| ryan-kuehl | Super Bowl 2007 | cle-pre2010, nyg-pre2010, was-pre2010 |
+| ryan-mcbean | Super Bowl 2012 | pit-pre2010 |
+| todd-shell | Super Bowl 1988 | sf-pre2010 |
+| travis-curtis | Super Bowl 1991 | ari-pre2010, min-pre2010, nyj-pre2010, was-pre2010 |
+| walter-young † | Super Bowl 2005 | car-pre2010 |
+
+*Changed to unsettled (16). The 11 from last time, plus the 5 marked ‡ whose only line with the champion that season is starred (Wikipedia's mark for offseason or practice squad only):*
+
+| room | title | files |
+|---|---|---|
+| brad-dusek | Super Bowl 1982 | was-pre2010 |
+| cedric-james ‡ | Super Bowl 2004 | dal-pre2010, min-pre2010 |
+| charlie-phillips | Super Bowl 1980 | lv-pre2010 |
+| cris-crissy | Super Bowl 1982 | was-pre2010 |
+| dale-mccullers | Super Bowl 1970 | mia-pre2010 |
+| henry-davis | Super Bowl 1974 | nyg-pre2010, pit-pre2010 |
+| howard-simpson ‡ | AFLship 1965 | min-pre2010 |
+| jeff-miller | Super Bowl 1996 | gb-pre2010 |
+| joe-gilliam | Super Bowl 1976 | pit-pre2010 |
+| ken-bungarda | Super Bowl 1981 | sf-pre2010 |
+| marvin-thomas ‡ | Super Bowl 1998 | det-pre2010 |
+| na-shan-goddard ‡ | Super Bowl 2009 | nyg-pre2010, nyj-pre2010, sea-pre2010 |
+| rickey-claitt | Super Bowl 1982 | was-pre2010 |
+| ron-saul | Super Bowl 1982 | ten-pre2010, was-pre2010 |
+| tim-collier | Super Bowl 1984 | ari-pre2010, kc-pre2010, sf-pre2010 |
+| tony-dimidio ‡ | Super Bowl 1968 | kc-pre2010 |
+
+**3. The older AFLs.** "AFL Championship" was given to titles from four earlier leagues of the same name. `tools/wiki_awards.py` now names the league: from the article's link (for example "American Football League (1934)"), or else from a title season outside 1960–1969. The award becomes "AFL Championship (1934 league)", "(1926 league)", "(1936–1937 league)", "(1940–1941 league)", "(1944 league)" or "(1946–1950 league)". The game builder applies the same rule when it reads a room's awards. Like any non-league title, these carry no title_status.
+
+| room | was | now | game files |
+|---|---|---|---|
+| larry-steinbach | AFL Championship 1934 | AFL Championship (1934 league) | ari-, chi-, phi-pre2010 |
+| george-grosvenor | AFL Championship 1934 | AFL Championship (1934 league) | ari-, chi-pre2010 |
+| tony-kaska | AFL Championship 1934 | AFL Championship (1934 league) | det-pre2010 |
+| gordon-paschka | AFL Championship 1946 | AFL Championship (1946–1950 league) | nyg-, phi-, pit-pre2010 |
+| walt-zirinsky | AFL Championship 1947 | AFL Championship (1946–1950 league) | lar-pre2010 |
+| joel-williams | AFL Championship 1949 | AFL Championship (1946–1950 league) | sf-pre2010 |
+| george-tully | AFL Championship 1926 | AFL Championship (1926 league) on the next room rebuild | in no game file: his only stint is the 1927 Frankford Yellow Jackets, a defunct club |
+
+**No titles from the 1936 or 1940 AFLs** are filed anywhere: not in the rooms, not in the featured rooms, not in any infobox highlight line. Wayland Becker's 1941 Columbus Bullies line is a team line, not a title.
+
+The rooms (`data/nfl.json`, `data/rooms/`) still say "AFL Championship" for these 7 rooms. I didn't rebuild them: a room rebuild today also picks up the newer raw files. That would change 584 source links, 257 team lists, 232 jerseys and 89 birthplaces, and add 5 new 2026 rooms, which is well beyond this job. The new names reach the rooms at their next full rebuild.
+
+**4. Featured rooms whose title years look like game years (report only, nothing changed).** I checked every hand-built room's Super Bowl, NFL, AFL, AAFC, college and bowl titles against the champion of each season.
+
+**Every featured Super Bowl title uses the year the game was played, not the season.** That's 10 rooms; the rooms built by the scripts use seasons.
+
+| room | as shown | the seasons | puzzle answer in the next 30 days |
+|---|---|---|---|
+| joe-gilliam | Super Bowl Champion 1975, 1976 | 1974, 1975 | **yes: Dec 22 (tomorrow)** |
+| chuck-howley | Super Bowl Champion 1972; Super Bowl MVP 1971 | 1971; 1970 | no |
+| rod-martin | Super Bowl Champion 1981, 1984 | 1980, 1983 | no |
+| jeff-hostetler | Super Bowl Champion 1987, 1991 | 1986, 1990 | no |
+| troy-brown | Super Bowl Champion 2002, 2004, 2005 | 2001, 2003, 2004 | no |
+| ahmad-bradshaw | Super Bowl Champion 2008, 2012 | 2007, 2011 | no |
+| albert-mcclellan | Super Bowl Champion 2013, 2019 | 2012, 2018 | no |
+| byron-leftwich | Super Bowl Champion (player) 2009; (coordinator) 2021 | 2008; 2020 | no |
+| bruce-irvin | Super Bowl XLVIII Champion 2014 | 2013 | no |
+| vinny-curry | Super Bowl LII Champion 2018 | 2017 | no |
+
+Bowl titles are shown by game year: pat-white and steve-slaton (Sugar Bowl 2006), pat-white and bill-stewart (Fiesta Bowl 2008), tavon-austin and geno-smith (Orange Bowl 2012). That's how bowls are named ("2006 Sugar Bowl"), but the seasons are 2005, 2007 and 2011. **All the other featured titles are filed by season and match the champion:**
+- the NFL and AAFC titles (sam-huff, frank-gatski, gino-marchetti, greasy-neale, marshall-goldberg, buzz-nutter, bill-karr, alex-hawkins, lonnie-warwick, joe-stydahar);
+- the college and I-AA national titles;
+- the Grey Cups and the ArenaBowl.
+
+Of the 31 puzzle answers from Dec 21 to Jan 20, **joe-gilliam is the only hand-built room**; the others are automatic picks of regular rooms.
+
+**5. Two PFR ids.** `data/model_decisions.json` has a new `outside_ids` section, which build_entities reads. Each entry names the room, the id its article wrongly gives, and the right one (or null), with the reason, the source and the date checked.
+- **richie-brown → BrowRi00** (was BrowRy00, Ryan Brown's).
+- **tony-washington-2016 → no PFR id** (was WashTo00, the receiver Tony Washington's; his own isn't on disk).
+
+`external_id.json` changes in just those two places.
+- In the game files, tony-washington-2016 (hou.json) loses `ids.pro_football_reference` and the "undrafted" draft entry that came from the receiver's players.csv row. `draft` is now null.
+- richie-brown is in no game file: he has no stints, because the stint builder finds no roster row matching his room.
+- **Open: anthony-lucas / anthony-lucas-2026** share LucaAn00, and which one PFR means can't be settled from disk. It's listed under `outside_ids.open`; nothing has changed.
+
+**6. Rebuild.** I rebuilt all 64 game files. **Schema 3 is unchanged**: there's no new or missing key in any header or any player record, and `schema` is still 3. Every record that changed:
+- the 28 + 16 title_status changes above (44 unique titles, 77 records in 27 pre-2010 files);
+- the 6 AFL renames (title_status removed with them);
+- tony-washington-2016 in hou.json.
+
+The 32 pre-2010 headers gain `sources.career_lines`, `checked.career_lines` and a longer `notes.title_status`. index.json changes only in the byte counts. No main (2010-on) file changed apart from hou.json. The stint files and review.json are unchanged. check_puzzles passes, and exclude_russia removes 0. **Today's and tomorrow's answers are unchanged** (johnny-mize, joe-gilliam; no featured room was touched).

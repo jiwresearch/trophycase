@@ -182,6 +182,16 @@ def title_seasons(raw, ys):
         seas.add(y)
     return sorted(seas)
 
+# Four leagues called the American Football League came before the one of 1960-1969 that merged into the NFL. A title from one
+# of them is its own award: the article's link names the league, else the title's season does.
+OLD_AFL = ((1926, 1926, "1926"), (1934, 1934, "1934"), (1936, 1937, "1936–1937"), (1940, 1941, "1940–1941"), (1944, 1944, "1944"), (1946, 1950, "1946–1950"))
+def afl_league(ln, ys):
+    m = re.search(r"American Football League \((\d{4}(?:[–-]\d{4})?)\)", ln)
+    if m: return f"AFL Championship ({m[1].replace('-', '–')} league)"
+    old = {lg for y in ys for a, b, lg in OLD_AFL if a <= y <= b}
+    if ys and len(old) == 1 and not any(1960 <= y <= 1969 for y in ys): return f"AFL Championship ({old.pop()} league)"
+    return "AFL Championship"
+
 def parse_highlights(raw):
     """-> list of {"n","k","c","y","x"} trophies."""
     raw = re.sub(r"<br\s*/?>", "\n* ", raw)
@@ -224,6 +234,7 @@ def parse_highlights(raw):
                 disp = (m.group(1).strip() + " " if m else "") + re.sub(r".*?(No\.\s?\d+|#\d+).*", r"\1", name_part) + " retired"
         ys = years_in(body)
         if disp == "National Championship": ys = title_seasons(ln, ys)
+        if disp == "AFL Championship": disp = afl_league(ln, ys)
         n = count or max(len(ys), 1)
         key = (disp, kind, shelf)
         if key in out:

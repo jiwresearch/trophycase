@@ -801,5 +801,27 @@
     "checked": "2026-12-17"
    }
   }
+ },
+ "outside_ids": {
+  "note": "An outside id a room's own article or Wikidata gives wrongly (it belongs to another player). value: the right id, or null when the right one isn't known; builds use this instead of what the article says. The room's article itself is right, so this is not a person_pairs 'wrong link'.",
+  "rooms": {
+   "richie-brown": {
+    "pro_football_reference": "BrowRi00",
+    "wrong": "BrowRy00",
+    "reason": "Richie Brown (LB, Mississippi State, born 1994-04-15, gsis 00-0033423, Panthers and Falcons 2017-2019) is BrowRi00 in nflverse's rosters and players table. His Wikipedia infobox gives BrowRy00, and Wikidata (Q29613715) lists both; BrowRy00 is Ryan Brown (DL, Mississippi State, born 1994-06-10, gsis 00-0032539, Bengals 2016-2017).",
+    "source": "https://github.com/nflverse/nflverse-data/releases/tag/players",
+    "checked": "2026-12-21"
+   },
+   "tony-washington-2016": {
+    "pro_football_reference": null,
+    "wrong": "WashTo00",
+    "reason": "Tony Washington the linebacker (Oregon, born 1992-06-01, gsis 00-0031931, Texans and Titans 2016-2018) has no PFR id in nflverse. His Wikipedia infobox and Wikidata (Q16886455) give WashTo00, which nflverse's rosters and players table give to Tony Washington the receiver (Appalachian State, born 1990-10-18, gsis 00-0030856, 2015-2017). His own PFR id is not on disk.",
+    "source": "https://github.com/nflverse/nflverse-data/releases/tag/players",
+    "checked": "2026-12-21"
+   }
+  },
+  "open": {
+   "anthony-lucas / anthony-lucas-2026": "Two people (gsis 00-0019730, born 1976, WR, Packers 2000; gsis 00-0041458, born 2004, DL, Lions 2026) and one PFR id, LucaAn00, which today's players.csv gives to the 2026 player. Which one PFR really means can't be settled from the data on disk."
+  }
  }
 }

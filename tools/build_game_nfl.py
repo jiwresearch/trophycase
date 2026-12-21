@@ -32,6 +32,7 @@ import collections, csv, datetime, glob, gzip, json, os, re, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from award_level import level
+import wiki_awards
 SCHEMA = 3
 FROM = 2010
 FRANCHISES = {"ari": "nfl-arizona-cardinals", "atl": "nfl-atlanta-falcons", "bal": "nfl-baltimore-ravens", "buf": "nfl-buffalo-bills",
@@ -138,6 +139,52 @@ def title_status(p, y, st, g):
     else: s = "not on roster file"
     TITLE_STATUS[s] += 1
     return s
+
+# A player's own career lines, from his Wikipedia article's infobox: the teams he played for (pastteams/teams) and the jobs he
+# held as a coach or executive (pastcoaching/pastexec), each with its seasons. A title the roster files would call "after
+# playing career" is checked against them (see title_status_pre).
+UNSETTLED = "unsettled"
+CAREER_SOURCE = "data-raw/wiki_infobox.jsonl.gz"
+_CAREER = {}
+PLAY_KEYS, WORK_KEYS = ("pastteams", "teams"), ("pastcoaching", "pastexec", "pastcoach", "coachteams", "pastadmin")
+def career_years(s):
+    s = re.sub(r"\{\{\s*(?:NFL|AFL|AAFC|nfly)[^|}]*\|(\d{4})\|(\d{4})\s*\}\}", r"\1–\2", s, flags=re.I)
+    s = re.sub(r"\{\{\s*(?:NFL|AFL|AAFC|nfly)[^|}]*\|(\d{4})[^}]*\}\}", r"\1", s, flags=re.I)
+    s = re.sub(r"\[\[[^|\]]*\|(\d{4})\]\]", r"\1", s)
+    return [(int(a), int(a) if not b else (9999 if b == "present" else int(b))) for a, b in re.findall(r"(\d{4})\s*(?:[–−-]\s*(\d{4}|present))?", s)]
+def career():
+    """-> ({article title: {"play": [(franchise id or None, first, last, starred)], "work": [(first, last)]}}, {pfr id: article title})."""
+    if not _CAREER:
+        team_of = json.load(open(os.path.join(ROOT, "data-raw", "entities", "article_team.json"), encoding="utf-8"))["nfl"]
+        by_title, by_pfr = {}, {}
+        for line in gzip.open(os.path.join(ROOT, CAREER_SOURCE), "rt", encoding="utf-8"):
+            r = json.loads(line); ib = r.get("infobox") or ""
+            sec, cur = {}, None
+            for ln in ib.splitlines():
+                m = re.match(r"\s*\|\s*([a-z_]+)\s*=(.*)", ln)
+                if m: cur = m[1]; sec[cur] = m[2]
+                elif cur: sec[cur] += "\n" + ln
+            c = {"play": [], "work": []}
+            for k in PLAY_KEYS + WORK_KEYS:
+                for item in re.split(r"\n\s*\*|<br\s*/?>\s*\*|^\s*\*", sec.get(k, "")):
+                    if not item.strip(): continue
+                    lk = re.search(r"\[\[([^|\]]+)", item); starred = bool(re.search(r"\)\s*\*", item))
+                    for a, b in career_years(item):
+                        if k in PLAY_KEYS: c["play"].append((team_of.get(lk[1].strip()) if lk else None, a, b, starred))
+                        else: c["work"].append((a, b))
+            by_title[r["title"]] = c
+            if r.get("pfr"): by_pfr.setdefault(r["pfr"].split("/")[-1], r["title"])
+        _CAREER["t"], _CAREER["p"] = by_title, by_pfr
+        _CAREER["checked"] = datetime.date.fromtimestamp(os.path.getmtime(os.path.join(ROOT, CAREER_SOURCE))).isoformat()
+    return _CAREER["t"], _CAREER["p"]
+def career_test(article, cf, y):
+    """"player": a line with the champion franchise (not a practice-squad or offseason line, starred on Wikipedia) covers the
+    season and no coaching or executive line does; "coach": a coaching or executive line covers it; "both"; None: no line does."""
+    c = career()[0].get(article) if article else None
+    if not c: return None
+    play = bool(cf) and any(t == cf and a <= y <= b and not st for t, a, b, st in c["play"]); work = any(a <= y <= b for a, b in c["work"])
+    return "both" if play and work else "player" if play else "coach" if work else None
+CAREER_STATS = collections.Counter()
 
 def title_status_pre(y, mine_y, raw, last):
     """The pre-2010 files' title_status: as title_status() (one season's stints with the champion, and what the champion's roster
@@ -278,6 +325,7 @@ def build(code, pre=False):
         first = min(y for _, y, *_ in st)
         for a in r[12]:
             name, kind, shelf = D["awards"][a[0]][:3]; ys = years(a[1]); lv = level(name, "nfl") or "other"
+            if name == "AFL Championship": name = wiki_awards.afl_league("", ys)      # a title of an earlier AFL is its own award
             parts = [(lv, ys)]
             if name in BY_WHEN and ys:
                 lo, hi = BY_WHEN[name]
@@ -296,6 +344,14 @@ def build(code, pre=False):
                         else: codes = raw_codes(cf, y, TEAM, NAMES_T) if cf else set()
                         raw = {s_ for c_, s_ in raw_by.get((g, y), ()) if c_ in codes} if g else set()
                         ts[str(y)] = title_status_pre(y, [x for x in st if x[0] == cf and x[1] == y], raw, last)
+                        if ts[str(y)] == AFTER:
+                            art = EXT.get(p, {}).get("wikipedia") or career()[1].get(pfr[p] or "")
+                            ct = career_test(art, cf, y)
+                            # his own career line has him playing for the champion that season: a roster-file gap, not a coach's title
+                            if ct == "player": ts[str(y)] = "not on roster file"
+                            # one season after his last on the roster files, and no line says what he was doing: can't be settled
+                            elif ct is None and y == last + 1: ts[str(y)] = UNSETTLED
+                            CAREER_STATS[(ct or "no line", "next season" if y == last + 1 else "later", ts[str(y)])] += 1
                         PRE_STATS[(name, ts[str(y)])] += 1
                     w["title_status"] = ts
                 elif name == "Super Bowl Champion": w["title_status"] = {str(y): title_status(p, y, st, gsis.get(pfr[p] or "")) for y in ys}
@@ -399,7 +455,11 @@ PRE_NOTES = {"file": f"every player whose last season with the franchise was {PR
                      "wartime merged team to its name (null when none)",
              "title_status": "for each Super Bowl, NFL, AFL or AAFC title, where the player was on the champion's roster files that season: "
                              "active (on the active roster), injured reserve (any reserve list), practice squad, released, after playing career "
-                             "(a title from a season after his last on any roster file: a coach's or executive's), or not on roster file. "
+                             "(a title from a season after his last on any roster file: a coach's or executive's), not on roster file, or unsettled. "
+                             "A title after his last roster season is checked against his own Wikipedia infobox career lines (sources.career_lines): "
+                             "a playing line with the champion that season (not a starred practice-squad or offseason line), and no coaching or "
+                             "executive line, makes it not on roster file; with no line for the season at all, a title one season after his last "
+                             "is unsettled and a later one stays after playing career. "
                              "The champion of an NFL, AFL or AAFC title is the franchise most of its holders were with that season",
              "null": "a field that can't be filled is null, never left out (position, colleges, numbers, draft, ids ...)",
              "same_name": "in_file: this file; in_team_2010_file: the franchise's main file; in_league: any NFL room",
@@ -412,8 +472,9 @@ def pre_doc(code, fid, cur, S, TEAM, players):
     return {"schema": SCHEMA, "built": datetime.date.today().isoformat(), "file_kind": "pre2010", "franchise": fid, "name": cur[fid],
             "to": PRE_TO, "names_by_year": names_by_year(fid, TEAM), "credit": CREDIT, "draft_source": DRAFT_SOURCE,
             "sources": {"rosters": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
-                        "players": "https://github.com/nflverse/nflverse-data/releases/tag/players", "wikipedia": "https://en.wikipedia.org/", "wikidata": "https://www.wikidata.org/"},
-            "checked": {"stints": S["checked"], "teams": TEAM[fid]["checked"]}, "notes": notes, "players": players}
+                        "players": "https://github.com/nflverse/nflverse-data/releases/tag/players", "wikipedia": "https://en.wikipedia.org/", "wikidata": "https://www.wikidata.org/",
+                        "career_lines": "the player's own Wikipedia article (ids.wikipedia), its infobox pastteams/teams and pastcoaching/pastexec lines"},
+            "checked": {"stints": S["checked"], "teams": TEAM[fid]["checked"], "career_lines": career()[0] and _CAREER["checked"]}, "notes": notes, "players": players}
 
 def write_pre(codes):
     outdir = os.path.join(ROOT, "data", "game", "nfl"); TEAM = rj("data", "model", "team.json")
@@ -442,6 +503,7 @@ def write_pre(codes):
                       "shadowed_names": shadow,
                       "shadowed_names_note": "names (as said, without Jr./III) of players in the pre-2010 file that a player in the main file also has"}
     open(ip, "w", encoding="utf-8").write(json.dumps(idx, ensure_ascii=False, separators=(",", ":")))
+    print("career-line test:", {" / ".join(k): v for k, v in sorted(CAREER_STATS.items())})
     print("pre-2010:", {k if isinstance(k, str) else " / ".join(k): v for k, v in sorted(PRE_STATS.items(), key=str)})
 
 if __name__ == "__main__" and "--pre2010" in sys.argv:
