@@ -633,3 +633,106 @@ Most of the 2010s–2020s rooms are practice-squad-only, cut-only or unsigned pl
 - 1 + 78 + 8 title-years stay "not on roster file", meaning the title isn't backed by the roster files.
 - The 48 one-season "after playing career" cases need a look.
 - The source error found in the rebuild diagnosis (`sr/2025.csv` lists Bob Stein, Dick Capp and Ernie Koy as 2025 reserves) doesn't reach these files: their 2025 rows aren't in the committed stints.
+
+## Follow-up (Dec 21, evening): stable-build merged into game-data
+
+**1. Merge.** I merged stable-build into game-data (commit 5c7006e). The only conflict was in `tools/nfl_rosters.py`, where both branches had changed how "NA" is read. **I kept stable-build's version**, `read_csv()`, which reads NA as missing in every field of every nflverse file. I dropped game-data's college-only `MISSING = ("", "NA")` check, because read_csv already covers it. game-data's two college fallbacks stay: the Elias-id lookup in players.csv and the college from the weekly rosters. `build_stints` (weekly rosters) and `build_game_nfl` (season rosters, weekly rosters, players.csv) now read their raw files the same way, so no nflverse file is read without the NA rule.
+
+**2. Rebuild.** I rebuilt the NFL stints and all 64 game files (commit 4113207). Schema 3 is unchanged: the same keys and the same header in every file. check_puzzles passes and exclude_russia removes 0.
+
+**`dick-conn-2010` and `john-babinecz-2010` are gone from ne.json and chi.json.** Their 7 stints (NE 2010–2015, CHI 2010) were built only from rows that are now rejected.
+
+Every other change, by cause. I compared three builds:
+- a rebuild of the old game-data code, which matched the committed files exactly (0 changes, so the build is stable);
+- the merged code with the row rejection switched off;
+- the final build.
+
+| cause | change |
+|---|---|
+| impossible roster rows rejected | chi.json −1 player (630 → 629), ne.json −1 (603 → 602); stints −7 rows; `review.json`: the stint counts change by 1 and 2. Bernard Williams loses his 2023 PHI CUT row, which wasn't a stint, so his records are unchanged |
+| the same, knock-on | `john-babinecz` (chi-pre2010) and `dick-conn` (ne-pre2010) no longer list the removed rooms in `same_name.in_team_2010_file`. index.json: the players and bytes for chi, ne, chi-pre2010 and ne-pre2010 change, and two shadowed names go (John Babinecz at CHI, Dick Conn at NE) |
+| "NA" read as missing (merge) | **no change in any game file.** The NA colleges only reach the wing rooms (`nfl.json`), which weren't rebuilt here |
+
+No other record in the 64 files changed. Bob Stein, Dick Capp and Ernie Koy were never in a 2010 file and still aren't. Their pre-2010 records are unchanged.
+
+**3. The three shared PFR ids. In all three cases they are two different people, and one room carries a wrong PFR link.** Nothing has been merged.
+
+| rooms | evidence | verdict |
+|---|---|---|
+| richie-brown / ryan-brown | Different gsis ids (00-0033423 / 00-0032539), birth dates (1994-04-15 / 1994-06-10), positions (LB / DL), teams (CAR, ATL 2017–19 / CIN 2016–17). The rosters and players.csv give Richie Brown **BrowRi00** and Ryan Brown **BrowRy00**. Richie Brown's Wikipedia infobox says `pfr = BrowRy00`, and Wikidata lists both ids on Richie Brown's item (Q29613715) | **wrong link on richie-brown**, which came from Wikipedia/Wikidata. His id is BrowRi00 |
+| tony-washington / tony-washington-2016 | Different gsis ids (00-0030856 / 00-0031931), birth dates (1990-10-18 / 1992-06-01), positions (WR, Appalachian State / LB, Oregon). The rosters and players.csv give **WashTo00** to the WR (2015–17 rows). The LB has no PFR id in nflverse. His Wikipedia infobox ("Tony Washington (linebacker)") and Wikidata (Q16886455) say WashTo00 | **wrong link on tony-washington-2016**, which came from Wikipedia/Wikidata. His real PFR id is not on disk |
+| anthony-lucas / anthony-lucas-2026 | Different gsis ids (00-0019730 / 00-0041458), birth dates (1976-11-20 / 2004-10-08), positions (WR, Arkansas, GB 2000 / DL, USC and Texas A&M, DET 2026). Today's players.csv gives **LucaAn00** to the 2026 player. The 2000 WR has no PFR id in the rosters or players.csv, and his room's LucaAn00 comes from an earlier build | **two people, one id. Which side is wrong can't be settled from disk.** PFR gives "00" to the first player of a name, which would make the 1976-born WR LucaAn00 and nflverse's 2026 row the mistake |
+
+**4. The 48 "after playing career" title-years one season after the last roster season.** For each, I checked the player's Wikipedia infobox, already on disk. It lists playing teams (`pastteams`/`teams`) and coaching or front-office jobs (`pastcoaching`) by season. I also checked the season rosters for any row that season. Results:
+- **31 were players that season.** Wikipedia's playing career covers the title season, but the roster files end a year early. These are probably seasons on injured reserve, or a late signing.
+- **6 were coaches:** Art Shell, Bennie Thompson, Brian Young, Curly Lambeau (player through 1929, Packers head coach through 1949), Steve Owen, and Tom Landry (Giants defensive coordinator 1954–59).
+- **11 can't be settled.** For 9 of them, Wikipedia also ends the playing career the season before, yet lists the title (Super Bowls XVII, XV, XVI, IX, XIX, V); they were likely on reserve all season, but nothing on disk says so. jeff-miller and joe-gilliam have no infobox.
+  - **joe-gilliam** is a featured room, and **tomorrow's puzzle answer**. Its awards list Super Bowls "1975, 1976", the years the games were played. As seasons, the Steelers' titles are 1974 and 1975; there was no 1976 title for them. I didn't touch it, so tomorrow's answer is unchanged. It's worth a fix after tomorrow.
+  - **larry-steinbach**: his "AFL Championship 1934" is the 1934 American Football League, a different league from the 1960s AFL. The "after playing career" label is wrong for him either way.
+
+So "after playing career" is right for 6 of the 48 and wrong for 31, plus the AFL-1934 oddity. The rule needs Wikipedia's career lines as a second check. That's a fix for you to decide; I haven't made it.
+
+**player — 31**
+
+| room | title | last roster season | evidence (Wikipedia infobox career lines covering the title season) |
+|---|---|---|---|
+| arnold-harrison | Super Bowl 2008 | 2007 | pastteams: Pittsburgh Steelers 2005-2009 |
+| billy-miller | Super Bowl 2009 | 2008 | pastteams: New Orleans Saints 2006-2009 |
+| brian-baschnagel | Super Bowl 1985 | 1984 | pastteams: Chicago Bears 1976-1985 |
+| brian-witherspoon | Super Bowl 2011 | 2010 | pastteams: New York Giants 2010-2012 |
+| carlton-williamson | Super Bowl 1988 | 1987 | pastteams: San Francisco 49ers 1981-1988 |
+| cedric-james | Super Bowl 2004 | 2003 | pastteams: New England Patriots 2004-2005 |
+| charley-young | Super Bowl 1977 | 1976 | pastteams: Dallas Cowboys 1974-1977 |
+| dan-campbell | Super Bowl 2009 | 2008 | pastteams: New Orleans Saints 2009-2009 |
+| howard-simpson | AFLship 1965 | 1964 | pastteams: Minnesota Vikings 1964-1965; pastteams: Buffalo Bills 1965-1965 |
+| james-mungro | Super Bowl 2006 | 2005 | pastteams: Indianapolis Colts 2002-2006 |
+| jeff-fisher | Super Bowl 1985 | 1984 | pastteams: Chicago Bears 1981-1985 |
+| jeff-stover | Super Bowl 1989 | 1988 | pastteams: San Francisco 49ers 1982-1989; pastteams: San Francisco 49ers 1989-1989 |
+| jim-eidson | Super Bowl 1977 | 1976 | pastteams: Dallas Cowboys 1976-1977 |
+| jim-finn | Super Bowl 2007 | 2006 | pastteams: New York Giants 2003-2007 |
+| johnathan-goddard | Super Bowl 2006 | 2005 | teams: Indianapolis Colts 2005-2006 |
+| josh-bell | Super Bowl 2010 | 2009 | pastteams: Green Bay Packers 2009-2010 |
+| karl-noonan | Super Bowl 1972 | 1971 | teams: Miami Dolphins 1966-1972 |
+| kay-jay-harris | Super Bowl 2007 | 2006 | pastteams: New York Giants 2007-2008 |
+| kelvin-korver | Super Bowl 1976 | 1975 | pastteams: Oakland Raiders 1972-1976 |
+| larry-steinbach | AFLship 1934 | 1933 | pastteams: St. Louis/Kansas City Blues 1934-1934 |
+| mark-simoneau | Super Bowl 2009 | 2008 | pastteams: New Orleans Saints 2006-2009 |
+| marvin-thomas | Super Bowl 1998 | 1997 | pastteams: Detroit Lions 1997-1998; pastteams: Denver Broncos 1998-1999 |
+| mike-jennings | Super Bowl 2007 | 2006 | pastteams: New York Giants 2004-2007 |
+| monte-johnson | Super Bowl 1980 | 1979 | pastteams: Oakland Raiders 1973-1980 |
+| na-shan-goddard | Super Bowl 2009 | 2008 | pastteams: Seattle Seahawks 2008-2009; pastteams: New Orleans Saints 2009-2010 |
+| phil-francis | Super Bowl 1981 | 1980 | pastteams: San Francisco 49ers 1979-1981 |
+| ryan-kuehl | Super Bowl 2007 | 2006 | pastteams: New York Giants 2003-2007 |
+| ryan-mcbean | Super Bowl 2012 | 2011 | pastteams: Baltimore Ravens 2012-2012 |
+| todd-shell | Super Bowl 1988 | 1987 | teams: San Francisco 49ers 1984-1988 |
+| tony-dimidio | Super Bowl 1968 | 1967 | pastteams: New York Jets 1968-1968 |
+| travis-curtis | Super Bowl 1991 | 1990 | pastteams: Washington Redskins 1991-1991 |
+
+**coach/executive — 6**
+
+| room | title | last roster season | evidence (Wikipedia infobox career lines covering the title season) |
+|---|---|---|---|
+| art-shell | Super Bowl 1983 | 1982 | pastcoaching: Los Angeles Raiders 1983-1989 |
+| bennie-thompson | Super Bowl 2000 | 1999 | pastcoaching: Baltimore Ravens 2000-2005 |
+| brian-young | Super Bowl 2009 | 2008 | pastcoaching: New Orleans Saints 2009-2026; pastcoaching: New Orleans Saints 2009-2010 |
+| curly-lambeau | NFLship 1930 | 1929 | pastcoaching: {{Ubl/Green Bay Packers 1920-1949 |
+| steve-owen | NFLship 1934 | 1933 | pastcoaching: New York Giants 1930-1953 |
+| tom-landry | NFLship 1956 | 1955 | pastcoaching: New York Giants 1954-1959 |
+
+**can't settle — 11**
+
+| room | title | last roster season | evidence (Wikipedia infobox career lines covering the title season) |
+|---|---|---|---|
+| brad-dusek | Super Bowl 1982 | 1981 | infobox has no career line for the year |
+| charlie-phillips | Super Bowl 1980 | 1979 | infobox has no career line for the year |
+| cris-crissy | Super Bowl 1982 | 1981 | infobox has no career line for the year |
+| dale-mccullers | Super Bowl 1970 | 1969 | infobox has no career line for the year |
+| henry-davis | Super Bowl 1974 | 1973 | infobox has no career line for the year |
+| jeff-miller | Super Bowl 1996 | 1995 | no infobox |
+| joe-gilliam | Super Bowl 1976 | 1975 | no infobox |
+| ken-bungarda | Super Bowl 1981 | 1980 | infobox has no career line for the year |
+| rickey-claitt | Super Bowl 1982 | 1981 | infobox has no career line for the year |
+| ron-saul | Super Bowl 1982 | 1981 | infobox has no career line for the year |
+| tim-collier | Super Bowl 1984 | 1983 | infobox has no career line for the year |
+
+**5. person.json, one person per line.** The register is now written one person per line, in id order, after a short header (`person_register.write`). It's 98,464 lines and 17,484,364 bytes, up from a single 17,385,901-byte line. Loaded back, the content is **identical** to stable-build's `person.json`: the same people, ids, names and links, in the same order (checked with `==` on the parsed JSON). A future add or rename will show as a one- or two-line difference.
