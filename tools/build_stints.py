@@ -13,7 +13,7 @@ Writes data/model/
   stint/<wing>.json  {"cols", "people", "team_seasons", "roles", "sources", "checked", "rows"}; rows hold positions in those lists
 A season that a source does not pin down is left out and counted under "stint" in review.json. Nothing is guessed.
 """
-import collections, csv, gzip, json, os, re, sys
+import collections, csv, glob, gzip, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fetch_entities import LINK, fields, title
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -151,17 +151,46 @@ def jersey(x):
 for x in NR.rows:
     ON[NR.key_of(x)][(NR.team_name(x["team"], x["season"]), x["season"])].add(x["status"])
     if jersey(x) is not None: JER[NR.key_of(x)][(NR.team_name(x["team"], x["season"]), x["season"])].add(jersey(x))
-NFL_EXTRA = collections.defaultdict(lambda: {"status": set(), "jerseys": set()})   # (person, team-season, role) -> what the rosters say
+NFL_EXTRA = collections.defaultdict(lambda: {"status": set(), "jerseys": set(), "active_weeks": None})   # (person, team-season, role) -> what the rosters say
+# nflverse's weekly rosters, 2010 on (data-raw/weekly/roster_weekly_<year>.csv): a row per player, team and week. A week counts
+# toward active_weeks when he was on the active (53-man) roster for a regular-season or playoff game: status ACT, or INA (on the
+# roster but declared inactive for that game). It is not games played.
+WEEKLY = "https://github.com/nflverse/nflverse-data/releases/tag/weekly_rosters"
+GAME_WEEKS = {"REG", "WC", "DIV", "CON", "SB"}
+WK = collections.defaultdict(lambda: collections.defaultdict(lambda: {"weeks": set(), "act": set(), "status": set(), "jerseys": set()}))
+WK_SKIPPED = collections.Counter()
+for f in sorted(glob.glob(os.path.join(RAW, "weekly", "roster_weekly_*.csv"))):
+    for x in csv.DictReader(open(f, encoding="utf-8")):
+        x["season"] = int(x["season"])
+        if not x["gsis_id"] and not x["birth_date"]: WK_SKIPPED["no gsis id or birth date"] += 1; continue
+        try: k = NR.key_of(x)
+        except KeyError: WK_SKIPPED["not in the season rosters"] += 1; continue
+        e = WK[k][(NR.team_name(x["team"], x["season"]), x["season"])]
+        e["status"].add(x["status"])
+        if jersey(x) is not None: e["jerseys"].add(jersey(x))
+        if x["game_type"] in GAME_WEEKS and x["status"] in ("ACT", "INA"): e["weeks"].add((x["game_type"], x["week"]))
+        if x["game_type"] in GAME_WEEKS and x["status"] == "ACT": e["act"].add((x["game_type"], x["week"]))
+ADDED = []                                                                        # stints the weekly rosters add: (person, team-season, active weeks, season statuses)
 FOOTBALL = [(r[0], r[1], r[10], {D["teams"][i] for i in r[9]}) for r in D["rows"]]
 FOOTBALL += [(a["id"], a["name"], a["era"], set(a["teams"])) for a in FEATURED if a["sport"] == "Football"]
 for pid, (k, how) in NR.match_rooms(FOOTBALL).items():
     if not k: left_out["nfl: room with " + how] += 1; continue
-    for (name, y), st in sorted(ON[k].items()):
-        if st <= NOT_PLAYING: left_out["nfl: cut, practice squad or retired that season"] += 1; continue
+    for (name, y) in sorted(set(ON[k]) | {ny for ny, v in WK[k].items() if v["weeks"]}):
+        st = ON[k].get((name, y), set()); wk = WK[k].get((name, y)) if (name, y) in WK[k] else None
+        src = NFLVERSE
+        if st <= NOT_PLAYING:
+            # the season rosters say cut, practice squad or retired (or don't list him): a stint only if a weekly roster had
+            # him on the active roster for a game
+            if not (wk and wk["weeks"]): left_out["nfl: cut, practice squad or retired that season"] += 1; continue
+            src = WEEKLY
         t = nfl_team(name, y)
         if not t: left_out[f"nfl: no id yet for the {name}"] += 1; continue
-        add("nfl", pid, t, nfl_league(t, y), y, NFLVERSE, name)
+        add("nfl", pid, t, nfl_league(t, y), y, src, name)
         e = NFL_EXTRA[(pid, f"{t}-{y}", "player")]; e["status"] |= {c for c in st if c}; e["jerseys"] |= JER[k][(name, y)]
+        if wk:
+            e["status"] |= {c for c in wk["status"] if c}; e["jerseys"] |= wk["jerseys"]
+        if y >= 2010: e["active_weeks"] = (e["active_weeks"] or 0) + len(wk["weeks"]) if wk else (e["active_weeks"] or 0)
+        if src == WEEKLY: ADDED.append((pid, f"{t}-{y}", len(wk["weeks"]), len(wk["act"]), sorted(st) or ["not in the season rosters"]))
 
 # ---------------------------------------------------------------- basketball
 D = rj(ROOT, "data", "hoops.json"); row = collections.defaultdict(list)
@@ -229,9 +258,12 @@ for w, st in STINT.items():
     ks = sorted(st); people = sorted({k[0] for k in ks}); ts = sorted({k[1] for k in ks}); src = sorted(set(st.values())); roles = sorted({k[2] for k in ks})
     P, T, S, R = ({v: i for i, v in enumerate(x)} for x in (people, ts, src, roles))
     if w == "nfl":    # what the season rosters say about each stint: every status, every jersey number (from 1996 on, nearly all rows have one)
-        wj({"cols": ["person", "team_season", "role", "source", "status", "jerseys"], "status_codes": NFL_STATUS, "jerseys_from": 1996,
+        wj({"cols": ["person", "team_season", "role", "source", "status", "jerseys", "active_weeks"], "status_codes": NFL_STATUS, "jerseys_from": 1996,
+            "active_weeks": "weeks on the active (53-man) roster for a regular-season or playoff game, from nflverse's weekly rosters (2010 on; null before). Not games played.",
             "people": people, "team_seasons": ts, "roles": roles, "sources": src, "checked": "2026-12-20",
-            "rows": [[P[k[0]], T[k[1]], R[k[2]], S[st[k]], sorted(NFL_EXTRA[k]["status"]), sorted(NFL_EXTRA[k]["jerseys"])] for k in ks]}, "stint", w + ".json")
+            "rows": [[P[k[0]], T[k[1]], R[k[2]], S[st[k]], sorted(NFL_EXTRA[k]["status"]), sorted(NFL_EXTRA[k]["jerseys"]), NFL_EXTRA[k]["active_weeks"]] for k in ks]}, "stint", w + ".json")
+        print(f"  nfl: {len(ADDED)} stints added from the weekly rosters; weekly rows skipped: {dict(WK_SKIPPED)}")
+        if os.environ.get("STINTS_ADDED_OUT"): json.dump(sorted(ADDED), open(os.environ["STINTS_ADDED_OUT"], "w"))      # for a report, outside the repo
     else:
         wj({"cols": ["person", "team_season", "role", "source"], "people": people, "team_seasons": ts, "roles": roles, "sources": src, "checked": "2026-12-17" if w in ("mlb", "nfl") else DOWNLOADED, "rows": [[P[k[0]], T[k[1]], R[k[2]], S[st[k]]] for k in ks]}, "stint", w + ".json")
     tot = len(rj(ROOT, "data", w + ".json")["rows"]); print(f"  {w}: {len(ks)} stints, {len(people)} of {tot} people, {len(ts)} team-seasons")

@@ -15,6 +15,23 @@ YEAR_TPL = re.compile(r"\{\{\s*(?:nfl\s*year|nfly|nflyr|afl\s*year|afly|aafc\s*y
 SB_TPL = re.compile(r"\{\{\s*(?:sbwin|super\s*bowl\s*champion|sb|super\s*bowl)\s*\|([^{}]*)\}\}", re.I)
 
 
+def col_one(col): return re.split(r"\s*\(|\n|,|;| and ", col)[0].strip()
+def school_list(raw):
+    """Every school in an infobox college field, in the order given. Each link is one school, whatever its label holds
+    ("William & Mary", "Miami (Ohio)"); unlinked text is split at line breaks, semicolons, slashes, commas and "and".
+    Years and other bracketed notes are dropped."""
+    if not raw: return []
+    raw = re.sub(r"<!--.*?-->|<ref[^>]*/>|<ref[^>]*>.*?</ref>", "", raw, flags=re.S)
+    raw = re.sub(r"&nbsp;", " ", re.sub(r"<(?!br)/?[a-z][^>]*>", " ", raw, flags=re.I))      # <small>, <span>: keep what they hold
+    labels = []
+    def keep(m): labels.append(m.group(1)); return f"\x01{len(labels) - 1}\x02"
+    s = re.sub(r"\[\[(?:[^\[\]|{}]*\|)?([^\[\]{}|]*)\]\]", keep, raw)
+    for _ in range(3): s = re.sub(r"\([^()]*\)", " ", s)                          # years and notes, a link to a season included
+    out = []
+    for piece in re.split(r"<br\s*/?>|\n|;|/|,|\s+and\s+|\s+&\s+(?=\x01)|(?<=\x02)\s*(?=\x01)|\s{2,}", s):
+        piece = plain(re.sub(r"\x01(\d+)\x02", lambda m: labels[int(m.group(1))], piece)).strip(" *•,;:-–")
+        if piece and not re.search(r"\d{4}|^[\d\s–\-)]*$|[\[\]{}=|]", piece): out.append(re.sub(r"\s+", " ", piece))
+    return list(dict.fromkeys(out))
 def plain(s):
     s = re.sub(r"<!--.*?-->", "", s, flags=re.S)
     s = re.sub(r"<ref[^>]*/>", "", s)
@@ -215,8 +232,8 @@ def parse(ib):
     col = plain(f.get("college", ""))
     # every school in the box, in the order it lists them (the order attended), each without its years: "Clemson (2020–2021)
     # <br> South Florida (2022)" -> ["Clemson", "South Florida"]
-    bare_col = re.sub(r"\([^()]*\)", " ", col)                                  # the years, even when they wrap onto the next line
-    cols = [c for c in (x.strip(" *•,;") for x in re.split(r"\n|;|,\s+|\s+and\s+", bare_col)) if c and not re.search(r"^[\d–\-\s)]*$|^\)|\d{4}", c)] if col else []
-    cols = list(dict.fromkeys(c for c in cols if "[" not in c and "]" not in c))     # once each; broken link markup left out
-    col = re.split(r"\s*\(|\n|,|;| and ", col)[0].strip() if col else ""
+    cols = school_list(f.get("college", ""))
+    if len(cols) <= 1: cols = [col_one(col)] if col else []                       # one school: as it has always been written
+    elif col and cols[0].startswith(col_one(col)): cols[0] = col_one(col)
+    col = col_one(col) if col else ""
     return {"trophies": trophies, "stats": stats, "draft": draft, "hofy": hofy, "position": plain(f.get("position", "")), "college": col, "colleges": cols}

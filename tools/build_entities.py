@@ -598,7 +598,7 @@ if not review["id_conflict"]: del review["id_conflict"]
 # A room whose college is "No College" or "None" has an empty list and none: true.
 person_college = {}
 for r in D["nfl"]["rows"]:
-    raw = [c for c in D["nfl"]["colleges"][r[8]].split("; ") if c not in ("", "—", "NA")]
+    raw = [c for c in D["nfl"]["colleges"][r[8]].split("; ") if c not in ("", "—", "NA", "Unknown")]      # "Unknown": no information, not "none"
     if not raw: continue
     if all(c in NO_COLLEGE for c in raw): person_college[r[0]] = {"colleges": [], "none": True}; continue
     got = [[mine(r[0], c) if not isinstance(mine(r[0], c), list) else None, c] for c in raw if c not in NO_COLLEGE]

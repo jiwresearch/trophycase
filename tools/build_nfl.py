@@ -400,7 +400,9 @@ for k, p in P.items():
     if pl and pl[1] == "West Virginia": wv.append("born")
     if re.search(r"West Virginia Univ", col): wv.append("wvu")
     if re.search(r"^Marshall", col): wv.append("marshall")
-    stories_ = make_story(p, name, awards, W, y0, y1, col)
+    one = p["college"] or ((W.get("colleges") or [""])[0] if W else "")       # the story names one school, not the full list
+    one = "; ".join(COLLEGE_ALIAS.get(c.strip(), c.strip()) for c in one.split(";")) if one else ""
+    stories_ = make_story(p, name, awards, W, y0, y1, one)
     stats_ = (W["stats"][:6] if W else [])
     era_ = f"{y0}–present" if grp == "active" else (f"{y0}" if y0 == y1 else f"{y0}–{y1}")
     line_ = make_line(pos, p["teams"], era_.replace("–present", " to now"), awards)

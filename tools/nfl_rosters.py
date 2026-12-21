@@ -193,6 +193,14 @@ for p in P.values():
         p["college"] = pc["college_name"] if pc["college_name"] not in MISSING else p["college"]
         p["display"] = pc["display_name"]
         if pc.get("draft_year"): p["draft"] = (pc["draft_year"], pc["draft_round"], pc["draft_pick"], pc["draft_team"])
+# still no college: nflverse's weekly rosters (2010 on, data-raw/weekly/) carry a college column too, often filled where the
+# season rosters and players.csv say "NA"
+_need = {p["gsis"]: p for p in P.values() if p["college"] in MISSING and p["gsis"]}
+if _need:
+    for f in sorted(glob.glob(os.path.join(RAW, "weekly", "roster_weekly_*.csv"))):
+        for r in csv.DictReader(open(f, encoding="utf-8")):
+            p = _need.get(r["gsis_id"])
+            if p is not None and r["college"] not in MISSING: p["college"] = r["college"]
 print(f"{len(P)} distinct players")
 
 # ---------------- which rostered person a room is about ----------------
