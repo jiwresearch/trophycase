@@ -23,7 +23,8 @@ COLLEGE = re.compile(r"\bNCAA\b|\bCFP\b|\bBCS\b|\bNAIA\b|\bNJCAA\b|\bJUCO\b|\bNI
                      r"Bednarik|Nagurski|Butkus|Jim Thorpe Award|Lou Groza|Ray Guy|Golden Arm|Walter Camp|Rimington|Lott (?:IMPACT|Trophy)|"
                      r"Hobey Baker|Golden Spikes|Dick Howser|Wade Trophy|Honda|Senior CLASS|Bob Cousy|Jerry West Award|Karl Malone Award|"
                      r"Kareem Abdul-Jabbar Award|Julius Erving Award|Lute Olson|Oscar Robertson Trophy|Adolph Rupp|USBWA|NABC|Wayman Tisdale|"
-                     r"(?:^|[\s(])(?:" + CONFERENCES + r")\b(?! Network)", re.I)
+                     r"(?:^|[\s(-])(?:" + CONFERENCES + r")\b(?! Network)", re.I)
+# "First-team All-Big Ten": a conference name after "All-" is a college honour too.
 # Senior national-team play is neither college nor youth: an Olympic or FIBA World Cup medal before an NBA debut is real.
 PRO_BY_WING = {
     "nfl": re.compile(r"\b(?:NFL|AFL|AAFC|Super Bowl|All-Pro|Pro Bowl|All-AFL|All-AAFC|AFC|NFC)\b|Walter Payton Man|Bert Bell Award", re.I),
