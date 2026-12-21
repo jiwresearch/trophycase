@@ -380,3 +380,109 @@ Pending: waits until 11:30 pm Eastern.
 10. **Game file size.** 29 of 32 files are over 500 KB. Should the layout change (item 9's list)?
 11. **Still open from GAME_DATA.md:** splitting colleges on the page, the Aaron Rodgers 2026 data, "—" meaning both unknown and
     none, and the 140 unsettled college names.
+
+## Follow-up (Dec 21, afternoon) — schema 3 (game-data only)
+
+### 1. Are the 2010–2015 weekly counts real?
+
+**Yes, as roster weeks.** **Ben Roethlisberger, Steelers 2010** (suspended for the first four games) in
+`roster_weekly_2010.csv`:
+
+| Week | 1–5 | 6–17 (REG) | 18 (WC) | 19 (DIV) | 20 (CON) | 21 (SB) |
+|---|---|---|---|---|---|---|
+| Row | **none** | ACT each week | ACT | ACT | ACT | ACT |
+
+- He has 16 counted weeks; a Steelers player there all year has 21.
+- So he is **5 short: the 4 suspended games, plus week 5**, the Steelers' bye. The file lists the team in its bye week, and he
+  wasn't on the roster yet.
+- The counts follow real roster changes, so other teams' active_weeks now start in 2010, matching the franchise's own count.
+
+**One difference from 2016 on:** the 2010–2015 files list every team in its bye week, including a first-round playoff bye. The
+Steelers have 54 rows for bye week 5 of 2010 and for the WC round they sat out. From 2016 there are no bye rows; the Steelers'
+2017 file skips week 9. So a 2010–2015 count can be 1 or 2 high. The files don't show which week was the bye, and there's no
+schedule in `data-raw`, so I didn't correct it. The file notes say so (`notes.weeks_before_2016`).
+
+### 2. roster_only
+
+- `other_teams` entries gained a 6th element, `roster_only`. It is true at 1 active week or fewer, and null when the weeks are
+  unknown (seasons before 2010 only).
+  - 3,785 of 37,189 entries are flagged, and 1,777 have unknown weeks.
+  - Antonio Brown: Raiders 2019 `[…, 1, true]`. The Patriots 2019 entry is also flagged: it's 1 week, as his one game there was.
+- `team.roster_only_seasons` lists the franchise's own seasons from 2010 with 1 week or fewer: 5,527 player-seasons across the
+  32 files.
+- Every team is still listed.
+
+### 3. title_status on Super Bowl titles
+
+- Each Super Bowl Champion award entry carries `title_status`: `{season: status}`. No title was added or removed.
+- Two statuses beyond the four asked for came out of the data:
+  - **"released"**: on the champion's files that season only as cut, traded, retired or a free agent. These players were never
+    active, never on IR, never on the practice squad.
+  - **"injured reserve"** covers every reserve list: RES, PUP, non-football injury, suspended and the like. The file notes say so.
+
+Counts per status. Each player-season is counted once; a player can sit in two franchise files, so per-file totals are higher.
+
+| Status | Player-seasons | From 2010 | Before 2010 |
+|---|---|---|---|
+| active | 1,216 | 998 | 218 |
+| injured reserve | 111 | 96 | 15 |
+| practice squad | 91 | 90 | 1 |
+| released | 47 | 47 | 0 |
+| not on roster file | 93 | 79 | 14 |
+| **all** | **1,558** | | |
+
+These cover the Super Bowl titles of the 19,166 player entries in the game files, not the whole league.
+- Charlie Batch: 2005 is "active"; **2008 is "not on roster file"**.
+- The 47 "released" players, for example Troy Niklas (Patriots 2018) and Sergio Kindle (Ravens 2012), carry a title only because
+  the room build gives a title to anyone with a row of any kind on the champion's roster file. That is a question for the
+  title rules.
+- "Not on roster file" covers infobox titles. Some of those were won as coaches, for example Larry Foote (Buccaneers 2020).
+
+### 4. Smaller layout
+
+- The draft source link moved to the top of the file as `draft_source`. A player's `draft.source` remains only when the draft
+  came from his Wikipedia page.
+- `known` lost `position`, `draft_round`, `draft_pick` and `undrafted`, which were copies of `position` and `draft`. It keeps
+  the counts: seasons with the team, Pro Bowls, first- and second-team All-Pros.
+
+| | Schema 2 | Schema 3 |
+|---|---|---|
+| All 32 files | 19,131,939 bytes | 17,305,597 bytes (−9.5%) |
+| Files over 500 KB | 29 | 23 |
+| Largest | Cleveland 686 KB | Cleveland 619 KB |
+| Smallest | Cincinnati 450 KB | Cincinnati 406 KB |
+
+Schema 3 adds `title_status`, `roster_only` and `roster_only_seasons`, which take back part of the saving. To get every file
+under 500 KB would also need a further layout change, which I didn't make:
+- the by-season maps as lists aligned with `seasons`;
+- team names once per file;
+- short award keys.
+
+Per-file players and bytes are in `data/game/nfl/index.json`.
+
+### 5. Every field name changed since schema 1
+
+| Field | Schema | Change |
+|---|---|---|
+| `schema` | 2, 3 | 1 → 3 |
+| `draft_source` (top level) | 3 | new: the draft source link, once per file |
+| `players[].awards[].steeler_years` | 2 | **renamed `team_years`** |
+| `players[].awards[]` | 2 | an award given at more than one level (Butkus) can appear twice, once per `level` |
+| `players[].awards[].title_status` | 3 | new, on Super Bowl Champion only: `{"<season>": "active" \| "injured reserve" \| "practice squad" \| "released" \| "not on roster file"}` |
+| `players[].other_teams[]` | 2, 3 | was `[id, name, first, last]`; now `[id, name, first, last, active_weeks, roster_only]`. Element 5 added in schema 2 (counted from 2016), counted from 2010 in schema 3. Element 6 added in schema 3. |
+| `players[].team.roster_only_seasons` | 3 | new: list of seasons |
+| `players[].draft.source` | 3 | **removed**, except where the draft came from Wikipedia: then it stays, as the Wikipedia link. Otherwise use the top-level `draft_source`. |
+| `players[].known.position` | 3 | **removed**: use `players[].position` |
+| `players[].known.draft_round` | 3 | **removed**: use `players[].draft.round` |
+| `players[].known.draft_pick` | 3 | **removed**: use `players[].draft.pick` |
+| `players[].known.undrafted` | 3 | **removed**: use `players[].draft.undrafted` (absent means not undrafted) |
+| `notes.steeler_years` | 2 | renamed `notes.team_years` |
+| `notes.other_teams`, `notes.years`, `notes.level` | 2 | new (`other_teams` rewritten in schema 3) |
+| `notes.weeks_before_2016`, `notes.roster_only_seasons`, `notes.title_status`, `notes.draft` | 3 | new |
+| `data/game/nfl/index.json` | 2 | new: `{schema, built, from, franchises: [{id, code, name, file, players, bytes}]}` |
+
+Unchanged: `id`, `name`, `position`, `team.{seasons, active_weeks, active_weeks_by_season, numbers, status_by_season}`,
+`colleges`, `colleges_order`, `no_college`, `draft.{year, round, pick, undrafted}`, `same_name`, `ids`, `sources`, `checked`,
+`credit`, `from`, `franchise`, `name`, `built`.
+
+**Checks:** `check_model.py origin/main` exit 0, `check_puzzles.py` passes, `exclude_russia.py` removed 0.
