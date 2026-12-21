@@ -92,6 +92,7 @@ RULES = [
     (r"\bafl champion", "AFL Championship", "cup", "Championships"),
     (r"\baafc champion", "AAFC Championship", "cup", "Championships"),
     (r"grey cup", "Grey Cup", "cup", "Championships"),
+    (r"national championship game.*(?:mvp|most valuable)", None, "statue", "Individual"),   # the game's MVP is not the title
     (r"national champion", "National Championship", "cup", "Championships"),
     (r"afl (?:most valuable player|mvp)", "AFL MVP", "statue", "Individual"),
     (r"bert bell award|jim thorpe trophy|pfwa .*player of the year", None, "statue", "Individual"),
@@ -150,6 +151,37 @@ def voter(body):
 SKIP = re.compile(r"record|^career|^\s*$|stats?\b|tied|first .* to|only player|most |longest|youngest|oldest|fastest|highest|lowest|consecutive", re.I)
 
 
+# A college national title is dated by its season. A link to the season's team article ("2014 Ohio State Buckeyes football
+# team") gives the season; a link to the January game that decided it ("2015 College Football Playoff National Championship",
+# "2006 Rose Bowl") gives the year after. Nick Vannett's "CFP national champion (2015)" is the 2014 season's title.
+TEAM_SEASON_LINK = re.compile(r"\[\[\s*(\d{4})\s+[^\]|]*?(?:football team|football season|season)\s*(?:\||\]\])", re.I)
+GAME_LINK = re.compile(r"\[\[\s*(\d{4})\s+(?:College Football Playoff National Championship|BCS National Championship Game|"
+                       r"(?:Rose|Sugar|Orange|Cotton|Fiesta|Cotton Bowl Classic)\s*Bowl(?: Game)?|Cotton Bowl Classic)\s*(?:\||\]\])", re.I)
+def title_seasons(raw, ys):
+    """-> the seasons of a national-title line. A link to a title game gives the season before the game's year, unless its label
+    already says that season (Nico Johnson's "[[2010 BCS National Championship Game|2009]]"); a link to a season or a team's
+    season gives that season; a year written beside a season link, one after it, is the game's year and is dropped."""
+    raw = re.sub(r"<ref[^>]*/>|<ref[^>]*>.*?</ref>", "", raw, flags=re.S)
+    seas, used, team = set(), set(), set()
+    for m in re.finditer(r"\[\[[^\[\]]*\]\]", raw):
+        link = m.group(0); ty = re.match(r"\[\[\s*(\d{4})", link)
+        if not ty: continue
+        ty = int(ty.group(1)); lab = re.search(r"\|[^\]]*?(\d{4})", link); ly = int(lab.group(1)) if lab else None
+        if GAME_LINK.match(link):
+            y = ly if ly == ty - 1 else ty - 1
+            if y in seas and ly and ly not in seas: y = ly       # two links to one game: the label is the season (Wikipedia's slip)
+            seas.add(y)
+        elif TEAM_SEASON_LINK.match(link): seas.add(ty); team.add(ty)
+        else: continue
+        used.add(ty)
+        if ly: used.add(ly)
+    if not seas: return ys
+    for y in ys:
+        if y in used: continue
+        if y - 1 in team and not (min(team) < y < max(team)): continue
+        seas.add(y)
+    return sorted(seas)
+
 def parse_highlights(raw):
     """-> list of {"n","k","c","y","x"} trophies."""
     raw = re.sub(r"<br\s*/?>", "\n* ", raw)
@@ -184,11 +216,14 @@ def parse_highlights(raw):
         if disp is None:
             disp = re.sub(r"\s+", " ", name_part)[:70]
             disp = disp[:1].upper() + disp[1:]
+            if re.search(r"national championship game", disp, re.I):    # "Offensive MVP" and "offensive MVP" are one award
+                disp = re.sub(r"\b(offensive|defensive)\b", lambda m: m.group(1).capitalize(), disp)
             if re.search(r"retired", low):
                 disp = re.sub(r"^.*?(No\. ?\d+).*?retired.*$", r"\1 retired", name_part, flags=re.I)
                 m = re.search(r"([A-Z][A-Za-z.' ]+?)\s+(?:No\.|#)\s*\d+", name_part)
                 disp = (m.group(1).strip() + " " if m else "") + re.sub(r".*?(No\.\s?\d+|#\d+).*", r"\1", name_part) + " retired"
         ys = years_in(body)
+        if disp == "National Championship": ys = title_seasons(ln, ys)
         n = count or max(len(ys), 1)
         key = (disp, kind, shelf)
         if key in out:

@@ -272,6 +272,7 @@ def make_line(pos, teams, era, awards):
 
 # ---------------- assemble ----------------
 out = []
+TITLE_SHIFT = Counter()   # pro titles moved from the game's year to the season's
 LIST_ONLY = ("Walter Payton Man of the Year",)   # awards whose list page is complete and names only the winners
 LIST_STATS = defaultdict(lambda: [0, 0])  # award -> [players given it from the list, of those whose own page also lists it]
 ids = set()
@@ -319,6 +320,12 @@ for k, p in P.items():
                 # "AP Comeback Player of the Year (2022)" is college football's, won at Washington
                 nm = t.get("raw") or nm
                 if nm in wiki_awards.NFL_NAMED: nm = "College " + nm[4:] if nm.startswith("NFL ") else "College " + nm
+            if nm in roster and ys:
+                # a pro title is dated by its season: a year the player's team didn't win, the year after a season it did, is
+                # the year the game was played (Super Bowl XLIII, 2008 season, played in 2009)
+                won = set(expand_years(roster[nm]["y"]))
+                fixed = sorted({y - 1 if y not in won and y - 1 in won and y - 1 not in ys else y for y in ys})
+                if fixed != sorted(set(ys)): TITLE_SHIFT[nm] += 1; ys = fixed
             w = {"n": nm, "k": t["k"], "c": t["c"], "y": compress_years(ys)}
             if t["x"] > 1: w["x"] = t["x"]
             if t["n"] in roster and not ys:  # wiki line without years: borrow roster years
@@ -465,6 +472,7 @@ json.dump(doc, open(outp, "w", encoding="utf-8"), ensure_ascii=False, separators
 print(f"Wrote {outp}: {len(rows_out)} players, {os.path.getsize(outp)/1e6:.1f} MB")
 print("Groups:", dict(stats))
 print("\nAward check (list winners matched to players | how many of them their own Wikipedia page also lists):")
+print("Pro titles moved to the season year:", dict(TITLE_SHIFT))
 for an, (n_, agree) in sorted(LIST_STATS.items(), key=lambda kv: -kv[1][0]):
     print(f"  {an:42s} {n_:5d} | {agree:5d} ({100*agree/max(n_,1):.0f}%)")
 with_aw = sum(1 for r in out if r["awards"]); print(f"\nPlayers with at least one trophy: {with_aw} of {len(out)} ({100*with_aw/len(out):.0f}%)")

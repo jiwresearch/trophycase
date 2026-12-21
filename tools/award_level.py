@@ -17,7 +17,7 @@ CONFERENCES = (r"ACC|SEC|Big East|Big Ten|Big 1[02]|Big 12|Big Eight|Big Seven|B
                r"Northeast Conference|Southern States|AAC|American Athletic|Metro|Great Midwest|GSC|Gulf South|MVFC|PFL|MIAA|SLC|NSIC|MEC|GFC|"
                r"GLVC|GLIAC|LSC|NESCAC|OAC|SAC|Gateway|Yankee|Atlantic Coast|Southeastern|Big Ten|Skyline|Border|Western Athletic|Mid-Eastern|"
                r"Colonial|Mid-Continent|Trans America|TAAC|East Coast|Pioneer|Sunshine State|Peach Belt|Lone Star|PSAC|CCAA|PacWest|Canada West|OUA|AUS|RSEQ")
-COLLEGE = re.compile(r"\bNCAA\b|\bNAIA\b|\bNJCAA\b|\bJUCO\b|\bNIT\b|National Invitation|\bWNIT\b|\bCBI\b|\bCIT\b|\bAIAW\b|\bCIAU\b|\bCWIAU\b|\bU SPORTS\b|"
+COLLEGE = re.compile(r"\bNCAA\b|\bCFP\b|\bBCS\b|\bNAIA\b|\bNJCAA\b|\bJUCO\b|\bNIT\b|National Invitation|\bWNIT\b|\bCBI\b|\bCIT\b|\bAIAW\b|\bCIAU\b|\bCWIAU\b|\bU SPORTS\b|"
                      r"\bCIS\b|Division (?:I|II|III)\b|I-AA|\bFCS\b|\bFBS\b|All-America|college|collegiate|Final Four|Wooden|Naismith College|"
                      r"Naismith (?:Men's|Women's)? ?(?:Player|Defensive)|Heisman|Maxwell|Outland|Lombardi|Biletnikoff|Doak Walker|Davey O'Brien|"
                      r"Bednarik|Nagurski|Butkus|Jim Thorpe Award|Lou Groza|Ray Guy|Golden Arm|Walter Camp|Rimington|Lott (?:IMPACT|Trophy)|"
