@@ -355,7 +355,14 @@ Together these would take roughly a third off. I didn't change the layout: that 
 
 ## Part 4 — the award fix to the live site
 
-Pending: waits until 11:30 pm Eastern.
+Done at 11:32 pm Eastern, Dec 21.
+- `git fetch`: origin/main was 795f5d7 and fix-awards 8956671, a clean fast-forward. Local main (1a31738) was first brought up to origin/main.
+- On fix-awards, check_puzzles passed. Today's answer (Dec 21, johnny-mize) and tomorrow's (Dec 22, joe-gilliam) are unchanged.
+- main was fast-forwarded to 8956671 and pushed (795f5d7..8956671).
+- Pages: `pages/builds/latest` reports status built, commit 8956671, 04:32 UTC.
+- Live check: trophycase.fyi's `data/nfl.json` is byte-identical to main's. Heisman Trophy 2021 is on **bryce-young only**, with no featured room carrying it.
+- The model repo (~/Downloads/trophycase-model) is unchanged: HEAD e068d788, empty status.
+- ~/.trophycase-jobs: every changed file was written by the jobs themselves. Those are dispatch.log, the job copy's git pull of the model's main, today's morning/1pm/3pm/5pm line snapshots, odds_credits.csv, odds_name.csv and paper_bet/2027.csv. No script changed. The launchd jobs weren't touched.
 
 ## Open questions
 
