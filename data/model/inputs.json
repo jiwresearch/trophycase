@@ -1,5 +1,5 @@
 {
- "written": "2026-12-21",
+ "written": "2026-12-23",
  "note": "every file the wing builds (build_nfl, build_mlb, build_hoops, build_nhl, build_olympics and the scripts they run) read, as recorded by a full build; fetched is the file's modification time. data-raw/ is not in git: this is the record of what a build used. missing: inputs the builds use when present and do without otherwise",
  "files": [
   {

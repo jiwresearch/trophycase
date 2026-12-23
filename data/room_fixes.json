@@ -597,6 +597,28 @@
    ],
    "source": "https://github.com/nflverse/nflverse-data/releases/tag/rosters",
    "checked": "2026-12-17"
+  },
+  {
+   "id": "tony-washington",
+   "wing": "nfl",
+   "reason": "The Dec 17 raw files tie this room to the article on the linebacker (Oregon; Texans and Titans, 2016-2018), who has his own room, tony-washington-2016. This room is the Appalachian State wide receiver with the Jaguars and Patriots, whose Pro-Football-Reference id is WashTo00.",
+   "born_on": "1990-10-18",
+   "college": "Appalachian State",
+   "awards": [],
+   "stories": [
+    [
+     "2015",
+     "Breaks in with the Jacksonville Jaguars",
+     "Tony Washington played his first pro season with the Jacksonville Jaguars in 2015."
+    ],
+    [
+     "2017",
+     "Joins the New England Patriots",
+     "After 2 seasons with the Jacksonville Jaguars, Tony Washington moved on to the New England Patriots in 2017."
+    ]
+   ],
+   "source": "https://www.pro-football-reference.com/players/W/WashTo00.htm",
+   "checked": "2026-12-23"
   }
  ],
  "source": [
@@ -1636,6 +1658,22 @@
    "drop_source": "https://en.wikipedia.org/wiki/Mitch_Marner",
    "checked": "2026-12-17",
    "awards": []
+  },
+  {
+   "keep": "dick-conn",
+   "drop": "dick-conn-2010",
+   "wing": "nfl",
+   "reason": "The -2010 room was made only from rows the stable build now rejects as impossible (a player of the 1970s listed again from 2010). It is the same person, so the old id redirects to the real room. The id stays in the person register and is never reused.",
+   "source": "https://github.com/nflverse/nflverse-data/releases/tag/players",
+   "checked": "2026-12-23"
+  },
+  {
+   "keep": "john-babinecz",
+   "drop": "john-babinecz-2010",
+   "wing": "nfl",
+   "reason": "The -2010 room was made only from rows the stable build now rejects as impossible (a player of the 1970s listed again from 2010). It is the same person, so the old id redirects to the real room. The id stays in the person register and is never reused.",
+   "source": "https://en.wikipedia.org/wiki/John_Babinecz",
+   "checked": "2026-12-23"
   }
  ],
  "awards": [

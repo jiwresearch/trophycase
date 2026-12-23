@@ -411,7 +411,7 @@ for r in D["mlb"]["rows"]:
     if len(fit) > 1: fit = [k for k in fit if slug(PEOPLE[k]["nameFirst"] + " " + PEOPLE[k]["nameLast"]) == slug(r[1])]      # some have no Baseball-Reference id at all
     if len(fit) == 1: LAHMAN[r[0]] = fit[0]
     else: review["lahman"].append({"id": r[0], "baseball_reference": r[14], "candidates": fit, "why": "no single Lahman player has this room's teams and first season"})
-for w, rows in [(w, D[w]["rows"]) for w in WINGS] + [(m["drop_wing"], [(m["keep"],) + (None,) * 13 + (m["drop_source"],)]) for m in FIXES["merge"]]:
+for w, rows in [(w, D[w]["rows"]) for w in WINGS] + [(m["drop_wing"], [(m["keep"],) + (None,) * 13 + (m["drop_source"],)]) for m in FIXES["merge"] if m.get("drop_source")]:
     for r in rows:                                   # a merged room also answers to the outside ids of the room it took in
         pid, src = r[0], r[14]
         if w == "mlb":
