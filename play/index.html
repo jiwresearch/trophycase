@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roll Call</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="Roll Call is a Trophy Case table game for NFL fans. One phone sits on the table: pick or spin a team, name or deal a player, then reveal his jersey number, college, other teams and trophies while the table guesses. Dark trophy-room look with brass accents, an optional scoreboard, and an easy or hard setting. A sports trivia party game, bar game or pub quiz helper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Trophy Case tokens, dark only (it is played in a bar). One column, thumb-sized controls, one action per screen. */
+:root{color-scheme:dark;--bg:#1c1712;--panel:#251e17;--glass:#2a221a;--line:#3a3027;--ink:#efe6d6;--muted:#ab9d88;--brass:#d6a748;--brass-ink:#e6c070;--pin:#e07a52;
+--display:"Cinzel","Trajan Pro",Georgia,serif;--body:"Barlow","Helvetica Neue",Arial,sans-serif;--label:"Barlow Condensed","Arial Narrow",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.4 var(--body);-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 40px;display:flex;flex-direction:column;gap:16px;min-height:100%}
+.lab{font:600 13px/1 var(--label);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.big{display:block;width:100%;padding:18px 16px;border:0;border-radius:12px;background:var(--brass);color:#1c1712;font:600 22px/1 var(--label);letter-spacing:.06em;text-transform:uppercase}
+.big:active{transform:translateY(1px)}
+.ghost{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:600 16px/1 var(--label);letter-spacing:.05em;text-transform:uppercase}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1 1 0;min-width:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.top h1{margin:0;font:700 26px/1 var(--display);letter-spacing:.04em;color:var(--brass-ink)}
+.top a{color:var(--muted);font:600 13px/1 var(--label);letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
+</style>
+<header class="top">
+  <h1>Roll Call</h1>
+  <a href="https://trophycase.fyi" id="homeLink">Trophy Case</a>
+</header>
+
+<style>
+.score{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--glass);font:600 17px/1 var(--label);letter-spacing:.03em}
+.chip b{color:var(--brass-ink);font-variant-numeric:tabular-nums}
+.chip.up{border-color:var(--brass)}
+.chip.tap{background:var(--brass);color:#1c1712;border-color:var(--brass)}
+.chip.tap b{color:#1c1712}
+.addrow input{flex:1 1 0;min-width:0;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.link{background:none;border:0;padding:6px 0;color:var(--muted);font:600 13px/1 var(--label);letter-spacing:.12em;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px}
+</style>
+<section class="score" id="score" aria-label="Scoreboard">
+  <div class="row" style="justify-content:space-between">
+    <span class="lab" id="scoreLab">Scoreboard (optional)</span>
+    <button class="link" id="scoreEdit" type="button" hidden>Edit</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <form class="row addrow" id="addForm" autocomplete="off">
+    <input id="addName" type="text" maxlength="14" placeholder="Add a name" aria-label="Add a player's name" enterkeyhint="done">
+    <button class="ghost" type="submit">Add</button>
+  </form>
+  <div class="row" id="editRow" hidden>
+    <button class="link" id="resetScores" type="button">Zero the scores</button>
+    <button class="link" id="clearPlayers" type="button">Remove everyone</button>
+  </div>
+</section>
+
+<!-- ============ HOME: pick a team ============ -->
+<style>
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{padding:12px 8px;border:0;background:transparent;color:var(--muted);font:600 16px/1.1 var(--label);letter-spacing:.05em;text-transform:uppercase}
+.seg button[aria-pressed="true"]{background:var(--glass);color:var(--brass-ink)}
+.seg small{display:block;margin-top:4px;font:400 12px/1.2 var(--body);letter-spacing:0;text-transform:none;color:var(--muted)}
+.divs{display:flex;flex-direction:column;gap:12px}
+.div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.div .lab{grid-column:1/-1}
+.team{padding:12px 4px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);text-align:center;min-width:0}
+.team b{display:block;font:600 22px/1 var(--label);letter-spacing:.04em;color:var(--ink)}
+.team span{display:block;margin-top:5px;font:400 11px/1.1 var(--body);color:var(--muted);white-space:nowrap}
+.team.hit{border-color:var(--brass);background:var(--glass)}
+.team.hit b{color:var(--brass-ink)}
+.how{margin:0;color:var(--muted);font-size:15px}
+</style>
+<main id="vHome">
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <p class="how">Name a team. Name a player. See who at the table really knows him.</p>
+    <button class="big" id="spin" type="button">Spin a team</button>
+    <div class="seg" role="group" aria-label="Which players get dealt">
+      <button type="button" id="lvEasy" aria-pressed="true">Known names<small>Stars since 2010</small></button>
+      <button type="button" id="lvHard" aria-pressed="false">Deep cuts<small>Since 2010, harder</small></button>
+      <button type="button" id="lvLegend" aria-pressed="false">Legends<small>Before 2010</small></button>
+    </div>
+    <div class="lab">Or pick one</div>
+    <div class="divs" id="divs"></div>
+  </div>
+</main>
+
+<!-- ============ TEAM: deal or name a player ============ -->
+<style>
+.back{align-self:flex-start}
+.tname{margin:0;font:700 28px/1.1 var(--display);letter-spacing:.02em;text-wrap:balance}
+.search input{width:100%;padding:15px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:18px}
+.results{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.res{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);text-align:left}
+.res b{font-weight:600}
+.res span{color:var(--muted);font:500 15px/1 var(--label);letter-spacing:.04em;white-space:nowrap}
+.note{margin:0;padding:12px 14px;border-left:3px solid var(--pin);background:var(--panel);border-radius:0 10px 10px 0;color:var(--ink);font-size:15px}
+.turn{margin:0;color:var(--brass-ink);font:600 17px/1.2 var(--label);letter-spacing:.05em;text-transform:uppercase}
+</style>
+<main id="vTeam" hidden>
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <button class="ghost back" id="toHome" type="button">&larr; Teams</button>
+    <h2 class="tname" id="tName"></h2>
+    <p class="turn" id="turn" hidden></p>
+    <p class="note" id="loadMsg" hidden></p>
+    <button class="big" id="deal" type="button">Deal a player</button>
+    <div class="search">
+      <label class="lab" for="q" style="display:block;margin-bottom:8px">Or check a name someone called</label>
+      <input id="q" type="search" placeholder="Type a player" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search">
+      <div class="results" id="results"></div>
+    </div>
+  </div>
+</main>
+
+<!-- ============ CARD: reveal ============ -->
+<style>
+.pname{margin:0;font:700 34px/1.05 var(--display);letter-spacing:.01em;text-wrap:balance;overflow-wrap:anywhere}
+.psub{margin:6px 0 0;color:var(--muted);font:500 18px/1.2 var(--label);letter-spacing:.05em;text-transform:uppercase}
+.facts{display:flex;flex-direction:column;gap:8px}
+.fact{display:block;width:100%;text-align:left;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-height:64px}
+.fact .lab{display:flex;justify-content:space-between;gap:8px}
+.fact .lab em{font-style:normal;color:var(--brass-ink)}
+.fact .val{margin-top:8px;font-size:18px;line-height:1.35}
+.fact.open{background:var(--glass);border-color:var(--shelf,#6e5536);cursor:default}
+.fact .num{font:700 40px/1 var(--display);color:var(--brass-ink);font-variant-numeric:tabular-nums}
+.val ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.val li small{color:var(--muted);font-size:14px}
+.val .dim{color:var(--muted)}
+.val h4{margin:10px 0 4px;font:600 12px/1 var(--label);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.val h4:first-child{margin-top:0}
+.room{color:var(--brass-ink);font:600 15px/1 var(--label);letter-spacing:.08em;text-transform:uppercase}
+.fine{margin:0;color:var(--muted);font-size:13px}
+.fine a{color:var(--muted)}
+</style>
+<main id="vCard" hidden>
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <button class="ghost back" id="toTeam" type="button">&larr; <span id="backTeam">Team</span></button>
+    <div>
+      <h2 class="pname" id="pName"></h2>
+      <p class="psub" id="pSub"></p>
+    </div>
+    <p class="note" id="pNote" hidden></p>
+    <div class="facts" id="facts"></div>
+    <button class="ghost" id="showAll" type="button">Show everything</button>
+    <div id="award" hidden>
+      <div class="lab" style="margin-bottom:8px">Who got one? Tap for a point</div>
+      <div class="chips" id="awardChips"></div>
+    </div>
+    <button class="big" id="again" type="button">Deal another</button>
+    <a class="room" id="room" href="https://trophycase.fyi" target="_blank" rel="noopener">Open his trophy room &rarr;</a>
+    <p class="fine" id="credit"></p>
+  </div>
+</main>
+
+</div>
+<script>
+"use strict";
+/* On the site the page lives at /play/ and the data at /data/game/nfl/. */
+const DATA=/\/play\/?(index\.html)?$/.test(location.pathname)?"../data/game/nfl/":"data/game/nfl/";
+
+/* ---------- tracking: same PostHog project and rules as the main site ----------
+   Anonymous, no cookies, only on trophycase.fyi. Never sends anything typed (names on the scoreboard, searches).
+   Opt out on a device: open the page with ?notrack once (and ?track to switch back). */
+const TC_ANALYTICS={key:"phc_xxkYnngfVHFZTiDqrqS2gVA3nMsu4vP5oRtyWBDPgNbn",host:"https://us.i.posthog.com",assets:"https://us-assets.i.posthog.com",domains:["trophycase.fyi","www.trophycase.fyi"]};
+const T=(()=>{
+  const ls={get(k){try{return localStorage.getItem("tc:"+k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem("tc:"+k):localStorage.setItem("tc:"+k,v)}catch(e){}}};
+  let qs;try{qs=new URLSearchParams(location.search)}catch(e){qs=new URLSearchParams()}
+  if(qs.has("notrack"))ls.set("notrack","1");if(qs.has("track"))ls.set("notrack",null);
+  const on=!!TC_ANALYTICS.key&&TC_ANALYTICS.domains.includes(location.hostname)&&ls.get("notrack")!=="1"&&!(navigator.globalPrivacyControl===true);
+  if(on){
+    const ph=window.posthog=[];ph._i=[];ph.people=[];
+    ph._i.push([TC_ANALYTICS.key,{api_host:TC_ANALYTICS.host,persistence:"localStorage",person_profiles:"identified_only",autocapture:false,capture_pageview:false,capture_pageleave:false,disable_session_recording:true,disable_surveys:true,advanced_disable_flags:true,capture_dead_clicks:false,capture_heatmaps:false,capture_performance:false,rageclick:false}]);
+    const sc=document.createElement("script");sc.async=true;sc.crossOrigin="anonymous";sc.src=TC_ANALYTICS.assets+"/static/array.js";document.head.appendChild(sc);
+  }
+  const ref=(qs.get("ref")||"").replace(/[^a-z0-9_-]/gi,"").slice(0,24)||undefined;
+  function t(name,props){if(!on)return;try{const ph=window.posthog;if(!ph)return;const pr=Object.assign({game:"rollcall",ref:ref},props||{});
+    if(typeof ph.capture==="function")ph.capture(name,pr);else ph.push(["capture",name,pr])}catch(e){}}
+  t("$pageview",{entry:"rollcall"});
+  return t;
+})();
+const DIVS=[
+ ["AFC East",[["buf","Buffalo","Bills"],["mia","Miami","Dolphins"],["ne","New England","Patriots"],["nyj","New York","Jets"]]],
+ ["AFC North",[["bal","Baltimore","Ravens"],["cin","Cincinnati","Bengals"],["cle","Cleveland","Browns"],["pit","Pittsburgh","Steelers"]]],
+ ["AFC South",[["hou","Houston","Texans"],["ind","Indianapolis","Colts"],["jax","Jacksonville","Jaguars"],["ten","Tennessee","Titans"]]],
+ ["AFC West",[["den","Denver","Broncos"],["kc","Kansas City","Chiefs"],["lv","Las Vegas","Raiders"],["lac","Los Angeles","Chargers"]]],
+ ["NFC East",[["dal","Dallas","Cowboys"],["nyg","New York","Giants"],["phi","Philadelphia","Eagles"],["was","Washington","Commanders"]]],
+ ["NFC North",[["chi","Chicago","Bears"],["det","Detroit","Lions"],["gb","Green Bay","Packers"],["min","Minnesota","Vikings"]]],
+ ["NFC South",[["atl","Atlanta","Falcons"],["car","Carolina","Panthers"],["no","New Orleans","Saints"],["tb","Tampa Bay","Buccaneers"]]],
+ ["NFC West",[["ari","Arizona","Cardinals"],["lar","Los Angeles","Rams"],["sf","San Francisco","49ers"],["sea","Seattle","Seahawks"]]]
+];
+const TEAMS={};DIVS.forEach(d=>d[1].forEach(t=>TEAMS[t[0]]={code:t[0],city:t[1],nick:t[2],name:t[1]+" "+t[2]}));
+const CODES=Object.keys(TEAMS);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ").trim();
+
+/* ---------- state (kept through reloads) ---------- */
+let S={players:[],level:"easy",view:"home",team:null,pid:null,open:{},seen:{},turn:0};
+const KEY="rollcall:v1";
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(d){
+  let o=d&&d.players?d:null;
+  if(!o){try{o=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}}
+  if(o&&Array.isArray(o.players))S=Object.assign(S,o);
+}
+try{window.claude&&window.claude.hot&&window.claude.hot.snapshot(()=>S)}catch(e){}
+
+/* ---------- data ---------- */
+const cache={};
+function loadTeam(code){
+  if(cache[code])return Promise.resolve(cache[code]);
+  return fetch(DATA+code+".json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+    d.players.forEach(p=>{
+      const k=p.known||{},dr=p.draft||{};
+      p._n=norm(p.name);
+      const withTeam=n=>{const a=(p.awards||[]).find(x=>x.award===n);return a&&a.team_years?a.team_years.length:0};
+      const w=p.team&&p.team.active_weeks!=null?p.team.active_weeks:0;
+      /* how well the table knows him AS a player for this team: time here and honors won here count most */
+      p._s=Math.min(w,170)/8+3*withTeam("Pro Bowl")+4*withTeam("First-team All-Pro")+2*withTeam("Second-team All-Pro")
+          +0.5*(k.pro_bowls||0)+(dr.round===1?2:0)+(w>=16?(p.position==="QB"?5:/^(RB|WR|TE)$/.test(p.position)?2:0):0);
+      p._w=p.team&&p.team.active_weeks!=null?p.team.active_weeks:0;
+    });
+    d.byId={};d.players.forEach(p=>d.byId[p.id]=p);
+    d.rank=d.players.filter(p=>p._w>=8).sort((a,b)=>b._s-a._s||b._w-a._w);
+    cache[code]=d;loadOld(code).then(()=>{if(S.team===code&&S.view==="team")drawResults()}).catch(()=>{});return d;
+  });
+}
+/* players whose time with the team ended before 2010: a second file, fetched in the background */
+const oldWait={};
+function loadOld(code){
+  const d=cache[code];if(!d)return loadTeam(code).then(()=>loadOld(code));
+  if(d.old)return Promise.resolve(d);
+  if(oldWait[code])return oldWait[code];
+  return oldWait[code]=fetch(DATA+code+"-pre2010.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(o=>{
+    const withTeam=(p,n)=>{const a=(p.awards||[]).find(x=>x.award===n);return a&&a.team_years?a.team_years.length:0};
+    o.players.forEach(p=>{
+      p._old=true;p._n=norm(p.name);p._w=0;
+      const hof=(p.awards||[]).some(a=>/^Pro Football Hall of Fame/.test(a.award));
+      p._s=(p.team.seasons||[]).length+3*withTeam(p,"Pro Bowl")+4*withTeam(p,"First-team All-Pro")+2*withTeam(p,"Second-team All-Pro")
+          +(hof?10:0)+((p.team.seasons||[0]).slice(-1)[0]>=1975?6:0)+(p.position==="QB"?4:/^(RB|WR|TE)$/.test(p.position||"")?2:0);
+      if(!d.byId[p.id])d.byId[p.id]=p;
+    });
+    d.names=o.names_by_year||[];
+    d.oldRank=o.players.filter(p=>(p.team.seasons||[]).length>=3).sort((a,b)=>b._s-a._s);
+    d.old=o.players;delete oldWait[code];return d;
+  }).catch(e=>{delete oldWait[code];throw e});
+}
+function pool(d){
+  if(S.level==="legend"&&d.oldRank&&d.oldRank.length)return d.oldRank.slice(0,60);
+  const easy=d.rank.slice(0,45), hard=d.rank.slice(45,220).filter(p=>p._w>=16);
+  return S.level==="hard"&&hard.length?hard:easy;
+}
+function dealFrom(d){
+  const code=S.team, seen=S.seen[code]||(S.seen[code]=[]);
+  let p=pool(d).filter(x=>!seen.includes(x.id));
+  if(!p.length){S.seen[code]=[];p=pool(d)}
+  return p[Math.floor(Math.random()*p.length)];
+}
+
+/* ---------- formatting ---------- */
+function spans(ys){ // [2011,2013,2014,2015] -> "2011, 2013–15"
+  ys=[...new Set(ys)].sort((a,b)=>a-b);const out=[];
+  for(let i=0;i<ys.length;i++){let j=i;while(j+1<ys.length&&ys[j+1]===ys[j]+1)j++;
+    out.push(j>i?ys[i]+"\u2013"+String(ys[j]).slice(Math.floor(ys[i]/100)===Math.floor(ys[j]/100)?2:0):String(ys[i]));i=j}
+  return out.join(", ");
+}
+function yrs(a,b){return a===b?String(a):a+"\u2013"+String(b).slice(Math.floor(a/100)===Math.floor(b/100)?2:0)}
+function awardLine(a){
+  let ys=a.years||[],tag="";
+  if(a.title_status){
+    const keep=[],ps=[];
+    ys.forEach(y=>{const st=a.title_status[y];if(st==="released"||st==="after playing career")return;if(st==="practice squad")ps.push(y);else keep.push(y)});
+    if(!keep.length&&!ps.length)return null;
+    if(!keep.length){ys=ps;tag=" (practice squad)"}
+    else{ys=keep;if(ps.length)tag=" (plus "+spans(ps)+" on the practice squad)"}
+    return "<li>"+esc(a.award)+(ys.length>1?" \u00d7"+ys.length:"")+" <small>"+spans(ys)+" season"+(ys.length>1?"s":"")+esc(tag)+"</small></li>";
+  }
+  return "<li>"+esc(a.award)+(ys.length>1?" \u00d7"+ys.length:"")+(ys.length?" <small>"+spans(ys)+"</small>":"")+"</li>";
+}
+function factHtml(p,key){
+  const tm=TEAMS[S.team];
+  if(key==="num"){
+    const n=(p.team.numbers||[]);
+    if(!n.length&&p._old)return '<span class="dim">No number on record. Ours start in 1996.</span>';
+    return n.length?'<span class="num">'+n.map(x=>"#"+x).join(" \u00b7 ")+"</span>"+(n.length>1?'<div class="dim" style="font-size:14px;margin-top:6px">Any of these counts.</div>':""):'<span class="dim">No number on record.</span>';
+  }
+  if(key==="col"){
+    if(p.no_college)return "Did not play college football.";
+    const c=p.colleges||[];
+    if(!c.length)return '<span class="dim">No college on record.</span>';
+    return "<ul>"+c.map(x=>"<li>"+esc(x[1])+"</li>").join("")+"</ul>"+(c.length>1?'<div class="dim" style="font-size:14px;margin-top:6px">Transfer. Any of these counts.</div>':"");
+  }
+  if(key==="teams"){
+    const o=(p.other_teams||[]).slice().sort((a,b)=>a[2]-b[2]);
+    if(!o.length)return "None. Only ever a "+esc(tm.nick.replace(/s$/,""))+".";
+    return "<ul>"+o.map(t=>"<li"+(t[5]?' class="dim"':"")+">"+esc(t[1])+" <small>"+yrs(t[2],t[3])+(t[5]?" \u00b7 on the roster a week or less":"")+"</small></li>").join("")+"</ul>";
+  }
+  const aw=p.awards||[],sec=(lv,h)=>{const l=aw.filter(a=>a.level===lv).map(awardLine).filter(Boolean);return l.length?"<h4>"+h+"</h4><ul>"+l.join("")+"</ul>":""};
+  const html=sec("pro","Pro")+sec("college","College")+sec("other","Other honors");
+  return html||"Nothing in the case.";
+}
+const FACTS=[["num","Jersey number"],["col","College"],["teams","Other teams"],["troph","Trophies"]];
+
+/* ---------- scoreboard ---------- */
+let editing=false;
+function drawScore(){
+  const has=S.players.length>0;
+  $("scoreLab").textContent=has?"Scoreboard":"Scoreboard (optional)";
+  $("scoreEdit").hidden=!has;$("scoreEdit").textContent=editing?"Done":"Edit";
+  $("editRow").hidden=!editing;
+  $("addForm").hidden=!(S.view==="home"||editing);
+  const up=has?S.turn%S.players.length:-1;
+  $("chips").innerHTML=S.players.map((p,i)=>'<span class="chip'+(i===up?" up":"")+'">'+esc(p.n)+" <b>"+p.s+"</b>"
+    +(editing?' <button class="link" type="button" data-del="'+i+'" aria-label="Remove '+esc(p.n)+'" style="padding:0;text-decoration:none">\u2715</button>':"")+"</span>").join("");
+  $("chips").hidden=!has;
+}
+$("addForm").addEventListener("submit",e=>{e.preventDefault();const v=$("addName").value.trim();if(!v||S.players.length>=12)return;
+  S.players.push({n:v,s:0});$("addName").value="";save();render();$("addName").focus();T("rc_player_added",{players:S.players.length})});
+$("scoreEdit").addEventListener("click",()=>{editing=!editing;drawScore()});
+$("resetScores").addEventListener("click",()=>{S.players.forEach(p=>p.s=0);S.turn=0;save();render()});
+$("clearPlayers").addEventListener("click",()=>{S.players=[];S.turn=0;editing=false;save();render()});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;S.players.splice(+b.dataset.del,1);if(!S.players.length)editing=false;save();render()});
+
+/* ---------- home ---------- */
+$("divs").innerHTML=DIVS.map(d=>'<div class="div"><span class="lab">'+d[0]+"</span>"+d[1].map(t=>
+  '<button class="team" type="button" data-team="'+t[0]+'"><b>'+t[0].toUpperCase()+"</b><span>"+esc(t[2])+"</span></button>").join("")+"</div>").join("");
+$("divs").addEventListener("click",e=>{const b=e.target.closest("[data-team]");if(b)openTeam(b.dataset.team,"pick")});
+function setLevel(l){S.level=l;$("lvEasy").setAttribute("aria-pressed",l==="easy");$("lvHard").setAttribute("aria-pressed",l==="hard");$("lvLegend").setAttribute("aria-pressed",l==="legend");save()}
+$("lvLegend").addEventListener("click",()=>setLevel("legend"));
+$("lvEasy").addEventListener("click",()=>setLevel("easy"));
+$("lvHard").addEventListener("click",()=>setLevel("hard"));
+let spinning=false;
+$("spin").addEventListener("click",()=>{
+  if(spinning)return;const pick=CODES[Math.floor(Math.random()*CODES.length)];
+  const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  if(calm){openTeam(pick,"spin");return}
+  spinning=true;let n=0;const btns=[...document.querySelectorAll(".team")];
+  const tick=()=>{btns.forEach(b=>b.classList.remove("hit"));
+    const c=n<11?CODES[Math.floor(Math.random()*CODES.length)]:pick;
+    const b=btns.find(x=>x.dataset.team===c);b.classList.add("hit");
+    if(n===11)b.scrollIntoView({block:"center",behavior:"smooth"});
+    if(n++<11)setTimeout(tick,70+n*9);else setTimeout(()=>{spinning=false;b.classList.remove("hit");openTeam(pick,"spin")},650)};
+  tick();
+});
+
+/* ---------- team ---------- */
+function openTeam(code,how){S.team=code;S.view="team";S.pid=null;S.open={};save();render();window.scrollTo(0,0);T("rc_team_opened",{team:code,how:how})}
+$("toHome").addEventListener("click",()=>{S.view="home";save();render();window.scrollTo(0,0)});
+function dealNow(){const c=S.team;return (S.level==="legend"?loadOld(c).catch(()=>loadTeam(c)):loadTeam(c)).then(d=>{if(S.team===c)showCard(dealFrom(d).id,true)})}
+$("deal").addEventListener("click",()=>{dealNow().catch(()=>{})});
+$("q").addEventListener("input",drawResults);
+function drawResults(){
+  const q=norm($("q").value),box=$("results"),d=cache[S.team];
+  if(q.length<2||!d){box.innerHTML="";return}
+  const toks=q.split(" ");
+  const all=d.old?d.players.concat(d.old):d.players;
+  const hits=all.filter(p=>toks.every(t=>p._n.split(" ").some(w=>w.startsWith(t)))).sort((a,b)=>b._s-a._s||b._w-a._w).slice(0,8);
+  if(!hits.length&&d.old){clearTimeout(drawResults.tm);const tm=S.team,len=q.length;drawResults.tm=setTimeout(()=>{if(norm($("q").value)===q)T("rc_name_missed",{team:tm,chars:len})},1500)}
+  if(!hits.length){box.innerHTML=d.old
+    ?'<p class="note">No match on the '+esc(TEAMS[S.team].nick)+', any era. Our rosters have gaps, mostly players cut mid-season, so the table has the final say.</p>'
+    :'<p class="note">No match since 2010. Checking older players\u2026</p>';return}
+  box.innerHTML=hits.map(p=>{const s=p.team.seasons;return '<button class="res" type="button" data-pid="'+esc(p.id)+'"><b>'+esc(p.name)+"</b><span>"+esc(p.position||"")+" \u00b7 "+yrs(s[0],s[s.length-1])+"</span></button>"}).join("");
+}
+$("results").addEventListener("click",e=>{const b=e.target.closest("[data-pid]");if(b)showCard(b.dataset.pid,false)});
+
+/* ---------- card ---------- */
+function showCard(pid,dealt){
+  S.pid=pid;S.view="card";S.open={};
+  (S.seen[S.team]||(S.seen[S.team]=[])).includes(pid)||S.seen[S.team].push(pid);
+  $("q").value="";$("results").innerHTML="";
+  save();render();window.scrollTo(0,0);
+  const cp=cache[S.team]&&cache[S.team].byId[pid];
+  T("rc_card_shown",{team:S.team,athlete_id:pid,source:dealt?"deal":"search",level:dealt?S.level:undefined,era:cp&&cp._old?"pre2010":"from2010"});
+}
+$("toTeam").addEventListener("click",()=>{endCard();S.view="team";save();render();window.scrollTo(0,0)});
+$("again").addEventListener("click",()=>{endCard();dealNow().catch(()=>{})});
+function endCard(){if(S.players.length)S.turn=(S.turn+1)%S.players.length}
+$("facts").addEventListener("click",e=>{const b=e.target.closest("[data-fact]");if(!b||S.open[b.dataset.fact])return;S.open[b.dataset.fact]=1;save();drawCard();T("rc_revealed",{fact:b.dataset.fact,team:S.team,athlete_id:S.pid})});
+$("showAll").addEventListener("click",()=>{FACTS.forEach(f=>S.open[f[0]]=1);save();drawCard();T("rc_revealed",{fact:"all",team:S.team,athlete_id:S.pid})});
+$("room").addEventListener("click",()=>T("rc_room_clicked",{team:S.team,athlete_id:S.pid}));
+$("awardChips").addEventListener("click",e=>{const b=e.target.closest("[data-pl]");if(!b)return;S.players[+b.dataset.pl].s++;save();drawScore();drawCard();T("rc_point",{players:S.players.length})});
+function drawCard(){
+  const d=cache[S.team],p=d&&d.byId[S.pid];if(!p)return;
+  const tm=TEAMS[S.team],s=p.team.seasons;
+  $("backTeam").textContent=tm.nick;
+  $("pName").textContent=p.name;
+  let era=tm.nick;
+  if(p._old&&d.names){const last=s[s.length-1],nm=d.names.find(x=>x[1]<=last&&(x[2]==null||x[2]>=last));if(nm&&nm[0]!==tm.name)era=nm[0]}
+  $("pSub").textContent=[p.position,era+" "+spans(s)].filter(Boolean).join(" \u00b7 ");
+  const ro=p.team.roster_only_seasons||[],barely=p._w<=1&&s[0]>=2010;
+  $("pNote").hidden=!barely;
+  if(barely)$("pNote").textContent="He was on the "+tm.nick+" roster for a week or less. The table decides if that counts.";
+  const anyOpen=FACTS.some(f=>S.open[f[0]]),allOpen=FACTS.every(f=>S.open[f[0]]);
+  $("facts").innerHTML=FACTS.map(f=>S.open[f[0]]
+    ?'<div class="fact open"><div class="lab">'+f[1]+'</div><div class="val">'+factHtml(p,f[0])+"</div></div>"
+    :'<button class="fact" type="button" data-fact="'+f[0]+'"><span class="lab">'+f[1]+"<em>Tap to show</em></span></button>").join("");
+  $("showAll").hidden=allOpen;
+  $("award").hidden=!(anyOpen&&S.players.length);
+  $("awardChips").innerHTML=S.players.map((pl,i)=>'<button class="chip" type="button" data-pl="'+i+'">'+esc(pl.n)+" <b>"+pl.s+"</b></button>").join("");
+  $("room").href="https://trophycase.fyi/#"+encodeURIComponent(p.id);
+  $("room").hidden=!allOpen;
+  $("credit").innerHTML='Rosters and numbers: nflverse (CC BY 4.0). Awards and colleges: Wikipedia and Wikidata. We count plays anonymously, with no cookies. <a href="?notrack">Opt out on this device</a>.';
+}
+
+/* ---------- render ---------- */
+function render(){
+  drawScore();
+  $("vHome").hidden=S.view!=="home";$("vTeam").hidden=S.view!=="team";$("vCard").hidden=S.view!=="card";
+  setLevel(S.level);
+  if(S.view==="home")return;
+  const tm=TEAMS[S.team];if(!tm){S.view="home";return render()}
+  $("tName").textContent=tm.name;
+  const has=S.players.length>0;
+  $("turn").hidden=!has;if(has)$("turn").textContent=S.players[S.turn%S.players.length].n+" is up";
+  const ready=!!cache[S.team];
+  $("deal").disabled=!ready;$("deal").style.opacity=ready?1:.5;
+  $("loadMsg").hidden=ready;if(!ready)$("loadMsg").textContent="Getting the "+tm.nick+" roster\u2026";
+  if(!ready){
+    const want=S.team;
+    loadTeam(want).then(()=>{if(S.team===want)render()}).catch(()=>{if(S.team!==want)return;
+      $("loadMsg").hidden=false;$("loadMsg").textContent="Couldn't load the "+tm.nick+" roster. Check your signal, then tap the team again."});
+    if(S.view==="card"){$("vCard").hidden=true;$("vTeam").hidden=false}
+    return;
+  }
+  if(S.view==="card"){if(cache[S.team].byId[S.pid])drawCard();else{S.view="team";render()}}
+}
+function start(d){load(d);render()}
+if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(start);else start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
+</script>
+</body>
+</html>
