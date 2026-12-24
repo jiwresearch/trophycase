@@ -120,3 +120,39 @@ play/ adds 29,399 bytes to the site.
 |---|---|
 | Game / play page | 17 new records and 173 changed in the NFL game files; schema 3 unchanged. |
 | Model | None. The CBB model reads nothing here that changed. |
+
+## HANDOFF (Dec 23, evening: Mac shutting down, Section C not run)
+
+**Done**
+- Section A (model repo, pushed; report in its `SECTION_A.md`):
+  - A1 late-pull fix (2133d89);
+  - A2 availability tags (fa8ccae);
+  - A3 Monday diagnostics (workflow + `fyi.trophycase.diagnostics` Mac job; test run 295f745);
+  - A4 counts.
+- Section B (this file, game-data ff3c999): Parts 0–4 and steps 1–12 above.
+- State at shutdown:
+  - origin/main = 8956671 (unchanged);
+  - game-data = origin/game-data, with a clean tree;
+  - model repo clean, nothing unpushed (behind GitHub only by the scheduled "Lines" commits).
+  - No local server or build is left running.
+
+**Not done**
+- **C1:** tonight's "Lines … 21:25" commit was not checked, so the A1 fix is unconfirmed. Tonight's Mac run won't happen if the Mac is off, so check the next night the Mac is on at 9:25 pm.
+- **Part 5 (C2–C5):** game-data is not on main, so the live site still has the old data and no /play/.
+
+**To resume Part 5** (late at night, after 11:30 pm Eastern; never alter today's daily answer before then):
+1. `cd ~/code/trophycase && git fetch origin && git checkout game-data && git pull --ff-only`
+2. Stop if `git rev-parse origin/main` is not 8956671, or if `git merge-base --is-ancestor origin/main game-data` fails (no clean fast-forward). Stop if told to hold.
+3. Run `python3 tools/check_puzzles.py` (must exit 0) and confirm that today's and tomorrow's answers equal what the live site shows. If the date has moved on, re-run `python3 tools/check_puzzles.py` on the new days; nothing in this update changes puzzles.json or auto_picks.json.
+4. Run `python3 tools/exclude_russia.py`, which should report 0 removed.
+5. `git checkout main && git merge --ff-only game-data && git push origin main`, then `git checkout game-data`.
+6. Wait for the Pages build (`gh api repos/:owner/:repo/pages/builds/latest`, status "built" for the new sha).
+7. Live checks on trophycase.fyi:
+   - `data/nfl.json` holds no `dick-conn-2010` or `john-babinecz-2010`;
+   - `data/game/nfl/index.json` and `pit.json` load;
+   - Heisman 2021 is on bryce-young only;
+   - a new room opens (e.g. aidan-keanaaina);
+   - `/play/` and `/data/game/nfl/mia-pre2010.json` return 200.
+8. Append the result here and confirm that nothing in the model repo or `~/.trophycase-jobs` was changed by Section B.
+
+**To resume C1:** on GitHub, check the model repo for a "Lines <date> 21:25 ET" commit after 9:40 pm on a night the Mac was on. Read only. Add the result to `SECTION_A.md`'s findings.
